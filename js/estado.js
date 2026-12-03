@@ -214,7 +214,6 @@ document.addEventListener("DOMContentLoaded", function () {
         if (AfijosDelEstadoActual.length > 0) {
             AfijosDelEstadoActual.forEach(af => {
                 trp3 += `\n• ${af.nombre}`;
-                if (af.notas) trp3 += ` (${af.notas})`;
             });
         } else {
             trp3 += `\n(Sin efectos mecánicos definidos)`;
@@ -307,14 +306,13 @@ document.addEventListener("DOMContentLoaded", function () {
             listaCustom.push(estadoFinal);
             localStorage.setItem("fichateca_estados_custom", JSON.stringify(listaCustom));
             
-            mensaje.textContent = "✅ Estado guardado.";
+            mensaje.innerHTML = '✅ Estado guardado. <a href="../usuario/perfil.html">Volver al perfil</a> · <a href="crear.html">Crear otro</a>';
             mensaje.className = "aviso-info";
             btn.disabled = false;
             btn.textContent = textoOriginal;
             
             setTimeout(() => {
                 document.getElementById("est-btn-reset").click();
-                mensaje.textContent = "";
             }, 2000);
 
             document.body.removeChild(form);
