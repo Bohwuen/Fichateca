@@ -1346,3 +1346,434 @@ footer a {
         align-items: flex-start;
     }
 }
+
+/* Tema de fantasía clásica, limitado a la hoja de personaje. */
+.pagina-ficha {
+    --ficha-noche: #171b23;
+    --ficha-acero: #29313d;
+    --ficha-acero-claro: #3a4655;
+    --ficha-oro: #c2a15d;
+    --ficha-oro-claro: #ecd28b;
+    --ficha-pergamino: #ead9b2;
+    --ficha-tinta: #302416;
+    padding: 0 3% 3%;
+    color: var(--ficha-tinta);
+    background-color: var(--ficha-noche);
+    background-image:
+        radial-gradient(ellipse at 50% 0, rgba(115, 93, 59, 0.48), transparent 56%),
+        linear-gradient(145deg, #34312b, #171b23 65%);
+    background-attachment: fixed;
+}
+
+.pagina-ficha header .logo {
+    filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.8));
+}
+
+.pagina-ficha .nav-principal {
+    background: linear-gradient(#3a4552, #202630);
+    border: 1px solid var(--ficha-oro);
+    border-radius: 5px;
+    box-shadow: inset 0 1px rgba(255, 239, 190, 0.15), 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+.pagina-ficha .nav-principal a {
+    color: var(--ficha-oro-claro);
+    font-weight: bold;
+    text-shadow: 0 1px #000;
+}
+
+.pagina-ficha .nav-principal a:hover,
+.pagina-ficha .nav-principal a:focus-visible {
+    color: #fff3c7;
+    background: linear-gradient(rgba(194, 161, 93, 0.28), rgba(194, 161, 93, 0.08));
+}
+
+.pagina-ficha .barra-sesion,
+.pagina-ficha .barra-sesion a {
+    color: #e6d6ad;
+}
+
+.pagina-ficha .contenedor-ancho {
+    max-width: 1600px;
+    padding: clamp(1em, 2vw, 1.8em);
+    color: var(--ficha-tinta);
+    background:
+        radial-gradient(ellipse at 12% 0, rgba(255, 255, 255, 0.48), transparent 55%),
+        linear-gradient(135deg, #f1e4c4, #dfc99a);
+    border: 2px solid #9c7a42;
+    border-radius: 7px;
+    box-shadow:
+        inset 0 0 0 1px rgba(255, 244, 205, 0.8),
+        0 12px 38px rgba(0, 0, 0, 0.55);
+}
+
+.pagina-ficha h1,
+.pagina-ficha h2,
+.pagina-ficha h3 {
+    color: #392818;
+    text-shadow: 0 1px rgba(255, 248, 222, 0.55);
+}
+
+.pagina-ficha h1 {
+    padding-bottom: 0.45em;
+    border-bottom: 2px solid var(--ficha-oro);
+}
+
+.pagina-ficha .contenedor-ancho > p a {
+    color: #6a4b1f;
+    font-weight: bold;
+}
+
+.pagina-ficha .cabecera-ficha {
+    background: linear-gradient(135deg, #ded0ae, #c9b58a);
+    border: 1px solid #9c7a42;
+    box-shadow: inset 0 1px rgba(255, 247, 218, 0.7), 0 3px 8px rgba(62, 42, 17, 0.2);
+}
+
+.pagina-ficha .cabecera-stats,
+.pagina-ficha .cabecera-combate {
+    color: #f0e4c6;
+    background: linear-gradient(155deg, var(--ficha-acero-claro), var(--ficha-acero) 58%, var(--ficha-noche));
+    border: 1px solid var(--ficha-oro);
+    box-shadow: inset 0 1px rgba(255, 244, 205, 0.12), 0 2px 5px rgba(0, 0, 0, 0.24);
+}
+
+.pagina-ficha .cabecera-stats .stat label,
+.pagina-ficha .cabecera-combate h3 {
+    color: var(--ficha-oro-claro);
+}
+
+.pagina-ficha .cabecera-combate small,
+.pagina-ficha .cabecera-combate .resumen-combate-lista {
+    color: #f0e4c6;
+}
+
+.pagina-ficha .resumen-combate-lista li {
+    border-color: rgba(236, 210, 139, 0.35);
+}
+
+.pagina-ficha .resumen-velocidad {
+    border-color: rgba(236, 210, 139, 0.55);
+}
+
+.pagina-ficha .cabecera-stats .stat input,
+.pagina-ficha .cabecera-datos .fila input,
+.pagina-ficha .cabecera-datos .fila select {
+    border-color: #9c7a42;
+    box-shadow: inset 0 1px 2px rgba(72, 49, 18, 0.12);
+}
+
+.pagina-ficha .grid-ficha .bloque,
+.pagina-ficha #form-ficha > .bloque {
+    color: var(--ficha-tinta);
+    background: linear-gradient(145deg, #f0e3c2, #e1cda2);
+    border: 1px solid #a1814b;
+    border-radius: 5px;
+    box-shadow: inset 0 1px rgba(255, 250, 229, 0.75), 0 3px 7px rgba(62, 42, 17, 0.2);
+}
+
+.pagina-ficha .grid-ficha {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.pagina-ficha .grid-ficha > .bloque {
+    min-width: 0;
+}
+
+.pagina-ficha .grid-ficha .bloque h2,
+.pagina-ficha #form-ficha > .bloque h2 {
+    padding-bottom: 0.35em;
+    border-bottom: 1px solid #aa874c;
+}
+
+.pagina-ficha #form-ficha > .bloque-exportar {
+    background: linear-gradient(145deg, #343e4b, #202630);
+    border: 1px solid var(--ficha-oro);
+    color: #f0e4c6;
+}
+
+.pagina-ficha #form-ficha > .bloque-exportar h2,
+.pagina-ficha #form-ficha > .bloque-exportar p {
+    color: #f0e4c6;
+}
+
+.pagina-ficha #form-ficha table {
+    width: 100%;
+    color: var(--ficha-tinta);
+    border: 1px solid #9c7a42;
+}
+
+.pagina-ficha #form-ficha th,
+.pagina-ficha #form-ficha td {
+    min-width: 0;
+    padding: 0.25em 0.35em;
+    overflow-wrap: anywhere;
+}
+
+.pagina-ficha #form-ficha .tabla-lista th:nth-child(1),
+.pagina-ficha #form-ficha .tabla-lista td:nth-child(1) {
+    width: 29%;
+    text-align: left;
+}
+
+.pagina-ficha #form-ficha .tabla-lista th:nth-child(2),
+.pagina-ficha #form-ficha .tabla-lista td:nth-child(2) {
+    width: 14%;
+}
+
+.pagina-ficha #form-ficha .tabla-lista th:nth-child(3),
+.pagina-ficha #form-ficha .tabla-lista td:nth-child(3) {
+    width: 15%;
+}
+
+.pagina-ficha #form-ficha .tabla-lista th:nth-child(4),
+.pagina-ficha #form-ficha .tabla-lista td:nth-child(4) {
+    width: 14%;
+}
+
+.pagina-ficha #form-ficha .tabla-lista th:nth-child(5),
+.pagina-ficha #form-ficha .tabla-lista td:nth-child(5) {
+    width: 28%;
+}
+
+.pagina-ficha #form-ficha .tabla-lista select {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.pagina-ficha #tabla-atributos,
+.pagina-ficha #tabla-defensas,
+.pagina-ficha #tabla-habilidades,
+.pagina-ficha #tabla-magia,
+.pagina-ficha #tabla-resistencias {
+    table-layout: fixed;
+}
+
+.pagina-ficha #tabla-atributos th:nth-child(1),
+.pagina-ficha #tabla-defensas th:nth-child(1),
+.pagina-ficha #tabla-habilidades th:nth-child(1),
+.pagina-ficha #tabla-magia th:nth-child(1),
+.pagina-ficha #tabla-resistencias th:nth-child(1),
+.pagina-ficha #tabla-atributos td:nth-child(1),
+.pagina-ficha #tabla-defensas td:nth-child(1),
+.pagina-ficha #tabla-habilidades td:nth-child(1),
+.pagina-ficha #tabla-magia td:nth-child(1),
+.pagina-ficha #tabla-resistencias td:nth-child(1) {
+    width: 38%;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.pagina-ficha #tabla-defensas td:first-child {
+    font-size: 0.85em;
+    overflow-wrap: normal;
+}
+
+.pagina-ficha #tabla-atributos th:nth-child(2),
+.pagina-ficha #tabla-defensas th:nth-child(2),
+.pagina-ficha #tabla-habilidades th:nth-child(2),
+.pagina-ficha #tabla-magia th:nth-child(2),
+.pagina-ficha #tabla-resistencias th:nth-child(2),
+.pagina-ficha #tabla-atributos td:nth-child(2),
+.pagina-ficha #tabla-defensas td:nth-child(2),
+.pagina-ficha #tabla-habilidades td:nth-child(2),
+.pagina-ficha #tabla-magia td:nth-child(2),
+.pagina-ficha #tabla-resistencias td:nth-child(2),
+.pagina-ficha #tabla-atributos th:nth-child(3),
+.pagina-ficha #tabla-defensas th:nth-child(3),
+.pagina-ficha #tabla-habilidades th:nth-child(3),
+.pagina-ficha #tabla-magia th:nth-child(3),
+.pagina-ficha #tabla-resistencias th:nth-child(3),
+.pagina-ficha #tabla-atributos td:nth-child(3),
+.pagina-ficha #tabla-defensas td:nth-child(3),
+.pagina-ficha #tabla-habilidades td:nth-child(3),
+.pagina-ficha #tabla-magia td:nth-child(3),
+.pagina-ficha #tabla-resistencias td:nth-child(3),
+.pagina-ficha #tabla-atributos th:nth-child(4),
+.pagina-ficha #tabla-defensas th:nth-child(4),
+.pagina-ficha #tabla-habilidades th:nth-child(4),
+.pagina-ficha #tabla-magia th:nth-child(4),
+.pagina-ficha #tabla-resistencias th:nth-child(4),
+.pagina-ficha #tabla-atributos td:nth-child(4),
+.pagina-ficha #tabla-defensas td:nth-child(4),
+.pagina-ficha #tabla-habilidades td:nth-child(4),
+.pagina-ficha #tabla-magia td:nth-child(4),
+.pagina-ficha #tabla-resistencias td:nth-child(4) {
+    width: 14%;
+}
+
+.pagina-ficha #tabla-atributos th:nth-child(5),
+.pagina-ficha #tabla-defensas th:nth-child(5),
+.pagina-ficha #tabla-habilidades th:nth-child(5),
+.pagina-ficha #tabla-magia th:nth-child(5),
+.pagina-ficha #tabla-resistencias th:nth-child(5),
+.pagina-ficha #tabla-atributos td:nth-child(5),
+.pagina-ficha #tabla-defensas td:nth-child(5),
+.pagina-ficha #tabla-habilidades td:nth-child(5),
+.pagina-ficha #tabla-magia td:nth-child(5),
+.pagina-ficha #tabla-resistencias td:nth-child(5),
+.pagina-ficha #tabla-atributos td:nth-child(6),
+.pagina-ficha #tabla-defensas td:nth-child(6),
+.pagina-ficha #tabla-habilidades td:nth-child(6),
+.pagina-ficha #tabla-magia td:nth-child(6),
+.pagina-ficha #tabla-resistencias td:nth-child(6) {
+    width: 10%;
+    padding-left: 2px;
+    padding-right: 2px;
+    text-align: center;
+}
+
+.pagina-ficha #tabla-atributos th:nth-child(5),
+.pagina-ficha #tabla-defensas th:nth-child(5),
+.pagina-ficha #tabla-habilidades th:nth-child(5),
+.pagina-ficha #tabla-magia th:nth-child(5),
+.pagina-ficha #tabla-resistencias th:nth-child(5),
+.pagina-ficha #tabla-resistencias td:nth-child(5) {
+    width: 20%;
+}
+
+.pagina-ficha #tabla-atributos td button,
+.pagina-ficha #tabla-defensas td button,
+.pagina-ficha #tabla-habilidades td button,
+.pagina-ficha #tabla-magia td button,
+.pagina-ficha #tabla-resistencias td button {
+    width: 100%;
+    min-width: 0;
+    padding: 0.25em 0.1em;
+}
+
+.pagina-ficha #form-ficha th {
+    color: var(--ficha-oro-claro);
+    background: linear-gradient(#3b4654, #252c36);
+    border: 1px solid #80673d;
+}
+
+.pagina-ficha #form-ficha td {
+    border: 1px solid #c5b185;
+    background: rgba(250, 242, 219, 0.72);
+}
+
+.pagina-ficha #form-ficha tbody tr:nth-child(even) td {
+    background: rgba(222, 205, 166, 0.76);
+}
+
+.pagina-ficha #form-ficha input[type="text"],
+.pagina-ficha #form-ficha input[type="number"],
+.pagina-ficha #form-ficha input[type="email"],
+.pagina-ficha #form-ficha input[type="password"],
+.pagina-ficha #form-ficha select,
+.pagina-ficha #form-ficha textarea {
+    color: #2e2418;
+    background-color: #f8f0dc;
+    border: 1px solid #9c7a42;
+}
+
+.pagina-ficha #form-ficha input[readonly] {
+    background-color: #d9c79e;
+}
+
+.pagina-ficha #form-ficha input:focus-visible,
+.pagina-ficha #form-ficha select:focus-visible,
+.pagina-ficha #form-ficha textarea:focus-visible,
+.pagina-ficha button:focus-visible,
+.pagina-ficha a:focus-visible {
+    outline: 2px solid #805d20;
+    outline-offset: 2px;
+}
+
+.pagina-ficha button,
+.pagina-ficha input[type="submit"],
+.pagina-ficha input[type="reset"] {
+    color: #f8e9be;
+    background: linear-gradient(#b73d32, #741d20);
+    border: 1px solid #d5b568;
+    border-radius: 4px;
+    box-shadow: inset 0 1px rgba(255, 235, 190, 0.22), 0 1px 2px rgba(0, 0, 0, 0.38);
+    text-shadow: 0 1px #451414;
+}
+
+.pagina-ficha button:hover:not(:disabled),
+.pagina-ficha input[type="submit"]:hover,
+.pagina-ficha input[type="reset"]:hover {
+    color: #fff7da;
+    background: linear-gradient(#d35445, #94272b);
+    border-color: #f0d188;
+}
+
+.pagina-ficha button:disabled {
+    color: #c1b89f;
+    background: #55575a;
+    border-color: #777064;
+}
+
+.pagina-ficha #btn-borrar,
+.pagina-ficha .inventario-objeto-quitar {
+    color: #fff0e4;
+    background: linear-gradient(#9a453b, #64271f) !important;
+    border-color: #d29b70;
+}
+
+.pagina-ficha .inventario-objetos,
+.pagina-ficha .equipo-ranura {
+    background: rgba(193, 169, 119, 0.28);
+    border-color: #a1814b;
+}
+
+.pagina-ficha .inventario-objeto-chip,
+.pagina-ficha .inventario-resultado {
+    color: var(--ficha-tinta);
+    background: linear-gradient(#f7edcf, #e6d2a6);
+    border-color: #a1814b;
+    border-radius: 4px;
+    box-shadow: inset 0 1px rgba(255, 255, 255, 0.65);
+}
+
+.pagina-ficha .inventario-objeto-chip small,
+.pagina-ficha .inventario-resultado-datos small,
+.pagina-ficha .equipo-ranura small {
+    color: #665033;
+}
+
+.pagina-ficha .bloque-exportar .btn-exportar {
+    color: #f8e9be;
+}
+
+.pagina-ficha dialog {
+    color: var(--ficha-tinta);
+    border-color: var(--ficha-oro);
+    box-shadow: 0 10px 32px rgba(0, 0, 0, 0.65);
+}
+
+.pagina-ficha dialog::backdrop {
+    background: rgba(9, 12, 17, 0.78);
+}
+
+.pagina-ficha .aviso-info {
+    color: #234f67;
+}
+
+.pagina-ficha .aviso-error {
+    color: #8a2119;
+}
+
+@media (max-width: 700px) {
+    .pagina-ficha {
+        padding: 0 2% 2%;
+    }
+
+    .pagina-ficha .contenedor-ancho {
+        padding: 1em;
+    }
+
+    .pagina-ficha .resumen-velocidad {
+        grid-template-columns: auto 1fr;
+    }
+}
+
+@media (max-width: 900px) {
+    .pagina-ficha .grid-ficha {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
