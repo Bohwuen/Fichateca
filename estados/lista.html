@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fichateca - Mis Estados</title>
+    <link rel="stylesheet" href="../css/estilos.css">
+</head>
+<body>
+
+    <header>
+        <img src="../imagenes/Wow_Logo_1.png" alt="Fichateca" class="logo">
+    </header>
+
+    <nav id="nav-principal" class="nav-principal"></nav>
+
+    <div id="barra-sesion" class="barra-sesion"></div>
+
+    <main class="contenedor-ancho">
+        <h1>Catálogo de Estados</h1>
+        <p>
+            <a href="../usuario/perfil.html">← Volver al perfil</a> ·
+            <a href="crear.html">Crear nuevo estado</a>
+        </p>
+
+        <div id="mensaje-carga" class="aviso-info" style="margin-bottom: 1em;">Cargando estados desde la nube...</div>
+
+        <!-- Controles de Filtro -->
+        <div style="margin-bottom: 1em; display: flex; gap: 1em; align-items: center; flex-wrap: wrap; background: #f4e9d8; padding: 1em; border-radius: 4px;">
+            <div>
+                <label>Familia: </label>
+                <select id="filtro-familia" style="padding: 0.2em 0.5em; font-family: inherit;">
+                    <option value="todos">Todas</option>
+                    <option value="positivo">Beneficios (Buff)</option>
+                    <option value="negativo">Perjuicios (Debuff)</option>
+                </select>
+            </div>
+            <div>
+                <label>Categoría: </label>
+                <select id="filtro-categoria" style="padding: 0.2em 0.5em; font-family: inherit;">
+                    <option value="todas">Todas</option>
+                </select>
+            </div>
+            <div>
+                <label>Duración: </label>
+                <select id="filtro-duracion" style="padding: 0.2em 0.5em; font-family: inherit;">
+                    <option value="todas">Todas</option>
+                    <option value="indefinido">Indefinido</option>
+                    <option value="turnos">Turnos</option>
+                    <option value="minutos">Minutos</option>
+                    <option value="horas">Horas</option>
+                </select>
+            </div>
+            <div>
+                <label>Buscar: </label>
+                <input type="text" id="filtro-busqueda" placeholder="Nombre..." style="padding: 0.2em 0.5em; font-family: inherit; width: 150px;">
+            </div>
+        </div>
+
+        <div id="tabla-estados" style="display:none;">
+            <table style="width:100%; border-collapse: collapse; background: rgba(255,255,255,0.9); text-align: left;">
+                <thead>
+                    <tr style="background-color: #f4e9d8; border-bottom: 2px solid #c8b89a;">
+                        <th style="padding: 0.5em;">Nombre</th>
+                        <th style="padding: 0.5em;">Familia</th>
+                        <th style="padding: 0.5em;">Categoría</th>
+                        <th style="padding: 0.5em;">Duración</th>
+                        <th style="padding: 0.5em;">Creador</th>
+                    </tr>
+                </thead>
+                <tbody id="cuerpo-tabla">
+                    <!-- Se llena con JS -->
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- ================= MODAL DETALLE ESTADO ================= -->
+    <dialog id="modal-estado">
+        <div class="modal-cabecera">
+            <h2 id="modal-titulo">Estado</h2>
+            <button type="button" id="btn-cerrar-modal">✕ Cerrar</button>
+        </div>
+        <div class="modal-contenido">
+            <p class="modal-meta">
+                <strong>Familia:</strong> <span id="modal-familia"></span> | 
+                <strong>Categoría:</strong> <span id="modal-categoria"></span> | 
+                <strong>Duración:</strong> <span id="modal-duracion"></span>
+            </p>
+            
+            <h3>Efectos (Keywords)</h3>
+            <div id="modal-afijos" class="modal-caja-blanca"></div>
+            
+            <h3>Descripción / Notas</h3>
+            <p id="modal-notas" class="modal-caja-blanca modal-notas-texto">Sin notas.</p>
+            
+            <p class="modal-footer-texto">Creador: <span id="modal-creador"></span> | Fecha: <span id="modal-fecha"></span></p>
+        </div>
+    </dialog>
+
+    <footer>
+        <a rel="license" href="http://creativecommons.org/licenses/by-nc-nd/4.0/">
+            <img alt="Licencia Creative Commons" style="border-width:0"
+                 src="https://i.creativecommons.org/l/by-nc-nd/4.0/88x31.png">
+        </a><br>
+        Esta obra está bajo una
+        <a rel="license" href="http://creativecommons.org/licenses/by-nc-nd/4.0/">
+            Licencia Creative Commons Atribución-NoComercial-SinDerivadas 4.0 Internacional
+        </a>.
+    </footer>
+
+        <script src="../js/comun.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            exigirSesion("../login/signin.html");
+            pintarMenu("../", "");
+            pintarBarraSesion("../");
+
+            const URL_SHEETS = "https://script.google.com/macros/s/AKfycbz1m2XiUU1N16p2y_P8B3Y9vWnCCNsyg851AIIIE5QjaU2oc1kitWopAobidmcL7MZ5/exec";
+            let todosLosEstados = [];
+
+            // 1. Cargar datos usando JSONP
+            const script = document.createElement('script');
+            script.src = URL_SHEETS + "?callback=recibirEstados";
+            
+            window.recibirEstados = function(data) {
+                if (data && data.ok && data.estados) {
+                    todosLosEstados = data.estados.reverse(); 
+                    document.getElementById("mensaje-carga").style.display = "none";
+                    document.getElementById("tabla-estados").style.display = "block";
+                    
+                    const categorias = [...new Set(todosLosEstados.map(e => e.subtipo))].sort();
+                    const selCat = document.getElementById("filtro-categoria");
+                    categorias.forEach(c => {
+                        selCat.innerHTML += `<option value="${c}">${c}</option>`;
+                    });
+
+                    pintarTabla();
+                } else {
+                    document.getElementById("mensaje-carga").textContent = "Error de la BBDD: " + (data ? data.error : "Formato incorrecto");
+                    document.getElementById("mensaje-carga").className = "aviso-error";
+                }
+            };
+            
+            script.onerror = function() {
+                document.getElementById("mensaje-carga").textContent = "Error al conectar con Google Apps Script.";
+                document.getElementById("mensaje-carga").className = "aviso-error";
+            };
+            document.body.appendChild(script);
+
+            // 2. Escuchar todos los filtros
+            document.getElementById("filtro-familia").addEventListener("change", pintarTabla);
+            document.getElementById("filtro-categoria").addEventListener("change", pintarTabla);
+            document.getElementById("filtro-duracion").addEventListener("change", pintarTabla);
+            document.getElementById("filtro-busqueda").addEventListener("input", pintarTabla);
+
+            // 3. Pintar la tabla
+            function pintarTabla() {
+                const filtroFam = document.getElementById("filtro-familia").value;
+                const filtroCat = document.getElementById("filtro-categoria").value;
+                const filtroDur = document.getElementById("filtro-duracion").value;
+                const busqueda = document.getElementById("filtro-busqueda").value.toLowerCase().trim();
+                
+                const tbody = document.getElementById("cuerpo-tabla");
+                tbody.innerHTML = "";
+
+                const filtrados = todosLosEstados.filter(e => {
+                    const coincideFamilia = (filtroFam === "todos" || e.familia === filtroFam);
+                    const coincideCategoria = (filtroCat === "todas" || e.subtipo === filtroCat);
+                    const coincideDuracion = (filtroDur === "todas" || e.duracion.tipo === filtroDur);
+                    const coincideNombre = e.nombre.toLowerCase().includes(busqueda);
+                    return coincideFamilia && coincideCategoria && coincideDuracion && coincideNombre;
+                });
+
+                if (filtrados.length === 0) {
+                    tbody.innerHTML = "<tr><td colspan='5' style='text-align:center; padding: 1em;'>No se han encontrado estados.</td></tr>";
+                    return;
+                }
+
+                filtrados.forEach((e, index) => {
+                    const dur = e.duracion.tipo === "indefinido" ? "Indefinido" : `${e.duracion.valor} ${e.duracion.tipo}`;
+                    const colorFamilia = e.familia === "positivo" ? "green" : "#b00020";
+                    
+                    tbody.innerHTML += `
+                        <tr class="fila-estado" data-index="${todosLosEstados.indexOf(e)}">
+                            <td style="padding: 0.5em;"><strong>${escapar(e.nombre)}</strong></td>
+                            <td style="padding: 0.5em; color: ${colorFamilia}; font-weight: bold; text-transform: capitalize;">${e.familia}</td>
+                            <td style="padding: 0.5em;">${escapar(e.subtipo)}</td>
+                            <td style="padding: 0.5em;">${dur}</td>
+                            <td style="padding: 0.5em;">${escapar(e.creador)}</td>
+                        </tr>
+                    `;
+                });
+
+                // Enlazar el clic de las filas para abrir el modal
+                tbody.querySelectorAll(".fila-estado").forEach(fila => {
+                    fila.addEventListener("click", () => {
+                        const index = parseInt(fila.dataset.index, 10);
+                        abrirModal(index);
+                    });
+                });
+            }
+
+            // 4. Lógica del Modal
+            window.abrirModal = function(index) {
+                const e = todosLosEstados[index];
+                const modal = document.getElementById("modal-estado");
+                
+                document.getElementById("modal-titulo").textContent = e.nombre;
+                document.getElementById("modal-familia").textContent = e.familia;
+                document.getElementById("modal-categoria").textContent = e.subtipo;
+                document.getElementById("modal-duracion").textContent = e.duracion.tipo === "indefinido" ? "Indefinido" : `${e.duracion.valor} ${e.duracion.tipo}`;
+                document.getElementById("modal-creador").textContent = e.creador;
+                document.getElementById("modal-fecha").textContent = new Date(e.fecha).toLocaleString();
+                document.getElementById("modal-notas").textContent = e.notas || "Sin notas.";
+
+                const contAfijos = document.getElementById("modal-afijos");
+                contAfijos.innerHTML = "";
+                
+                if (e.afijos && e.afijos.length > 0) {
+                    e.afijos.forEach(af => {
+                        contAfijos.innerHTML += `
+                            <div class="afijo-item">
+                                <div class="afijo-nombre">• ${af.nombre}</div>
+                                <div class="afijo-definicion"><em>Definición:</em> ${af.notas || "Sin definición registrada."}</div>
+                            </div>
+                        `;
+                    });
+                } else {
+                    contAfijos.innerHTML = "<p>No tiene efectos mecánicos.</p>";
+                }
+
+                modal.showModal();
+            };
+
+            // Cerrar modal
+            document.getElementById("btn-cerrar-modal").addEventListener("click", () => {
+                document.getElementById("modal-estado").close();
+            });
+            document.getElementById("modal-estado").addEventListener("click", (e) => {
+                if (e.target === document.getElementById("modal-estado")) {
+                    document.getElementById("modal-estado").close();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -697,3 +697,245 @@ footer a {
     min-width: 2.5em;
     text-align: right;
 }
+
+/* Arreglar ancho de los selects de efectos */
+.fila-efecto select[data-tipo="efecto"] {
+    min-width: 250px;
+}
+.fila-efecto select[data-tipo="estado-efecto"] {
+    min-width: 200px;
+}
+
+/* ================= MODAL CATÁLOGO DE ESTADOS ================= */
+#modal-estado {
+    width: 550px; /* Tamaño más cuadrado */
+    max-width: 95%;
+    padding: 0;
+    border: 1px solid #c8b89a;
+    border-radius: 6px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+    
+    /* Centrado perfecto */
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    margin: 0;
+}
+
+#modal-estado::backdrop {
+    background-color: rgba(0, 0, 0, 0.7);
+}
+
+/* Cabecera del modal */
+#modal-estado .modal-cabecera {
+    background: #2a1a08;
+    color: #fff;
+    padding: 0.6em 1em;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+#modal-estado .modal-cabecera h2 {
+    margin: 0;
+    color: #fff;
+    font-size: 1.1em;
+}
+
+#btn-cerrar-modal {
+    background: #b00020;
+    color: #fff;
+    border: none;
+    padding: 0.3em 0.8em;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: inherit;
+}
+#btn-cerrar-modal:hover {
+    background: #8a0018;
+}
+
+/* Contenido interior */
+#modal-estado .modal-contenido {
+    padding: 1em;
+    background: #f4e9d8;
+    max-height: 75vh;
+    overflow-y: auto;
+    font-size: 0.95em;
+}
+
+#modal-estado .modal-meta {
+    margin-bottom: 0.8em;
+    font-size: 0.9em;
+    color: #333;
+}
+
+#modal-estado h3 {
+    margin: 0.8em 0 0.4em 0;
+    font-size: 1em;
+    border-bottom: 1px solid #c8b89a;
+    padding-bottom: 0.2em;
+    color: #2a1a08;
+}
+
+/* Cajas blancas para los efectos y notas */
+#modal-estado .modal-caja-blanca {
+    background: #fff;
+    padding: 0.6em;
+    border-radius: 4px;
+    border: 1px solid #e0d8c8;
+}
+
+#modal-estado .modal-notas-texto {
+    font-style: italic;
+    color: #555;
+    min-height: 40px;
+}
+
+#modal-estado .modal-footer-texto {
+    font-size: 0.8em;
+    color: #888;
+    margin-top: 1em;
+    text-align: right;
+}
+
+/* Estilos para los afijos dentro del modal */
+#modal-estado .afijo-item {
+    margin-bottom: 0.6em;
+    padding-bottom: 0.6em;
+    border-bottom: 1px dashed #ccc;
+}
+#modal-estado .afijo-item:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+#modal-estado .afijo-nombre {
+    color: #2a1a08;
+    font-weight: bold;
+}
+#modal-estado .afijo-definicion {
+    font-size: 0.85em;
+    color: #555;
+    margin-top: 0.2em;
+}
+
+/* Filas de la tabla de estados */
+.fila-estado {
+    border-bottom: 1px solid #ccc;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+.fila-estado:hover {
+    background-color: #f0f0f0;
+}
+
+
+/* ================= MODAL DETALLE OBJETO ================= */
+
+.modal-objeto {
+    width: 620px;
+    max-width: 90vw;
+    max-height: 85vh;
+    padding: 0;
+    border: 2px solid #c8b89a;
+    border-radius: 8px;
+    background: #f4e9d8;
+    color: #352719;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+    overflow: hidden;
+
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    margin: 0;
+}
+
+.modal-objeto::backdrop {
+    background: rgba(0,0,0,0.65);
+}
+
+.modal-objeto-cabecera {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1em;
+    padding: 1em;
+    background: #e4d2b5;
+    border-bottom: 2px solid #c8b89a;
+}
+
+.modal-objeto-cabecera h2 {
+    margin: 0;
+    font-size: 1.3em;
+}
+
+.modal-objeto-cabecera button {
+    white-space: nowrap;
+}
+
+.modal-objeto-contenido {
+    padding: 1em;
+    overflow-y: auto;
+    max-height: calc(85vh - 75px);
+}
+
+.modal-objeto-contenido h3 {
+    margin: 1em 0 0.5em;
+    font-size: 1em;
+    border-bottom: 1px solid #c8b89a;
+    padding-bottom: 0.3em;
+}
+
+.modal-objeto-datos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.7em;
+}
+
+.modal-objeto-datos > div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2em;
+    background: rgba(255,255,255,0.55);
+    padding: 0.6em;
+    border-radius: 4px;
+    min-width: 0;
+}
+
+.modal-objeto-caja {
+    background: rgba(255,255,255,0.7);
+    padding: 0.8em;
+    border-radius: 4px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    min-height: 1.5em;
+}
+
+.modal-objeto-pie {
+    margin-top: 1em;
+    padding-top: 0.7em;
+    border-top: 1px solid #c8b89a;
+    font-size: 0.85em;
+    color: #665744;
+}
+
+.fila-objeto {
+    cursor: pointer;
+}
+
+.fila-objeto:hover {
+    background: #f4e9d8 !important;
+}
+
+@media (max-width: 500px) {
+    .modal-objeto-datos {
+        grid-template-columns: 1fr;
+    }
+
+    .modal-objeto-cabecera {
+        align-items: flex-start;
+    }
+}

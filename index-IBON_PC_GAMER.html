@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fichateca - Inicio</title>
+    <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+
+    <header>
+        <img src="imagenes/Wow_Logo_1.png" alt="Fichateca" class="logo">
+    </header>
+
+    <nav id="nav-principal" class="nav-principal"></nav>
+
+    <div id="barra-sesion" class="barra-sesion"></div>
+
+    <main class="contenedor">
+        <h1>Bienvenido a la Fichateca</h1>
+        <p>Sistema de rol ambientado en el universo de Warcraft. Crea tus fichas, objetos, hechizos y beneficios, y compártelos con tu grupo.</p>
+
+        <h2>Secciones</h2>
+        <div class="ficha-grid">
+            <div class="bloque">
+                <h3>📖 Manual de rol</h3>
+                <p>Consulta las reglas del sistema, capítulo a capítulo.</p>
+                <p><a href="manual/index.html">Ir al manual</a></p>
+            </div>
+            <div class="bloque">
+                <h3>🎮 Addon de WoW</h3>
+                <p>Descarga el addon que permite usar el sistema dentro del juego y consulta la guía de uso.</p>
+                <p><a href="addon/index.html">Ir al addon</a></p>
+            </div>
+            <div class="bloque">
+                <h3>💬 Discord</h3>
+                <p>Únete a la comunidad para organizar partidas y resolver dudas.</p>
+                <p><a href="https://discord.gg/HkmeCEd" target="_blank" rel="noopener">Entrar al Discord</a></p>
+            </div>
+            <div class="bloque">
+                <h3>🗨️ Foro</h3>
+                <p>Reporta problemas, sugiere mejoras o comenta con otros jugadores.</p>
+                <p><a href="foro/index.html">Ir al foro</a></p>
+            </div>
+            <div class="bloque">
+                <h3>🛠️ Herramientas</h3>
+                <p>Crea fichas de personaje, objetos, estados y hechizos. Requiere iniciar sesión.</p>
+                <p><a href="usuario/perfil.html">Ir a mis herramientas</a></p>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <a rel="license" href="http://creativecommons.org/licenses/by-nc-nd/4.0/">
+            <img alt="Licencia Creative Commons" style="border-width:0"
+                 src="https://i.creativecommons.org/l/by-nc-nd/4.0/88x31.png">
+        </a><br>
+        Esta obra está bajo una
+        <a rel="license" href="http://creativecommons.org/licenses/by-nc-nd/4.0/">
+            Licencia Creative Commons Atribución-NoComercial-SinDerivadas 4.0 Internacional
+        </a>.
+    </footer>
+
+    <script src="js/comun.js"></script>
+    <script>
+        pintarMenu("", "inicio");
+        pintarBarraSesion("");
+    </script>
+</body>
+</html>

@@ -156,7 +156,8 @@ function afijoEnBlanco() {
         cualidad: "",
         atributo: "",
         arma: "",
-        escuela: ""
+        escuela: "",
+        estadoId: ""
     };
 }
 
@@ -220,7 +221,8 @@ function analizarAfijo(fila) {
         pideTipoDano:  false,
         pideArma:      false,
         pideEscuela:   false,
-        pideCriatura:  false
+        pideCriatura:  false,
+        pideEstado:    false // NUEVO
     };
     if (!fila) return r;
 
@@ -233,6 +235,11 @@ function analizarAfijo(fila) {
     if (id === "potenciar_marcial" || id === "precision_arma") r.pideArma = true;
     if (id === "silencio_escuela") r.pideEscuela = true;
     if (id === "invocacion") r.pideCriatura = true;
+    
+    // NUEVO: Detectar aplicadores de estado
+    if (id === "aplica_estado" || id === "otorga_beneficio" || id === "aplica_perjuicio") {
+        r.pideEstado = true;
+    }
 
     return r;
 }
@@ -396,6 +403,16 @@ function resolverNombreAfijo(afijo, csvEfectos) {
         nombre += " (" + afijo.duracion + " turnos)";
     }
 
+    // Si el afijo es un aplicador de estado, buscamos el nombre del estado elegido
+    if (afijo.estadoId && window.EstadosDisponibles) {
+        const est = window.EstadosDisponibles.find(e => e.id === afijo.estadoId);
+        if (est) {
+            nombre = nombre.replace(/\[Estado\]/gi, est.nombre);
+            nombre = nombre.replace(/\[Beneficio\]/gi, est.nombre);
+            nombre = nombre.replace(/\[Perjuicio\]/gi, est.nombre);
+        }
+    }
+
     return nombre;
 }
 
@@ -527,6 +544,27 @@ function pintarFilaEfecto(objeto, indice, contenedor, opciones) {
             const sel = (Efecto.cualidad === c) ? " selected" : "";
             html += '<option value="' + c + '"' + sel + '>' + c + '</option>';
         });
+        html += '</select>';
+    }
+
+    if (An.pideEstado) {
+        const estados = window.EstadosDisponibles;
+        const textoInicial = estados === null
+            ? "Cargando estados…"
+            : estados && estados.length > 0
+                ? "Elige estado…"
+                : "No hay estados disponibles";
+
+        html += ' <select data-tipo="estado-efecto" data-indice="' + indice + '">';
+        html += '<option value="">' + textoInicial + '</option>';
+
+        if (Array.isArray(estados)) {
+            estados.forEach(est => {
+                const sel = (Efecto.estadoId === est.id) ? " selected" : "";
+                html += '<option value="' + escapar(est.id) + '"' + sel + '>' + escapar(est.nombre) + '</option>';
+            });
+        }
+
         html += '</select>';
     }
 
@@ -772,6 +810,25 @@ function pintarFilaAfijoInterno(objeto, indCont, indAfijo, contenedor, opciones,
         html += '</select>';
     }
 
+    if (An.pideEstado) {
+        const estados = window.EstadosDisponibles;
+        const textoInicial = estados === null
+            ? "Cargando estados…"
+            : estados && estados.length > 0
+                ? "Elige estado…"
+                : "No hay estados disponibles";
+
+        html += ' <select data-int-tipo="estado" data-int-cont="' + indCont + '" data-int-af="' + indAfijo + '">';
+        html += '<option value="">' + textoInicial + '</option>';
+        if (Array.isArray(estados)) {
+            estados.forEach(est => {
+                const sel = (af.estadoId === est.id) ? " selected" : "";
+                html += '<option value="' + escapar(est.id) + '"' + sel + '>' + escapar(est.nombre) + '</option>';
+            });
+        }
+        html += '</select>';
+    }
+
     const coste = costeAfijo(af, opciones);
     html += ' <span>' + (coste >= 0 ? "+" : "") + coste + '</span>';
     html += ' <button type="button" data-int-borrar="' + indAfijo + '" data-int-cont="' + indCont + '">✕</button>';
@@ -789,4 +846,70 @@ function piezasDeMaterial(idMaterial) {
         ...(Datos.complementosArmadura || [])
     ];
     return ids.map(id => Todas.find(p => p.id === id)).filter(Boolean);
+}
+
+// -----------------------------------------------------------
+// CARGAR CATÁLOGO DE ESTADOS DESDE GOOGLE SHEETS
+// -----------------------------------------------------------
+function cargarCatalogoEstados() {
+    const URL_SHEETS = "https://script.google.com/macros/s/AKfycbz1m2XiUU1N16p2y_P8B3Y9vWnCCNsyg851AIIIE5QjaU2oc1kitWopAobidmcL7MZ5/exec";
+
+    return new Promise((resolve, reject) => {
+        const callbackName = "recibirCatalogoEstados_" +
+            Date.now() + "_" + Math.random().toString(36).slice(2);
+        const script = document.createElement("script");
+        let respondido = false;
+        let timeoutId;
+
+        function limpiar() {
+            clearTimeout(timeoutId);
+            delete window[callbackName];
+            script.remove();
+        }
+
+        function finalizar(callback, resultado) {
+            if (respondido) return;
+            respondido = true;
+            limpiar();
+            callback(resultado);
+        }
+
+        window[callbackName] = data => {
+            if (!data || data.ok !== true || !Array.isArray(data.estados)) {
+                const detalle = data && data.error ? ": " + data.error : "";
+                finalizar(reject, new Error("Respuesta no válida de Google Sheets" + detalle));
+                return;
+            }
+
+            const estadoInvalido = data.estados.some(estado =>
+                !estado ||
+                estado.id == null ||
+                !String(estado.id).trim() ||
+                estado.nombre == null ||
+                !String(estado.nombre).trim()
+            );
+            if (estadoInvalido) {
+                finalizar(reject, new Error("Google Sheets devolvió un estado sin id o nombre."));
+                return;
+            }
+
+            const estados = data.estados.map(estado => ({
+                ...estado,
+                id: String(estado.id),
+                nombre: String(estado.nombre)
+            }));
+            finalizar(resolve, estados);
+        };
+
+        script.onerror = () => {
+            finalizar(reject, new Error("No se pudo conectar con Google Sheets."));
+        };
+        script.src = URL_SHEETS + "?callback=" + encodeURIComponent(callbackName);
+
+        timeoutId = setTimeout(() => {
+            finalizar(reject, new Error("Se agotó el tiempo de espera al cargar los estados."));
+        }, 15000);
+
+        document.head.appendChild(script);
+    });
 }

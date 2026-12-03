@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fichateca - Catálogo de Objetos</title>
+    <link rel="stylesheet" href="../css/estilos.css">
+</head>
+<body>
+
+    <header>
+        <img src="../imagenes/Wow_Logo_1.png" alt="Fichateca" class="logo">
+    </header>
+
+    <nav id="nav-principal" class="nav-principal"></nav>
+
+    <div id="barra-sesion" class="barra-sesion"></div>
+
+    <main class="contenedor-ancho">
+        <h1>Catálogo de Objetos</h1>
+        <p>
+            <a href="../usuario/perfil.html">← Volver al perfil</a> ·
+            <a href="crear.html">Crear nuevo objeto</a>
+        </p>
+
+        <div id="mensaje-carga" class="aviso-info" style="margin-bottom: 1em;">Cargando objetos desde la nube...</div>
+
+        <!-- Controles de Filtro -->
+
+        <div style="margin-bottom: 1em; background: #f4e9d8; padding: 1em; border-radius: 4px;">
+
+            <!-- Filtros generales -->
+            <div style="display:flex; gap:1em; align-items:center; flex-wrap:wrap;">
+
+                <div>
+                    <label for="filtro-tipo">Tipo:</label>
+                    <select id="filtro-tipo">
+                        <option value="todos">Todos</option>
+                        <option value="objeto">Objeto</option>
+                        <option value="armadura">Armadura</option>
+                        <option value="arma">Arma</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="filtro-busqueda">Buscar:</label>
+                    <input type="text" id="filtro-busqueda"
+                        placeholder="Nombre..." style="width:150px;">
+                </div>
+
+                <div>
+                    <label for="filtro-calidad">Calidad:</label>
+                    <select id="filtro-calidad">
+                        <option value="">Todas</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="filtro-creador">Creador:</label>
+                    <select id="filtro-creador">
+                        <option value="">Todos</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <hr style="border:0; border-top:1px solid #c8b89a; margin:1em 0;">
+
+            <!-- Filtro de peso -->
+            <div style="display:flex; gap:1em; flex-wrap:wrap; align-items:center;">
+                <strong>Peso:</strong>
+
+                <label>
+                    Mínimo:
+                    <input type="number" id="filtro-peso-min"
+                        min="0" step="0.1" style="width:75px;">
+                </label>
+
+                <label>
+                    Máximo:
+                    <input type="number" id="filtro-peso-max"
+                        min="0" step="0.1" style="width:75px;">
+                </label>
+            </div>
+
+            <hr style="border:0; border-top:1px solid #c8b89a; margin:1em 0;">
+
+            <!-- Filtros de características -->
+            <strong>Características:</strong>
+
+            <div style="display:flex; gap:1em; flex-wrap:wrap; margin-top:0.5em;">
+                <label><input type="checkbox" id="filtro-ligado"> Ligado</label>
+                <label><input type="checkbox" id="filtro-unico"> Único</label>
+                <label><input type="checkbox" id="filtro-apilable"> Apilable</label>
+                <label><input type="checkbox" id="filtro-usable"> Usable</label>
+                <label><input type="checkbox" id="filtro-equipable"> Equipable</label>
+                <label><input type="checkbox" id="filtro-contenedor"> Contenedor</label>
+            </div>
+
+            <div style="margin-top:1em;">
+                <button type="button" id="limpiar-filtros">
+                    Limpiar filtros
+                </button>
+            </div>
+
+        </div>
+
+
+        <div id="tabla-objetos" style="display:none;">
+            <table style="width:100%; border-collapse: collapse; background: rgba(255,255,255,0.9); text-align: left;">
+                <thead>
+                    <tr style="background-color: #f4e9d8; border-bottom: 2px solid #c8b89a;">
+                        <th style="padding: 0.5em;">Nombre</th>
+                        <th style="padding: 0.5em;">Tipo</th>
+                        <th style="padding: 0.5em;">Calidad</th>
+                        <th style="padding: 0.5em;">Creador</th>
+                    </tr>
+                </thead>
+                <tbody id="cuerpo-tabla">
+                    <!-- Se llena con JS -->
+                </tbody>
+            </table>
+
+        </div>
+    </main>
+
+
+    <!-- ================= MODAL DETALLE OBJETO ================= -->
+    <dialog id="modal-objeto" class="modal-objeto">
+
+        <div class="modal-objeto-cabecera">
+            <div>
+                <h2 id="modal-titulo">Nombre del objeto</h2>
+                <span id="modal-subtitulo"></span>
+            </div>
+
+            <button type="button" id="btn-cerrar-modal">
+                ✕ Cerrar
+            </button>
+        </div>
+
+        <div class="modal-objeto-contenido">
+
+            <div class="modal-objeto-datos">
+                <div>
+                    <strong>Calidad</strong>
+                    <span id="modal-calidad"></span>
+                </div>
+
+                <div>
+                    <strong>Creador</strong>
+                    <span id="modal-creador"></span>
+                </div>
+
+                <div>
+                    <strong>Peso</strong>
+                    <span id="modal-peso"></span>
+                </div>
+
+                <div>
+                    <strong>Apilamiento</strong>
+                    <span id="modal-stack"></span>
+                </div>
+            </div>
+
+            <h3>Características</h3>
+            <div id="modal-caracteristicas" class="modal-objeto-caja"></div>
+
+            <h3>Información adicional</h3>
+            <div class="modal-objeto-datos">
+                <div>
+                    <strong>Tooltip izquierdo</strong>
+                    <span id="modal-tooltip-izq"></span>
+                </div>
+
+                <div>
+                    <strong>Tooltip derecho</strong>
+                    <span id="modal-tooltip-der"></span>
+                </div>
+            </div>
+
+            <h3>Efectos</h3>
+            <div id="modal-efectos" class="modal-objeto-caja"></div>
+
+            <h3>Descripción</h3>
+            <div id="modal-descripcion" class="modal-objeto-caja"></div>
+
+            <div class="modal-objeto-pie">
+                Sonido al coger: <span id="modal-sonido-coger"></span>
+                <br>
+                Sonido al soltar: <span id="modal-sonido-soltar"></span>
+            </div>
+
+        </div>
+    </dialog>
+
+
+    <footer>
+        <a rel="license" href="http://creativecommons.org/licenses/by-nc-nd/4.0/">
+            <img alt="Licencia Creative Commons" style="border-width:0"
+                 src="https://i.creativecommons.org/l/by-nc-nd/4.0/88x31.png">
+        </a><br>
+        Esta obra está bajo una
+        <a rel="license" href="http://creativecommons.org/licenses/by-nc-nd/4.0/">
+            Licencia Creative Commons Atribución-NoComercial-SinDerivadas 4.0 Internacional
+        </a>.
+    </footer>
+
+    <script src="../js/comun.js"></script>
+    <script>
+        
+        document.addEventListener("DOMContentLoaded", function () {
+            exigirSesion("../login/signin.html");
+            pintarMenu("../", "");
+            pintarBarraSesion("../");
+
+            const URL_OBJETOS = "https://script.google.com/macros/s/AKfycbzfsNTRUTwkDpGyjVKH3QFibVSUkyRiVd1LsZJ_m1t59jLAS2ApGgf4LN-_sFxES4mY-g/exec";
+
+            let todosLosObjetos = [];
+            let peticionesTerminadas = 0;
+            const tipos = ["objeto", "armadura", "arma"];
+
+            const mensaje = document.getElementById("mensaje-carga");
+            const tabla = document.getElementById("tabla-objetos");
+            const tbody = document.getElementById("cuerpo-tabla");
+
+
+            function valorBooleano(valor) {
+                if (valor === true || valor === 1) return true;
+
+                const texto = String(valor || "").trim().toLowerCase();
+
+                return ["true", "1", "si", "sí", "verdadero"].includes(texto);
+            }
+
+            
+            function normalizarObjeto(objeto, tipo) {
+                const normalizado = {};
+
+                Object.keys(objeto).forEach(clave => {
+                    normalizado[clave.trim().toLowerCase()] = objeto[clave];
+                });
+
+                const pesoTexto = String(normalizado.peso ?? "")
+                    .trim()
+                    .replace(",", ".");
+
+                const peso = pesoTexto === "" ? null : Number(pesoTexto);
+
+
+                return {
+                    nombre: String(normalizado.nombre || ""),
+                    calidad: String(normalizado.calidad || ""),
+                    creador: String(normalizado.creador || ""),
+                    tipo: tipo,
+
+                    peso: Number.isFinite(peso) ? peso : null,
+
+                    ligado: valorBooleano(normalizado.ligado),
+                    unico: valorBooleano(normalizado.unico),
+                    apilable: valorBooleano(normalizado.apilable),
+                    usable: valorBooleano(normalizado.usable),
+                    equipable: valorBooleano(normalizado.equipable),
+                    contenedor: valorBooleano(normalizado.contenedor),
+                    prevent: valorBooleano(normalizado.prevent),
+
+                    stack: normalizado.stack || "",
+
+                    tooltipIzq: String(normalizado.tooltipizq || ""),
+                    tooltipDer: String(normalizado.tooltipder || ""),
+                    efectos: String(normalizado.efectos || ""),
+                    descripcion: String(normalizado.descripcion || ""),
+
+                    sonidoCoger: String(normalizado.sonidocoger || ""),
+                    sonidoSoltar: String(normalizado.sonidosoltar || "")
+                };
+
+            }
+
+
+
+            function rellenarOpcionesFiltros() {
+                const filtroCalidad = document.getElementById("filtro-calidad");
+                const filtroCreador = document.getElementById("filtro-creador");
+
+                const calidades = [...new Set(
+                    todosLosObjetos.map(o => o.calidad).filter(Boolean)
+                )].sort((a, b) => a.localeCompare(b, "es"));
+
+                const creadores = [...new Set(
+                    todosLosObjetos.map(o => o.creador).filter(Boolean)
+                )].sort((a, b) => a.localeCompare(b, "es"));
+
+                filtroCalidad.innerHTML = '<option value="">Todas</option>';
+                filtroCreador.innerHTML = '<option value="">Todos</option>';
+
+                calidades.forEach(calidad => {
+                    const opcion = document.createElement("option");
+                    opcion.value = calidad;
+                    opcion.textContent = calidad;
+                    filtroCalidad.appendChild(opcion);
+                });
+
+                creadores.forEach(creador => {
+                    const opcion = document.createElement("option");
+                    opcion.value = creador;
+                    opcion.textContent = creador;
+                    filtroCreador.appendChild(opcion);
+                });
+            }
+
+
+            function cargarObjetos() {
+                tipos.forEach(tipo => {
+                    const callback = "recibirDatos_" + tipo;
+                    const script = document.createElement("script");
+
+                    let respondido = false;
+
+                    window[callback] = function(data) {
+                        if (respondido) return;
+                        respondido = true;
+
+                        console.log("Respuesta de Google Sheets (" + tipo + "):", data);
+
+                        if (data.objetos.length > 0) {
+                            console.log("PROPIEDADES RECIBIDAS (" + tipo + "):",
+                                Object.keys(data.objetos[0]));
+
+                            console.log("PRIMER REGISTRO (" + tipo + "):",
+                                data.objetos[0]);
+                        }
+
+                        if (data && data.ok && Array.isArray(data.objetos)) {
+                            const objetos = data.objetos.map(o =>
+                                normalizarObjeto(o, tipo)
+                            );
+
+                            todosLosObjetos = todosLosObjetos.concat(objetos);
+                        } else {
+                            console.error("Respuesta incorrecta para " + tipo, data);
+                        }
+
+                        terminarPeticion();
+                    };
+
+                    script.onerror = function() {
+                        if (respondido) return;
+                        respondido = true;
+
+                        console.error("Error al cargar la hoja: " + tipo);
+                        terminarPeticion();
+                    };
+
+                    script.src = URL_OBJETOS +
+                        "?tipo=" + encodeURIComponent(tipo) +
+                        "&callback=" + encodeURIComponent(callback);
+
+                    document.body.appendChild(script);
+
+                    // Evitar que una petición bloqueada deje la carga pendiente
+                    setTimeout(function() {
+                        if (respondido) return;
+                        respondido = true;
+
+                        console.error("Tiempo de espera agotado: " + tipo);
+                        terminarPeticion();
+                    }, 15000);
+                });
+            }
+
+            function terminarPeticion() {
+                peticionesTerminadas++;
+
+                if (peticionesTerminadas === tipos.length) {
+                        todosLosObjetos.sort((a, b) =>
+                        a.nombre.localeCompare(b.nombre, "es")
+                    );
+
+                    mensaje.style.display = "none";
+                    tabla.style.display = "block";
+
+                    rellenarOpcionesFiltros();
+                    pintarTabla();
+                }
+            }
+
+
+            function pintarTabla() {
+                const tipo = document.getElementById("filtro-tipo").value;
+                const busqueda = document.getElementById("filtro-busqueda")
+                    .value.toLowerCase().trim();
+
+                const calidad = document.getElementById("filtro-calidad").value;
+                const creador = document.getElementById("filtro-creador").value;
+
+                const pesoMinTexto = document.getElementById("filtro-peso-min").value;
+                const pesoMaxTexto = document.getElementById("filtro-peso-max").value;
+
+                const pesoMin = pesoMinTexto === "" ? null : Number(pesoMinTexto);
+                const pesoMax = pesoMaxTexto === "" ? null : Number(pesoMaxTexto);
+
+                const caracteristicas = [
+                    "ligado",
+                    "unico",
+                    "apilable",
+                    "usable",
+                    "equipable",
+                    "contenedor"
+                ];
+
+                const tbody = document.getElementById("cuerpo-tabla");
+                tbody.innerHTML = "";
+
+                const filtrados = todosLosObjetos.filter(o => {
+
+                    if (tipo !== "todos" && o.tipo !== tipo) return false;
+
+                    if (!o.nombre.toLowerCase().includes(busqueda)) return false;
+
+                    if (calidad && o.calidad !== calidad) return false;
+
+                    if (creador && o.creador !== creador) return false;
+
+                    if (pesoMin !== null &&
+                        (o.peso === null || o.peso < pesoMin)) return false;
+
+                    if (pesoMax !== null &&
+                        (o.peso === null || o.peso > pesoMax)) return false;
+
+                    for (const caracteristica of caracteristicas) {
+                        const checkbox = document.getElementById(
+                            "filtro-" + caracteristica
+                        );
+
+                        if (checkbox.checked && !o[caracteristica]) {
+                            return false;
+                        }
+                    }
+
+                    return true;
+                });
+
+                if (filtrados.length === 0) {
+                    tbody.innerHTML =
+                        "<tr><td colspan='4' style='text-align:center;padding:1em;'>" +
+                        "No se han encontrado objetos.</td></tr>";
+                    return;
+                }
+
+
+                filtrados.forEach(o => {
+                    const fila = document.createElement("tr");
+                    fila.className = "fila-objeto";
+                    fila.style.cursor = "pointer";
+
+                    const valores = [
+                        o.nombre,
+                        o.tipo,
+                        o.calidad,
+                        o.creador
+                    ];
+
+                    valores.forEach((valor, indice) => {
+                        const celda = document.createElement("td");
+                        celda.style.padding = "0.5em";
+
+                        if (indice === 0) {
+                            const negrita = document.createElement("strong");
+                            negrita.textContent = valor;
+                            celda.appendChild(negrita);
+                        } else {
+                            celda.textContent = valor;
+
+                            if (indice === 1) {
+                                celda.style.textTransform = "capitalize";
+                            }
+                        }
+
+                        fila.appendChild(celda);
+                    });
+
+                    // Abrir la ficha al pulsar la fila
+                    
+                    fila.dataset.index = todosLosObjetos.indexOf(o);
+
+                    fila.addEventListener("click", function() {
+                        const index = parseInt(this.dataset.index, 10);
+                        abrirModal(index);
+                    });
+
+                    tbody.appendChild(fila);
+                    });
+               
+
+            }
+
+
+        // ================= MODAL DETALLE OBJETO =================
+
+        function abrirModal(index) {
+            const o = todosLosObjetos[index];
+            const modal = document.getElementById("modal-objeto");
+
+            if (!o) return;
+
+            document.getElementById("modal-titulo").textContent = o.nombre;
+            document.getElementById("modal-subtitulo").textContent =
+                o.tipo.charAt(0).toUpperCase() + o.tipo.slice(1);
+
+            document.getElementById("modal-calidad").textContent =
+                o.calidad || "Sin calidad";
+
+            document.getElementById("modal-creador").textContent =
+                o.creador || "Desconocido";
+
+            document.getElementById("modal-peso").textContent =
+                o.peso !== null ? o.peso : "No especificado";
+
+            document.getElementById("modal-stack").textContent =
+                o.stack || "No especificado";
+
+            document.getElementById("modal-tooltip-izq").textContent =
+                o.tooltipIzq || "Sin información";
+
+            document.getElementById("modal-tooltip-der").textContent =
+                o.tooltipDer || "Sin información";
+
+            document.getElementById("modal-efectos").textContent =
+                o.efectos || "Sin efectos registrados.";
+
+            document.getElementById("modal-descripcion").textContent =
+                o.descripcion || "Sin descripción.";
+
+            document.getElementById("modal-sonido-coger").textContent =
+                o.sonidoCoger || "Ninguno";
+
+            document.getElementById("modal-sonido-soltar").textContent =
+                o.sonidoSoltar || "Ninguno";
+
+            // Características
+            const caracteristicas = [];
+
+            if (o.ligado) caracteristicas.push("Ligado");
+            if (o.unico) caracteristicas.push("Único");
+            if (o.apilable) caracteristicas.push("Apilable");
+            if (o.usable) caracteristicas.push("Usable");
+            if (o.equipable) caracteristicas.push("Equipable");
+            if (o.contenedor) caracteristicas.push("Contenedor");
+            if (o.prevent) caracteristicas.push("Prevent");
+
+            document.getElementById("modal-caracteristicas").textContent =
+                caracteristicas.length > 0
+                    ? caracteristicas.join(" · ")
+                    : "Sin características especiales.";
+
+            modal.showModal();
+        }
+
+        // Cerrar mediante el botón
+        document.getElementById("btn-cerrar-modal")
+            .addEventListener("click", function() {
+                document.getElementById("modal-objeto").close();
+            });
+
+        // Cerrar al pulsar fuera de la ventana
+        document.getElementById("modal-objeto")
+            .addEventListener("click", function(e) {
+                if (e.target === this) {
+                    this.close();
+                }
+            });
+
+
+            // LISTENERS DE LOS FILTROS
+
+            const idsFiltros = [
+                "filtro-tipo",
+                "filtro-busqueda",
+                "filtro-calidad",
+                "filtro-creador",
+                "filtro-peso-min",
+                "filtro-peso-max",
+                "filtro-ligado",
+                "filtro-unico",
+                "filtro-apilable",
+                "filtro-usable",
+                "filtro-equipable",
+                "filtro-contenedor"
+            ];
+
+            idsFiltros.forEach(id => {
+                const elemento = document.getElementById(id);
+
+                const evento = (
+                    elemento.type === "checkbox" ||
+                    elemento.tagName === "SELECT"
+                ) ? "change" : "input";
+
+                elemento.addEventListener(evento, pintarTabla);
+            });
+
+            // BOTÓN PARA LIMPIAR LOS FILTROS
+
+            document.getElementById("limpiar-filtros")
+                .addEventListener("click", function() {
+
+                    document.getElementById("filtro-tipo").value = "todos";
+                    document.getElementById("filtro-busqueda").value = "";
+                    document.getElementById("filtro-calidad").value = "";
+                    document.getElementById("filtro-creador").value = "";
+                    document.getElementById("filtro-peso-min").value = "";
+                    document.getElementById("filtro-peso-max").value = "";
+
+                    idsFiltros.forEach(id => {
+                        const elemento = document.getElementById(id);
+
+                        if (elemento.type === "checkbox") {
+                            elemento.checked = false;
+                        }
+                    });
+
+                    pintarTabla();
+                });
+
+
+            cargarObjetos();
+        });
+
+    </script>
+</body>
+</html>
