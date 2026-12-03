@@ -290,10 +290,22 @@ footer a {
 }
 
 /* ================= CABECERA COMPACTA ================= */
+#form-ficha input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+#form-ficha input[type="number"]::-webkit-inner-spin-button,
+#form-ficha input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
 .cabecera-ficha {
     display: grid;
-    grid-template-columns: 1fr 260px;
-    gap: 16px;
+    grid-template-columns: minmax(380px, 1.4fr) minmax(190px, 0.7fr) minmax(280px, 1fr);
+    align-items: start;
+    gap: 12px;
     padding: 12px 16px;
     margin-bottom: 16px;
     background: #f4e9d8;
@@ -306,6 +318,10 @@ footer a {
     display: flex;
     flex-direction: column;
     gap: 6px;
+}
+
+.cabecera-paneles {
+    display: contents;
 }
 
 .cabecera-datos .fila {
@@ -329,7 +345,16 @@ footer a {
     border: 1px solid #a89878;
     border-radius: 3px;
     background: #fffdf7;
-    min-width: 80px;
+    box-sizing: border-box;
+    min-width: 0;
+}
+
+.cabecera-datos .fila input[type="text"] {
+    width: 7em;
+}
+
+.cabecera-datos .fila select {
+    width: 7em;
 }
 
 .cabecera-datos .fila input[type="number"]#nivel {
@@ -356,12 +381,12 @@ footer a {
     background: #d8c79f;
 }
 
-/* ----- Panel de estadísticas (derecha) ----- */
+/* ----- Paneles de estadísticas y resumen ----- */
 .cabecera-stats {
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    padding: 8px 10px;
+    gap: 4px;
+    padding: 6px 8px;
     background: #fffdf7;
     border: 1px solid #c8b89a;
     border-radius: 4px;
@@ -375,23 +400,145 @@ footer a {
 
 .cabecera-stats .stat label {
     font-weight: bold;
-    width: 80px;
+    width: 62px;
     white-space: nowrap;
 }
 
 .cabecera-stats .stat input {
-    width: 4em;
+    width: 3.2em;
     text-align: center;
-    padding: 2px 4px;
+    padding: 1px 3px;
     font-size: 0.95em;
     border: 1px solid #a89878;
     border-radius: 3px;
     background: #fffdf7;
 }
 
+.cabecera-stats .stat input#salud-extra,
+.cabecera-stats .stat input#energia-extra {
+    width: 2.7em;
+}
+
 .cabecera-stats .stat input[readonly] {
     background: #f0e9d8;
     cursor: default;
+}
+
+.cabecera-combate {
+    min-width: 0;
+    padding: 6px 8px;
+    background: #fffdf7;
+    border: 1px solid #c8b89a;
+    border-radius: 4px;
+}
+
+.cabecera-combate h3 {
+    margin: 0 0 3px;
+    font-size: 0.92em;
+}
+
+.cabecera-combate h3 small {
+    font-size: 0.85em;
+    font-weight: normal;
+}
+
+.cabecera-combate .resumen-titulo-magico {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 4px;
+}
+
+.cabecera-combate .resumen-titulo-magico-principal {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+    white-space: nowrap;
+}
+
+.cabecera-combate .resumen-bono-magico-general {
+    color: #7a3d00;
+}
+
+.resumen-combate-columnas {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+}
+
+.resumen-combate-lista {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.86em;
+}
+
+.resumen-combate-lista li {
+    display: flex;
+    justify-content: space-between;
+    gap: 5px;
+    padding-bottom: 1px;
+    border-bottom: 1px dotted #c8b89a;
+}
+
+.resumen-combate-lista li:last-child {
+    border-bottom: 0;
+}
+
+.resumen-velocidad {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+    padding-top: 5px;
+    border-top: 1px solid #c8b89a;
+}
+
+.resumen-velocidad p {
+    margin: 0;
+    white-space: nowrap;
+}
+
+.resumen-velocidad-total {
+    margin: 0 !important;
+    white-space: nowrap;
+}
+
+.resumen-velocidad .resumen-combate-lista {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 6px;
+}
+
+.resumen-velocidad .resumen-combate-lista li {
+    justify-content: flex-start;
+    gap: 3px;
+    padding: 0;
+    border: 0;
+}
+
+@media (max-width: 900px) {
+    .cabecera-ficha {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .cabecera-paneles {
+        display: grid;
+        grid-column: 1 / -1;
+        grid-template-columns: minmax(190px, 0.55fr) minmax(0, 1.45fr);
+        gap: 10px;
+        align-items: start;
+    }
+}
+
+@media (max-width: 700px) {
+    .cabecera-paneles {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
 }
 
 /* ================= GRID PRINCIPAL DE BLOQUES ================= */
@@ -957,6 +1104,138 @@ footer a {
     }
 
     .modal-objeto-cabecera {
+        align-items: flex-start;
+    }
+}
+
+.inventario-objetos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5em;
+    min-height: 2.5em;
+    margin: 0.6em 0;
+    padding: 0.7em;
+    border: 1px solid #c8b89a;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.55);
+}
+
+.inventario-vacio {
+    margin: 0;
+    color: #665744;
+}
+
+.inventario-objeto-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    padding: 0.35em 0.55em;
+    border: 1px solid #c8b89a;
+    border-radius: 999px;
+    background: #fff;
+}
+
+.inventario-objeto-nombre {
+    font-weight: bold;
+}
+
+.inventario-objeto-chip small {
+    color: #665744;
+}
+
+.inventario-cantidad-control {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25em;
+}
+
+.inventario-objeto-cantidad {
+    width: 4.5em;
+    padding: 0.2em;
+    text-align: center;
+}
+
+.inventario-objeto-quitar {
+    padding: 0.1em 0.45em;
+    background: #b00020;
+}
+
+.inventario-busqueda {
+    box-sizing: border-box;
+    width: 100%;
+    margin-top: 0.4em;
+}
+
+.inventario-resultados {
+    display: grid;
+    gap: 0.5em;
+    max-height: 50vh;
+    overflow-y: auto;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.inventario-resultado {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1em;
+    padding: 0.65em;
+    border: 1px solid #c8b89a;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.7);
+}
+
+.inventario-resultado-datos {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.inventario-resultado-datos small {
+    color: #665744;
+}
+
+.equipo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 0.7em;
+    margin: 0.8em 0;
+}
+
+.equipo-ranura {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35em;
+    min-width: 0;
+    padding: 0.7em;
+    border: 1px solid #c8b89a;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.55);
+}
+
+.equipo-ranura label {
+    font-weight: bold;
+}
+
+.equipo-ranura select {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+}
+
+.equipo-ranura small {
+    color: #665744;
+}
+
+@media (max-width: 500px) {
+    .inventario-objeto-chip {
+        max-width: 100%;
+        flex-wrap: wrap;
+    }
+
+    .inventario-resultado {
         align-items: flex-start;
     }
 }

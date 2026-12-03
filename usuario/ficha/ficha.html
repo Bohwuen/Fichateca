@@ -80,30 +80,56 @@
 
                 </div>
 
-                <div class="cabecera-stats">
+                <div class="cabecera-paneles">
+                    <div class="cabecera-stats">
 
-                    <div class="stat">
-                        <label>Salud:</label>
-                        <input type="number" id="salud" readonly>
-                        <input type="number" id="salud-extra" value="0">
+                        <div class="stat">
+                            <label>Salud:</label>
+                            <input type="number" id="salud" readonly>
+                            <input type="number" id="salud-extra" value="0">
+                        </div>
+
+                        <div class="stat">
+                            <label>Energía:</label>
+                            <input type="number" id="energia" readonly>
+                            <input type="number" id="energia-extra" value="0">
+                        </div>
+
+                        <div class="stat">
+                            <label>Velocidad:</label>
+                            <input type="number" id="velocidad" readonly>
+                        </div>
+
+                        <div class="stat">
+                            <label>Armadura:</label>
+                            <input type="number" id="armadura-act" value="0">
+                        </div>
                     </div>
 
-                    <div class="stat">
-                        <label>Energía:</label>
-                        <input type="number" id="energia" readonly>
-                        <input type="number" id="energia-extra" value="0">
-                    </div>
-
-                    <div class="stat">
-                        <label>Velocidad:</label>
-                        <input type="number" id="velocidad" readonly>
-                    </div>
-
-                    <div class="stat">
-                        <label>Armadura:</label>
-                        <input type="number" id="armadura-act" value="0">
-                    </div>
-
+                    <section class="cabecera-combate" aria-label="Resumen de combate">
+                        <div class="resumen-combate-columnas">
+                            <div>
+                                <h3>Daño físico <small>(Vigor <span id="resumen-vigor"></span>)</small></h3>
+                                <ul id="resumen-dano-fisico" class="resumen-combate-lista"></ul>
+                            </div>
+                            <div>
+                                <h3 class="resumen-titulo-magico">
+                                    <span class="resumen-titulo-magico-principal">
+                                        <span>Daño mágico</span>
+                                        <strong id="resumen-bono-magico-general" class="resumen-bono-magico-general" aria-label="Bonificación mágica general" hidden></strong>
+                                    </span>
+                                    <small>(Inteligencia +<span id="resumen-inteligencia"></span>)</small>
+                                </h3>
+                                <ul id="resumen-dano-magico" class="resumen-combate-lista"></ul>
+                            </div>
+                        </div>
+                        <div class="resumen-velocidad">
+                            <h3>Velocidad</h3>
+                            <p>Base: <strong id="resumen-velocidad-base">0</strong></p>
+                            <ul id="resumen-bonos-velocidad" class="resumen-combate-lista"></ul>
+                            <p class="resumen-velocidad-total">Total: <strong id="resumen-velocidad-total">0</strong></p>
+                        </div>
+                    </section>
                 </div>
 
             </section>
@@ -275,28 +301,17 @@
 </div>
 <!-- ================= FIN GRID ================= -->
 
-            <!-- ================= ACTUALMENTE ================= -->
+            <!-- ================= EQUIPAMIENTO ================= -->
             <section class="bloque">
-                <h2>Actualmente</h2>
+                <h2>Equipo</h2>
+                <p>Las armas de dos manos ocupan ambas manos. Las armas a distancia van en su propia casilla.</p>
+                <div id="casillas-equipo" class="equipo-grid"></div>
                 <p>
                     <label>Tipo de armadura:</label>
                     <label><input type="radio" name="tipo-armadura" value="tela"> Tela</label>
                     <label><input type="radio" name="tipo-armadura" value="cuero"> Cuero</label>
                     <label><input type="radio" name="tipo-armadura" value="malla"> Malla</label>
                     <label><input type="radio" name="tipo-armadura" value="placas"> Placas</label>
-                    <label><input type="checkbox" id="escudo-equipado"> Escudo</label>
-                </p>
-                <p>
-                    <label for="yelmo">Yelmo:</label><input type="text" id="yelmo">
-                    <label for="torso">Torso:</label><input type="text" id="torso">
-                </p>
-                <p>
-                    <label for="manos">Manos:</label><input type="text" id="manos">
-                    <label for="pies">Pies:</label><input type="text" id="pies">
-                </p>
-                <p>
-                    <label for="capa">Capa:</label><input type="text" id="capa">
-                    <label for="escudo-nombre">Escudo:</label><input type="text" id="escudo-nombre">
                 </p>
             </section>
 
@@ -315,6 +330,10 @@
             <!-- ================= INVENTARIO ================= -->
             <section class="bloque">
                 <h2>Inventario</h2>
+                <div id="inventario-objetos" class="inventario-objetos"
+                     aria-label="Objetos en el inventario" aria-live="polite"></div>
+                <p><button type="button" id="btn-agregar-objeto">+ Agregar objeto</button></p>
+                <label for="inventario">Notas adicionales:</label>
                 <textarea id="inventario" rows="4"></textarea>
                 <p>
                     <label>Oro:</label><input type="number" id="oro" style="width:5em">
@@ -379,6 +398,58 @@
             <p id="mensaje-guardado"></p>
 
         </form>
+
+        <!-- ================= MODAL PARA AGREGAR OBJETOS ================= -->
+        <dialog id="modal-agregar-objeto" class="modal-objeto"
+                aria-labelledby="modal-agregar-objeto-titulo">
+            <div class="modal-objeto-cabecera">
+                <h2 id="modal-agregar-objeto-titulo">Agregar objeto al inventario</h2>
+                <button type="button" id="cerrar-modal-objetos">Cerrar</button>
+            </div>
+            <div class="modal-objeto-contenido">
+                <label for="buscar-objeto-inventario">Buscar por nombre, categoría, calidad o creador:</label>
+                <input type="search" id="buscar-objeto-inventario" class="inventario-busqueda"
+                       placeholder="Escribe para buscar objetos…">
+                <p id="mensaje-busqueda-objetos" class="aviso-info" role="status" aria-live="polite">
+                    Cargando objetos…
+                </p>
+                <ul id="resultados-objetos-inventario" class="inventario-resultados"></ul>
+            </div>
+        </dialog>
+
+        <dialog id="modal-detalle-objeto-ficha" class="modal-objeto"
+                aria-labelledby="detalle-ficha-titulo">
+            <div class="modal-objeto-cabecera">
+                <div>
+                    <h2 id="detalle-ficha-titulo">Nombre del objeto</h2>
+                    <span id="detalle-ficha-subtitulo"></span>
+                </div>
+                <button type="button" id="cerrar-detalle-ficha">✕ Cerrar</button>
+            </div>
+            <div class="modal-objeto-contenido">
+                <div class="modal-objeto-datos">
+                    <div><strong>Calidad</strong><span id="detalle-ficha-calidad"></span></div>
+                    <div><strong>Creador</strong><span id="detalle-ficha-creador"></span></div>
+                    <div><strong>Peso</strong><span id="detalle-ficha-peso"></span></div>
+                    <div><strong>Apilamiento</strong><span id="detalle-ficha-stack"></span></div>
+                </div>
+                <h3>Características</h3>
+                <div id="detalle-ficha-caracteristicas" class="modal-objeto-caja"></div>
+                <h3>Información adicional</h3>
+                <div class="modal-objeto-datos">
+                    <div><strong>Tooltip izquierdo</strong><span id="detalle-ficha-tooltip-izq"></span></div>
+                    <div><strong>Tooltip derecho</strong><span id="detalle-ficha-tooltip-der"></span></div>
+                </div>
+                <h3>Efectos</h3>
+                <div id="detalle-ficha-efectos" class="modal-objeto-caja"></div>
+                <h3>Descripción</h3>
+                <div id="detalle-ficha-descripcion" class="modal-objeto-caja"></div>
+                <div class="modal-objeto-pie">
+                    Sonido al coger: <span id="detalle-ficha-sonido-coger"></span><br>
+                    Sonido al soltar: <span id="detalle-ficha-sonido-soltar"></span>
+                </div>
+            </div>
+        </dialog>
 
         <!-- ================= MODAL DE ELECCIÓN DE PROFESIONES ================= -->
         <div id="modal-profesiones" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);z-index:1000;align-items:center;justify-content:center;">
@@ -504,6 +575,651 @@
         ];
 
         const PoolMax = { pa: 5, pd: 2, ph: 10, phm: 1, pmye: 3, pha: 5, ppo: 2, pco: 5 };
+
+        // ---------------------------------------------------
+        // INVENTARIO DE OBJETOS
+        // ---------------------------------------------------
+        const URL_OBJETOS = "https://script.google.com/macros/s/AKfycbzfsNTRUTwkDpGyjVKH3QFibVSUkyRiVd1LsZJ_m1t59jLAS2ApGgf4LN-_sFxES4mY-g/exec";
+        const CategoriasArmaUnaMano = [
+            "espada a una mano", "maza a una mano", "hacha a una mano",
+            "daga", "armas de puno"
+        ];
+        const CategoriasArmaDosManos = [
+            "espada a dos manos", "maza a dos manos", "hacha a dos manos",
+            "baston", "armas de asta"
+        ];
+        const RanurasEquipamiento = [
+            { id: "cabeza", nombre: "Cabeza / Yelmo", tooltipDer: ["cabeza"], campoActual: "yelmo" },
+            { id: "capa", nombre: "Espalda / Capa", tooltipDer: ["capa"], campoActual: "capa" },
+            { id: "pecho", nombre: "Pecho / Torso", tooltipDer: ["pecho"], campoActual: "torso" },
+            { id: "pies", nombre: "Botas / Pies", tooltipDer: ["pies"], campoActual: "pies" },
+            { id: "manos", nombre: "Manos / Guantes", tooltipDer: ["manos"], campoActual: "manos" },
+            {
+                id: "arma-principal",
+                nombre: "Mano principal",
+                tooltipDer: CategoriasArmaUnaMano.concat(CategoriasArmaDosManos)
+            },
+            {
+                id: "escudo",
+                nombre: "Mano secundaria / Escudo",
+                tooltipDer: CategoriasArmaUnaMano.concat(["escudo"]),
+                campoActual: "escudoNombre",
+                campoBooleano: "escudo"
+            },
+            {
+                id: "arma-distancia",
+                nombre: "Arma a distancia",
+                tooltipDer: ["arco", "ballesta", "armas de fuego", "varita"]
+            },
+            { id: "accesorio-1", nombre: "Accesorio 1", tooltipDer: ["artilugio", "accesorio"] },
+            { id: "accesorio-2", nombre: "Accesorio 2", tooltipDer: ["artilugio", "accesorio"] },
+            { id: "anillo-1", nombre: "Anillo 1", tooltipDer: ["anillo"] },
+            { id: "anillo-2", nombre: "Anillo 2", tooltipDer: ["anillo"] },
+            { id: "cuello", nombre: "Cuello", tooltipDer: ["cuello"] },
+            { id: "cinturon", nombre: "Cinturón", tooltipDer: ["cinturon"] }
+        ];
+        const TiposDanioMagico = [
+            { id: "arcano", nombre: "Arcano" },
+            { id: "frio", nombre: "Frío" },
+            { id: "fuego", nombre: "Fuego" },
+            { id: "naturaleza", nombre: "Naturaleza" },
+            { id: "sombra", nombre: "Sombra" },
+            { id: "sagrado", nombre: "Sagrado" },
+            { id: "vil", nombre: "Vil" }
+        ];
+        const ModificadoresVelocidadArmadura = {
+            tela: 4,
+            cuero: 3,
+            malla: 2,
+            placas: 1
+        };
+        const ModalObjetos = document.getElementById("modal-agregar-objeto");
+        const ModalDetalleObjetoFicha = document.getElementById("modal-detalle-objeto-ficha");
+        const CampoBusquedaObjetos = document.getElementById("buscar-objeto-inventario");
+        const ListaResultadosObjetos = document.getElementById("resultados-objetos-inventario");
+        const MensajeBusquedaObjetos = document.getElementById("mensaje-busqueda-objetos");
+        let CatalogoObjetos = [];
+        let EstadoCargaObjetos = "cargando";
+        let ErrorCargaObjetos = "";
+
+        Ficha.objetosInventario = Array.isArray(Ficha.objetosInventario)
+            ? Ficha.objetosInventario.filter(Objeto => Objeto && typeof Objeto === "object")
+            : [];
+        Ficha.objetosInventario.forEach(function (Objeto) {
+            Objeto.cantidad = normalizarCantidadInventario(Objeto.cantidad);
+            if (!Objeto.idInventario) Objeto.idInventario = nuevoIdInventario();
+        });
+        if (!Ficha.equipamiento || typeof Ficha.equipamiento !== "object" ||
+            Array.isArray(Ficha.equipamiento)) {
+            Ficha.equipamiento = {};
+        }
+        pintarEquipamiento();
+        pintarInventarioObjetos();
+
+        document.getElementById("btn-agregar-objeto").addEventListener("click", function () {
+            ModalObjetos.showModal();
+            CampoBusquedaObjetos.value = "";
+            pintarResultadosObjetos();
+            CampoBusquedaObjetos.focus();
+        });
+
+        document.getElementById("cerrar-modal-objetos").addEventListener("click", function () {
+            ModalObjetos.close();
+        });
+
+        document.getElementById("cerrar-detalle-ficha").addEventListener("click", function () {
+            ModalDetalleObjetoFicha.close();
+        });
+
+        ModalObjetos.addEventListener("click", function (Evento) {
+            if (Evento.target === ModalObjetos) ModalObjetos.close();
+        });
+
+        ModalDetalleObjetoFicha.addEventListener("click", function (Evento) {
+            if (Evento.target === ModalDetalleObjetoFicha) ModalDetalleObjetoFicha.close();
+        });
+
+        CampoBusquedaObjetos.addEventListener("input", pintarResultadosObjetos);
+        cargarCatalogoObjetos().then(function (Objetos) {
+            CatalogoObjetos = Objetos;
+            EstadoCargaObjetos = "listo";
+            pintarResultadosObjetos();
+        }).catch(function (Error) {
+            EstadoCargaObjetos = "error";
+            ErrorCargaObjetos = Error.message;
+            MensajeBusquedaObjetos.className = "aviso-error";
+            MensajeBusquedaObjetos.textContent = "No se pudo cargar el catálogo de Google Sheets: " + ErrorCargaObjetos;
+            console.error("Error al cargar objetos para el inventario:", Error);
+        });
+
+        function cargarCatalogoObjetos() {
+            const Tipos = ["objeto", "armadura", "arma"];
+            return Promise.all(Tipos.map(cargarObjetosPorTipo)).then(function (Grupos) {
+                return Grupos.reduce(function (Todos, Grupo) {
+                    return Todos.concat(Grupo);
+                }, []).sort(function (A, B) {
+                    return A.nombre.localeCompare(B.nombre, "es");
+                });
+            });
+        }
+
+        function cargarObjetosPorTipo(Tipo) {
+            return new Promise(function (Resolver, Rechazar) {
+                const Callback = "recibirObjetosInventario_" + Tipo + "_" +
+                    Date.now() + "_" + Math.random().toString(36).slice(2);
+                const Script = document.createElement("script");
+                let Respondido = false;
+                let Temporizador;
+
+                function finalizar(Error, Objetos) {
+                    if (Respondido) return;
+                    Respondido = true;
+                    clearTimeout(Temporizador);
+                    delete window[Callback];
+                    Script.remove();
+                    if (Error) Rechazar(Error);
+                    else Resolver(Objetos);
+                }
+
+                window[Callback] = function (DatosRespuesta) {
+                    if (!DatosRespuesta || DatosRespuesta.ok !== true ||
+                        !Array.isArray(DatosRespuesta.objetos)) {
+                        finalizar(new Error("Respuesta no válida para la categoría " + Tipo + "."));
+                        return;
+                    }
+
+                    const Objetos = DatosRespuesta.objetos
+                        .map(function (Objeto) {
+                            return normalizarObjetoInventario(Objeto, Tipo);
+                        })
+                        .filter(Boolean);
+                    finalizar(null, Objetos);
+                };
+
+                Script.onerror = function () {
+                    finalizar(new Error("No se pudo conectar con Google Sheets para " + Tipo + "."));
+                };
+                Script.src = URL_OBJETOS +
+                    "?tipo=" + encodeURIComponent(Tipo) +
+                    "&callback=" + encodeURIComponent(Callback);
+                Temporizador = setTimeout(function () {
+                    finalizar(new Error("Se agotó el tiempo de espera al cargar " + Tipo + "."));
+                }, 15000);
+                document.head.appendChild(Script);
+            });
+        }
+
+        function normalizarObjetoInventario(Objeto, Tipo) {
+            if (!Objeto || typeof Objeto !== "object") return null;
+
+            const Campos = {};
+            Object.keys(Objeto).forEach(function (Clave) {
+                Campos[Clave.trim().toLowerCase()] = Objeto[Clave];
+            });
+
+            const PesoTexto = String(Campos.peso == null ? "" : Campos.peso)
+                .trim()
+                .replace(",", ".");
+            const Peso = PesoTexto === "" ? null : Number(PesoTexto);
+            const Nombre = String(Campos.nombre || "").trim();
+            if (!Nombre) return null;
+
+            return {
+                nombre: Nombre,
+                tipo: Tipo,
+                calidad: String(Campos.calidad || ""),
+                creador: String(Campos.creador || ""),
+                peso: Number.isFinite(Peso) ? Peso : null,
+                ligado: valorBooleanoInventario(Campos.ligado),
+                unico: valorBooleanoInventario(Campos.unico),
+                apilable: valorBooleanoInventario(Campos.apilable),
+                usable: valorBooleanoInventario(Campos.usable),
+                equipable: valorBooleanoInventario(Campos.equipable),
+                contenedor: valorBooleanoInventario(Campos.contenedor),
+                prevent: valorBooleanoInventario(Campos.prevent),
+                stack: String(Campos.stack || ""),
+                tooltipIzq: String(Campos.tooltipizq || ""),
+                tooltipDer: String(Campos.tooltipder || ""),
+                efectos: String(Campos.efectos || ""),
+                descripcion: String(Campos.descripcion || ""),
+                sonidoCoger: String(Campos.sonidocoger || ""),
+                sonidoSoltar: String(Campos.sonidosoltar || "")
+            };
+        }
+
+        function valorBooleanoInventario(Valor) {
+            if (Valor === true || Valor === 1) return true;
+            return ["true", "1", "si", "sí", "verdadero"].includes(
+                String(Valor || "").trim().toLowerCase()
+            );
+        }
+
+        function normalizarCantidadInventario(Valor) {
+            const Cantidad = parseInt(Valor, 10);
+            return Number.isInteger(Cantidad) && Cantidad > 0 ? Cantidad : 1;
+        }
+
+        function nuevoIdInventario() {
+            return "inv_" + Date.now() + "_" + Math.random().toString(36).slice(2);
+        }
+
+        function cantidadEquipada(IdObjeto, IdRanura) {
+            return RanurasEquipamiento.reduce(function (Cantidad, Ranura) {
+                if (IdRanura && Ranura.id === IdRanura) return Cantidad;
+                return Cantidad + (Ficha.equipamiento[Ranura.id] === IdObjeto ? 1 : 0);
+            }, 0);
+        }
+
+        function objetoEquipadoEnOtraRanura(IdObjeto, IdRanura) {
+            const Objeto = Ficha.objetosInventario.find(function (Elemento) {
+                return Elemento.idInventario === IdObjeto;
+            });
+            if (!Objeto) return false;
+            return cantidadEquipada(IdObjeto, IdRanura) >=
+                normalizarCantidadInventario(Objeto.cantidad);
+        }
+
+        function cantidadDisponibleInventario(Objeto) {
+            return Math.max(
+                0,
+                normalizarCantidadInventario(Objeto.cantidad) -
+                    cantidadEquipada(Objeto.idInventario)
+            );
+        }
+
+        function pintarInventarioObjetos() {
+            const Contenedor = document.getElementById("inventario-objetos");
+            Contenedor.innerHTML = "";
+
+            const ObjetosDisponibles = Ficha.objetosInventario
+                .map(function (Objeto, Indice) {
+                    return {
+                        objeto: Objeto,
+                        indice: Indice,
+                        cantidad: cantidadDisponibleInventario(Objeto)
+                    };
+                })
+                .filter(function (Entrada) {
+                    return Entrada.cantidad > 0;
+                });
+
+            if (!ObjetosDisponibles.length) {
+                const Vacio = document.createElement("p");
+                Vacio.className = "inventario-vacio";
+                Vacio.textContent = "No hay objetos disponibles en el inventario.";
+                Contenedor.appendChild(Vacio);
+                return;
+            }
+
+            ObjetosDisponibles.forEach(function (Entrada) {
+                const Objeto = Entrada.objeto;
+                const Indice = Entrada.indice;
+                const Chip = document.createElement("div");
+                Chip.className = "inventario-objeto-chip";
+
+                const Nombre = document.createElement("span");
+                Nombre.className = "inventario-objeto-nombre";
+                Nombre.textContent = Objeto.nombre || "Objeto";
+                Chip.appendChild(Nombre);
+
+                const VerDetalles = document.createElement("button");
+                VerDetalles.type = "button";
+                VerDetalles.className = "inventario-objeto-detalles";
+                VerDetalles.textContent = "Ver detalles";
+                VerDetalles.setAttribute("aria-label", "Ver detalles de " + (Objeto.nombre || "objeto"));
+                VerDetalles.addEventListener("click", function () {
+                    abrirModalDetallesObjeto(Objeto);
+                });
+                Chip.appendChild(VerDetalles);
+
+                const Detalle = [Objeto.tipo, Objeto.calidad].filter(Boolean).join(" · ");
+                if (Detalle) {
+                    const Meta = document.createElement("small");
+                    Meta.textContent = Detalle;
+                    Chip.appendChild(Meta);
+                }
+
+                const ControlCantidad = document.createElement("label");
+                ControlCantidad.className = "inventario-cantidad-control";
+                const Cantidad = document.createElement("input");
+                Cantidad.type = "number";
+                Cantidad.min = "1";
+                Cantidad.step = "1";
+                Cantidad.value = String(Entrada.cantidad);
+                Cantidad.className = "inventario-objeto-cantidad";
+                Cantidad.setAttribute("aria-label", "Unidades de " + (Objeto.nombre || "objeto"));
+                Cantidad.addEventListener("change", function () {
+                    const CantidadDisponible = normalizarCantidadInventario(Cantidad.value);
+                    Objeto.cantidad = CantidadDisponible +
+                        cantidadEquipada(Objeto.idInventario);
+                    Cantidad.value = String(CantidadDisponible);
+                    pintarEquipamiento();
+                });
+                ControlCantidad.appendChild(Cantidad);
+                const EtiquetaCantidad = document.createElement("span");
+                EtiquetaCantidad.textContent = "uds.";
+                ControlCantidad.appendChild(EtiquetaCantidad);
+                Chip.appendChild(ControlCantidad);
+
+                const Quitar = document.createElement("button");
+                Quitar.type = "button";
+                Quitar.className = "inventario-objeto-quitar";
+                Quitar.textContent = "×";
+                Quitar.setAttribute("aria-label", "Quitar " + (Objeto.nombre || "objeto") + " del inventario");
+                Quitar.addEventListener("click", function () {
+                    RanurasEquipamiento.forEach(function (Ranura) {
+                        if (Ficha.equipamiento[Ranura.id] !== Objeto.idInventario) return;
+                        Ficha.equipamiento[Ranura.id] = "";
+                        if (Ranura.campoActual) Ficha.actual[Ranura.campoActual] = "";
+                        if (Ranura.campoBooleano) Ficha.actual[Ranura.campoBooleano] = false;
+                    });
+                    Ficha.objetosInventario.splice(Indice, 1);
+                    pintarInventarioObjetos();
+                    pintarEquipamiento();
+                });
+                Chip.appendChild(Quitar);
+                Contenedor.appendChild(Chip);
+            });
+        }
+
+        function objetoCompatibleConRanura(Objeto, Ranura) {
+            const Categoria = normalizarBusquedaObjeto(Objeto.tooltipDer);
+            if (!Ranura.tooltipDer.includes(Categoria)) return false;
+
+            if (Ranura.id === "arma-principal" &&
+                CategoriasArmaDosManos.includes(Categoria) &&
+                (Ficha.equipamiento.escudo || Ficha.actual.escudo)) {
+                return false;
+            }
+
+            if (Ranura.id === "escudo") {
+                const ArmaPrincipal = Ficha.objetosInventario.find(function (Elemento) {
+                    return Elemento.idInventario === Ficha.equipamiento["arma-principal"];
+                });
+                if (ArmaPrincipal &&
+                    CategoriasArmaDosManos.includes(
+                        normalizarBusquedaObjeto(ArmaPrincipal.tooltipDer)
+                    )) {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        function objetoEsEscudo(Objeto) {
+            return Objeto &&
+                normalizarBusquedaObjeto(Objeto.tooltipDer) === "escudo";
+        }
+
+        function actualizarCamposActualesDeRanura(Ranura, Objeto) {
+            if (Ranura.id === "escudo" && !objetoEsEscudo(Objeto)) {
+                Ficha.actual.escudoNombre = "";
+                Ficha.actual.escudo = false;
+                return;
+            }
+            if (Ranura.campoActual) {
+                Ficha.actual[Ranura.campoActual] = Objeto ? Objeto.nombre : "";
+            }
+            if (Ranura.campoBooleano) {
+                Ficha.actual[Ranura.campoBooleano] = !!Objeto;
+            }
+        }
+
+        function pintarEquipamiento() {
+            const Contenedor = document.getElementById("casillas-equipo");
+            if (!Contenedor) return;
+            Contenedor.innerHTML = "";
+
+            RanurasEquipamiento.forEach(function (Ranura) {
+                const Campo = document.createElement("div");
+                Campo.className = "equipo-ranura";
+
+                const Etiqueta = document.createElement("label");
+                Etiqueta.htmlFor = "equipo-" + Ranura.id;
+                Etiqueta.textContent = Ranura.nombre;
+                Campo.appendChild(Etiqueta);
+
+                const Selector = document.createElement("select");
+                Selector.id = "equipo-" + Ranura.id;
+                Selector.dataset.ranura = Ranura.id;
+                const SinEquipar = document.createElement("option");
+                SinEquipar.value = "";
+                SinEquipar.textContent = "— Sin equipar —";
+                Selector.appendChild(SinEquipar);
+
+                const IdGuardado = Ficha.equipamiento[Ranura.id] || "";
+                let ObjetoSeleccionado = Ficha.objetosInventario.find(function (Objeto) {
+                    return Objeto.idInventario === IdGuardado &&
+                        objetoCompatibleConRanura(Objeto, Ranura);
+                });
+                if (ObjetoSeleccionado && objetoEquipadoEnOtraRanura(IdGuardado, Ranura.id)) {
+                    ObjetoSeleccionado = null;
+                }
+                if (!ObjetoSeleccionado && IdGuardado) Ficha.equipamiento[Ranura.id] = "";
+
+                const NombreAnterior = Ranura.campoActual
+                    ? String(Ficha.actual[Ranura.campoActual] || "").trim()
+                    : "";
+                let OpcionManual = false;
+                if (!ObjetoSeleccionado && (NombreAnterior ||
+                    (Ranura.campoBooleano && Ficha.actual[Ranura.campoBooleano]))) {
+                    const ObjetoAnterior = Ficha.objetosInventario.find(function (Objeto) {
+                        return objetoCompatibleConRanura(Objeto, Ranura) &&
+                            (Ranura.id !== "escudo" || objetoEsEscudo(Objeto)) &&
+                            !objetoEquipadoEnOtraRanura(Objeto.idInventario, Ranura.id) &&
+                            normalizarBusquedaObjeto(Objeto.nombre) === normalizarBusquedaObjeto(NombreAnterior);
+                    });
+                    if (ObjetoAnterior) {
+                        ObjetoSeleccionado = ObjetoAnterior;
+                        Ficha.equipamiento[Ranura.id] = ObjetoAnterior.idInventario;
+                    } else {
+                        const Manual = document.createElement("option");
+                        Manual.value = "__manual__";
+                        Manual.textContent = NombreAnterior || "Escudo equipado (sin nombre guardado)";
+                        Selector.appendChild(Manual);
+                        OpcionManual = true;
+                    }
+                }
+
+                Ficha.objetosInventario
+                    .filter(function (Objeto) {
+                        return objetoCompatibleConRanura(Objeto, Ranura) &&
+                            !objetoEquipadoEnOtraRanura(Objeto.idInventario, Ranura.id);
+                    })
+                    .forEach(function (Objeto) {
+                        const Opcion = document.createElement("option");
+                        Opcion.value = Objeto.idInventario;
+                        const CantidadDisponible = cantidadDisponibleInventario(Objeto);
+                        Opcion.textContent = Objeto.nombre + (CantidadDisponible > 1
+                            ? " (x" + CantidadDisponible + ")"
+                            : "");
+                        Selector.appendChild(Opcion);
+                    });
+
+                if (ObjetoSeleccionado) {
+                    Selector.value = ObjetoSeleccionado.idInventario;
+                    actualizarCamposActualesDeRanura(Ranura, ObjetoSeleccionado);
+                } else if (OpcionManual) {
+                    Selector.value = "__manual__";
+                }
+
+                Selector.addEventListener("change", function () {
+                    const IdObjeto = Selector.value;
+                    if (IdObjeto === "__manual__") {
+                        Ficha.equipamiento[Ranura.id] = "";
+                    } else if (!IdObjeto) {
+                        Ficha.equipamiento[Ranura.id] = "";
+                        actualizarCamposActualesDeRanura(Ranura, null);
+                    } else {
+                        const Objeto = Ficha.objetosInventario.find(function (Elemento) {
+                            return Elemento.idInventario === IdObjeto &&
+                                objetoCompatibleConRanura(Elemento, Ranura);
+                        });
+                        if (!Objeto) return;
+                        Ficha.equipamiento[Ranura.id] = IdObjeto;
+                        actualizarCamposActualesDeRanura(Ranura, Objeto);
+                    }
+                    pintarInventarioObjetos();
+                    pintarEquipamiento();
+                });
+
+                if (!Selector.options.length || Selector.options.length === 1) {
+                    const SinObjetos = document.createElement("small");
+                    SinObjetos.textContent = "No hay objetos compatibles en el inventario.";
+                    Campo.appendChild(SinObjetos);
+                }
+                Campo.appendChild(Selector);
+                if (ObjetoSeleccionado) {
+                    const VerDetalles = document.createElement("button");
+                    VerDetalles.type = "button";
+                    VerDetalles.className = "equipo-ver-detalles";
+                    VerDetalles.textContent = "Ver detalles";
+                    VerDetalles.setAttribute(
+                        "aria-label",
+                        "Ver detalles de " + (ObjetoSeleccionado.nombre || "objeto")
+                    );
+                    VerDetalles.addEventListener("click", function () {
+                        abrirModalDetallesObjeto(ObjetoSeleccionado);
+                    });
+                    Campo.appendChild(VerDetalles);
+                }
+                Contenedor.appendChild(Campo);
+            });
+            actualizarResumenCombate();
+        }
+
+        function pintarResultadosObjetos() {
+            ListaResultadosObjetos.innerHTML = "";
+
+            if (EstadoCargaObjetos === "cargando") {
+                MensajeBusquedaObjetos.className = "aviso-info";
+                MensajeBusquedaObjetos.textContent = "Cargando objetos desde Google Sheets…";
+                return;
+            }
+            if (EstadoCargaObjetos === "error") {
+                MensajeBusquedaObjetos.className = "aviso-error";
+                MensajeBusquedaObjetos.textContent = "No se pudo cargar el catálogo de Google Sheets: " + ErrorCargaObjetos;
+                return;
+            }
+
+            const Consulta = normalizarBusquedaObjeto(CampoBusquedaObjetos.value);
+            const Resultados = CatalogoObjetos.filter(function (Objeto) {
+                const Texto = [Objeto.nombre, Objeto.tipo, Objeto.calidad, Objeto.creador]
+                    .join(" ");
+                return normalizarBusquedaObjeto(Texto).includes(Consulta);
+            });
+
+            if (!Resultados.length) {
+                MensajeBusquedaObjetos.className = "aviso-info";
+                MensajeBusquedaObjetos.textContent = "No se encontraron objetos.";
+                return;
+            }
+
+            MensajeBusquedaObjetos.className = "aviso-info";
+            MensajeBusquedaObjetos.textContent = Resultados.length + " objeto(s) disponibles.";
+            Resultados.forEach(function (Objeto) {
+                const Fila = document.createElement("li");
+                Fila.className = "inventario-resultado";
+
+                const Datos = document.createElement("div");
+                Datos.className = "inventario-resultado-datos";
+                const Nombre = document.createElement("strong");
+                Nombre.textContent = Objeto.nombre;
+                Datos.appendChild(Nombre);
+
+                const Detalle = [Objeto.tipo, Objeto.calidad, Objeto.creador]
+                    .filter(Boolean)
+                    .join(" · ");
+                if (Detalle) {
+                    const Meta = document.createElement("small");
+                    Meta.textContent = Detalle;
+                    Datos.appendChild(Meta);
+                }
+                Fila.appendChild(Datos);
+
+                const Agregar = document.createElement("button");
+                Agregar.type = "button";
+                Agregar.textContent = "Agregar";
+                Agregar.setAttribute("aria-label", "Agregar " + Objeto.nombre + " al inventario");
+                Agregar.addEventListener("click", function () {
+                    Ficha.objetosInventario.push(Object.assign({}, Objeto, {
+                        cantidad: 1,
+                        idInventario: nuevoIdInventario()
+                    }));
+                    pintarInventarioObjetos();
+                    pintarEquipamiento();
+                    MensajeBusquedaObjetos.textContent = Objeto.nombre + " añadido al inventario.";
+                });
+
+                const VerDetalles = document.createElement("button");
+                VerDetalles.type = "button";
+                VerDetalles.textContent = "Ver detalles";
+                VerDetalles.setAttribute("aria-label", "Ver detalles de " + Objeto.nombre);
+                VerDetalles.addEventListener("click", function () {
+                    abrirModalDetallesObjeto(Objeto);
+                });
+                Fila.appendChild(VerDetalles);
+                Fila.appendChild(Agregar);
+                ListaResultadosObjetos.appendChild(Fila);
+            });
+        }
+
+        function abrirModalDetallesObjeto(Objeto) {
+            if (!Objeto) return;
+
+            const Tipo = String(Objeto.tipo || "objeto");
+            document.getElementById("detalle-ficha-titulo").textContent =
+                Objeto.nombre || "Objeto";
+            document.getElementById("detalle-ficha-subtitulo").textContent =
+                Tipo.charAt(0).toUpperCase() + Tipo.slice(1);
+            document.getElementById("detalle-ficha-calidad").textContent =
+                Objeto.calidad || "Sin calidad";
+            document.getElementById("detalle-ficha-creador").textContent =
+                Objeto.creador || "Desconocido";
+            document.getElementById("detalle-ficha-peso").textContent =
+                Objeto.peso !== null && Objeto.peso !== undefined
+                    ? Objeto.peso
+                    : "No especificado";
+            document.getElementById("detalle-ficha-stack").textContent =
+                Objeto.stack || "No especificado";
+            document.getElementById("detalle-ficha-tooltip-izq").textContent =
+                Objeto.tooltipIzq || "Sin información";
+            document.getElementById("detalle-ficha-tooltip-der").textContent =
+                Objeto.tooltipDer || "Sin información";
+            document.getElementById("detalle-ficha-efectos").textContent =
+                Objeto.efectos || "Sin efectos registrados.";
+            document.getElementById("detalle-ficha-descripcion").textContent =
+                Objeto.descripcion || "Sin descripción.";
+            document.getElementById("detalle-ficha-sonido-coger").textContent =
+                Objeto.sonidoCoger || "Ninguno";
+            document.getElementById("detalle-ficha-sonido-soltar").textContent =
+                Objeto.sonidoSoltar || "Ninguno";
+
+            const Caracteristicas = [];
+            if (Objeto.ligado) Caracteristicas.push("Ligado");
+            if (Objeto.unico) Caracteristicas.push("Único");
+            if (Objeto.apilable) Caracteristicas.push("Apilable");
+            if (Objeto.usable) Caracteristicas.push("Usable");
+            if (Objeto.equipable) Caracteristicas.push("Equipable");
+            if (Objeto.contenedor) Caracteristicas.push("Contenedor");
+            if (Objeto.prevent) Caracteristicas.push("Prevent");
+            document.getElementById("detalle-ficha-caracteristicas").textContent =
+                Caracteristicas.length
+                    ? Caracteristicas.join(" · ")
+                    : "Sin características especiales.";
+
+            ModalDetalleObjetoFicha.showModal();
+        }
+
+        function normalizarBusquedaObjeto(Texto) {
+            return String(Texto || "")
+                .toLocaleLowerCase("es")
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .trim();
+        }
+
         // ---------------------------------------------------
         // CARGA INICIAL
         // ---------------------------------------------------
@@ -553,13 +1269,7 @@
             document.getElementById("salud-extra").value   = Ficha.actual.saludExtra || 0;
             document.getElementById("energia-extra").value = Ficha.actual.energiaExtra || 0;
             document.getElementById("armadura-act").value  = Ficha.actual.armadura || 0;
-            document.getElementById("yelmo").value        = Ficha.actual.yelmo || "";
-            document.getElementById("torso").value        = Ficha.actual.torso || "";
-            document.getElementById("manos").value        = Ficha.actual.manos || "";
-            document.getElementById("pies").value         = Ficha.actual.pies || "";
-            document.getElementById("capa").value         = Ficha.actual.capa || "";
-            document.getElementById("escudo-nombre").value = Ficha.actual.escudoNombre || "";
-            document.getElementById("escudo-equipado").checked = !!Ficha.actual.escudo;
+            pintarEquipamiento();
 
             document.querySelectorAll('input[name="tipo-armadura"]').forEach(radio => {
                 radio.checked = (radio.value === Ficha.actual.tipoArmadura);
@@ -569,6 +1279,7 @@
             document.getElementById("descripcion").value = Ficha.descripcion || "";
             document.getElementById("trasfondo").value   = Ficha.trasfondo || "";
             document.getElementById("inventario").value  = Ficha.inventario || "";
+            pintarInventarioObjetos();
 
             // Dinero
             document.getElementById("oro").value    = Ficha.dinero.oro || 0;
@@ -731,6 +1442,12 @@
 
             document.getElementById("salud-extra").addEventListener("input", refrescarStatsCabecera);
             document.getElementById("energia-extra").addEventListener("input", refrescarStatsCabecera);
+            document.querySelectorAll('input[name="tipo-armadura"]').forEach(radio => {
+                radio.addEventListener("change", function () {
+                    Ficha.actual.tipoArmadura = radio.value;
+                    refrescarStatsCabecera();
+                });
+            });
 
             document.querySelectorAll("#tabla-atributos, #tabla-defensas, #tabla-habilidades, #tabla-magia, #tabla-resistencias").forEach(tabla => {
                 tabla.addEventListener("click", Evento => {
@@ -1174,13 +1891,6 @@
             Ficha.actual.saludExtra   = parseInt(document.getElementById("salud-extra").value, 10) || 0;
             Ficha.actual.energiaExtra = parseInt(document.getElementById("energia-extra").value, 10) || 0;
             Ficha.actual.armadura     = parseInt(document.getElementById("armadura-act").value, 10) || 0;
-            Ficha.actual.yelmo        = document.getElementById("yelmo").value.trim();
-            Ficha.actual.torso        = document.getElementById("torso").value.trim();
-            Ficha.actual.manos        = document.getElementById("manos").value.trim();
-            Ficha.actual.pies         = document.getElementById("pies").value.trim();
-            Ficha.actual.capa         = document.getElementById("capa").value.trim();
-            Ficha.actual.escudoNombre = document.getElementById("escudo-nombre").value.trim();
-            Ficha.actual.escudo       = document.getElementById("escudo-equipado").checked;
 
             const RadioArmadura = document.querySelector('input[name="tipo-armadura"]:checked');
             Ficha.actual.tipoArmadura = RadioArmadura ? RadioArmadura.value : "";
@@ -1263,6 +1973,371 @@
             Ficha[Grupo][Id]--;
         }
 
+        function objetosEquipadosParaResumen() {
+            return RanurasEquipamiento.map(function (Ranura) {
+                const IdObjeto = Ficha.equipamiento[Ranura.id];
+                const Objeto = Ficha.objetosInventario.find(function (Elemento) {
+                    return Elemento.idInventario === IdObjeto;
+                });
+                return Objeto ? { ranura: Ranura, objeto: Objeto } : null;
+            }).filter(Boolean);
+        }
+
+        function efectosDelObjeto(Objeto) {
+            const Lineas = String(Objeto.efectos || "").split(/\r?\n/);
+            const Efectos = [];
+            let DentroDeEfectos = false;
+            let TieneEncabezado = false;
+
+            Lineas.forEach(function (Linea) {
+                const Encabezado = Linea.match(/^\s*efectos\s*:\s*(.*)$/i);
+                if (Encabezado) {
+                    DentroDeEfectos = true;
+                    TieneEncabezado = true;
+                    if (Encabezado[1].trim()) Efectos.push(Encabezado[1].trim());
+                    return;
+                }
+                if (/^\s*(requisitos?|requiere|equipar|duraci[oó]n)\s*:/i.test(Linea)) {
+                    DentroDeEfectos = false;
+                    return;
+                }
+                if (DentroDeEfectos && Linea.trim()) Efectos.push(Linea.trim());
+            });
+
+            return TieneEncabezado
+                ? Efectos
+                : Lineas.filter(function (Linea) {
+                    return parsearEfectoResumen(Linea.trim()) !== null;
+                });
+        }
+
+        function parsearEfectoResumen(Texto) {
+            const DanoFijo = Texto.match(/^daño fijo(?:\s+(.+?))?\s+([+-]?\d+)$/i);
+            if (DanoFijo) {
+                return {
+                    tipo: "dano-fijo",
+                    objetivo: (DanoFijo[1] || "").trim(),
+                    valor: parseInt(DanoFijo[2], 10)
+                };
+            }
+
+            const Potenciar = Texto.match(/^potenciar\s+(.+?)\s+([+-]?\d+)$/i);
+            if (Potenciar) {
+                const Objetivo = Potenciar[1].trim();
+                const ObjetivoNormalizado = normalizarBusquedaObjeto(Objetivo);
+                return {
+                    tipo: ObjetivoNormalizado === "magia"
+                        ? "potenciar-magia"
+                        : ObjetivoNormalizado.indexOf("arma ") === 0
+                            ? "potenciar-arma"
+                            : "potenciar-tipo",
+                    objetivo: Objetivo,
+                    valor: parseInt(Potenciar[2], 10)
+                };
+            }
+
+            const Velocidad = Texto.match(/^velocidad\s+([+-]?\d+)$/i);
+            if (Velocidad) {
+                return {
+                    tipo: "velocidad",
+                    objetivo: "",
+                    valor: parseInt(Velocidad[1], 10)
+                };
+            }
+
+            return null;
+        }
+
+        function normalizarTipoDanio(Texto) {
+            return normalizarBusquedaObjeto(Texto)
+                .replace(/^dano de\s+/, "")
+                .replace(/^de\s+/, "")
+                .trim();
+        }
+
+        function tipoMagicoId(Texto) {
+            const Tipo = normalizarTipoDanio(Texto);
+            return Tipo === "hielo" ? "frio" : Tipo;
+        }
+
+        function normalizarTipoArma(Texto) {
+            return normalizarBusquedaObjeto(Texto)
+                .replace(/^arma\s+/, "")
+                .replace(/\bespadas\b/g, "espada")
+                .replace(/\bmazas\b/g, "maza")
+                .replace(/\bhachas\b/g, "hacha")
+                .replace(/\bde una mano\b/g, "a una mano")
+                .replace(/\bde dos manos\b/g, "a dos manos")
+                .replace(/\bbastones\b/g, "baston")
+                .replace(/\bvaritas\b/g, "varita")
+                .replace(/\bdagas\b/g, "daga")
+                .replace(/\bballestas\b/g, "ballesta")
+                .replace(/\barcos\b/g, "arco");
+        }
+
+        function perfilDanoArma(Objeto) {
+            const Lineas = String(Objeto.efectos || "").split(/\r?\n/);
+            const LineaBase = Lineas.map(function (Linea) {
+                return Linea.trim();
+            }).find(function (Linea) {
+                return /^\d+\s*[dD]\s*\d+\s*,/.test(Linea);
+            });
+            if (!LineaBase) return null;
+
+            const Base = LineaBase.match(/^(\d+\s*[dD]\s*\d+)\s*,\s*(.+)$/);
+            if (!Base) return null;
+
+            let Tipo = Base[2].trim();
+            let Magico = normalizarTipoDanio(Tipo) === "dano magico";
+            if (Magico) {
+                const DanoMagico = efectosDelObjeto(Objeto).map(function (Efecto) {
+                    return Efecto.match(/^daño de\s+(.+)$/i);
+                }).find(Boolean);
+                if (DanoMagico) Tipo = DanoMagico[1].trim();
+            }
+
+            return {
+                dado: Base[1].replace(/\s+/g, "").toLowerCase(),
+                tipo: Tipo,
+                magico: Magico,
+                tipos: Tipo.split(/\s+y\s+|[,/;]/).map(normalizarTipoDanio).filter(Boolean)
+            };
+        }
+
+        function perfilAceptaTipo(Perfil, Objetivo) {
+            const Tipo = normalizarTipoDanio(Objetivo);
+            if (!Tipo) return true;
+            if (Tipo === "fisico" && !Perfil.magico) return true;
+            return Perfil.tipos.includes(Tipo);
+        }
+
+        function efectoPotenciaEstaArma(Efecto, EntradaArma) {
+            const Objetivo = normalizarTipoArma(Efecto.objetivo);
+            const Categoria = normalizarTipoArma(EntradaArma.objeto.tooltipDer || "");
+            const Nombre = normalizarTipoArma(EntradaArma.objeto.nombre || "");
+            return !!Objetivo && (Objetivo === Categoria || Objetivo === Nombre);
+        }
+
+        function calcularBonusArma(EntradaArma, Perfil, Equipados) {
+            let Total = 0;
+
+            Equipados.forEach(function (Fuente) {
+                const EsArma = normalizarBusquedaObjeto(Fuente.objeto.tipo) === "arma";
+                efectosDelObjeto(Fuente.objeto).forEach(function (Texto) {
+                    const Efecto = parsearEfectoResumen(Texto);
+                    if (!Efecto) return;
+
+                    if (Efecto.tipo === "dano-fijo") {
+                        const EsEfectoDelArma = EsArma &&
+                            Fuente.ranura.id === EntradaArma.ranura.id &&
+                            Fuente.objeto.idInventario === EntradaArma.objeto.idInventario;
+                        if (EsArma && !EsEfectoDelArma) return;
+                        if (perfilAceptaTipo(Perfil, Efecto.objetivo)) Total += Efecto.valor;
+                        return;
+                    }
+
+                    if (Efecto.tipo === "potenciar-magia") {
+                        if (Perfil.magico) Total += Efecto.valor;
+                        return;
+                    }
+
+                    if (Efecto.tipo === "potenciar-tipo" &&
+                        perfilAceptaTipo(Perfil, Efecto.objetivo)) {
+                        Total += Efecto.valor;
+                        return;
+                    }
+
+                    if (Efecto.tipo === "potenciar-arma" &&
+                        efectoPotenciaEstaArma(Efecto, EntradaArma)) {
+                        Total += Efecto.valor;
+                    }
+                });
+            });
+
+            return Total;
+        }
+
+        function bonosMagicosEquipados(Equipados) {
+            const Resultado = { general: 0, porTipo: {} };
+
+            Equipados.forEach(function (Fuente) {
+                const EsArma = normalizarBusquedaObjeto(Fuente.objeto.tipo) === "arma";
+                const PerfilArma = EsArma ? perfilDanoArma(Fuente.objeto) : null;
+                const TipoArmaMagica = PerfilArma && PerfilArma.magico
+                    ? tipoMagicoId(PerfilArma.tipo)
+                    : "";
+
+                efectosDelObjeto(Fuente.objeto).forEach(function (Texto) {
+                    const Efecto = parsearEfectoResumen(Texto);
+                    if (!Efecto) return;
+
+                    if (Efecto.tipo === "potenciar-magia") {
+                        Resultado.general += Efecto.valor;
+                        return;
+                    }
+
+                    if (Efecto.tipo === "dano-fijo" && !Efecto.objetivo) {
+                        const IdTipo = EsArma ? TipoArmaMagica : "";
+                        if (!EsArma) {
+                            Resultado.general += Efecto.valor;
+                        } else if (TiposDanioMagico.some(function (Tipo) {
+                            return Tipo.id === IdTipo;
+                        })) {
+                            Resultado.porTipo[IdTipo] =
+                                (Resultado.porTipo[IdTipo] || 0) + Efecto.valor;
+                        }
+                        return;
+                    }
+
+                    if (Efecto.tipo !== "potenciar-tipo" &&
+                        !(Efecto.tipo === "dano-fijo" && Efecto.objetivo)) {
+                        return;
+                    }
+
+                    const IdTipo = tipoMagicoId(Efecto.objetivo);
+                    if (!TiposDanioMagico.some(function (Tipo) {
+                        return Tipo.id === IdTipo;
+                    })) return;
+
+                    Resultado.porTipo[IdTipo] =
+                        (Resultado.porTipo[IdTipo] || 0) + Efecto.valor;
+                });
+            });
+
+            return Resultado;
+        }
+
+        function filasBonosMagicos(Bonos) {
+            return TiposDanioMagico.reduce(function (Filas, Tipo) {
+                const Valor = Bonos.porTipo[Tipo.id] || 0;
+                if (!Valor) return Filas;
+                Filas.push({
+                    nombre: Tipo.nombre,
+                    valor: (Valor > 0 ? "+" : "") + Valor
+                });
+                return Filas;
+            }, []);
+        }
+
+        function calcularResumenVelocidad(Equipados) {
+            const Base = velocidadDe(Ficha);
+            const RadioArmadura = document.querySelector('input[name="tipo-armadura"]:checked');
+            const TipoArmadura = RadioArmadura
+                ? RadioArmadura.value
+                : Ficha.actual.tipoArmadura;
+            const BonoArmadura = ModificadoresVelocidadArmadura[TipoArmadura] || 0;
+            const Modificadores = [];
+            let Total = Base + BonoArmadura;
+
+            if (BonoArmadura) {
+                Modificadores.push({
+                    nombre: TipoArmadura.charAt(0).toUpperCase() + TipoArmadura.slice(1),
+                    valor: BonoArmadura
+                });
+            }
+
+            Equipados.forEach(function (Entrada) {
+                efectosDelObjeto(Entrada.objeto).forEach(function (Texto) {
+                    const Efecto = parsearEfectoResumen(Texto);
+                    if (!Efecto || Efecto.tipo !== "velocidad") return;
+                    Total += Efecto.valor;
+                    Modificadores.push({
+                        nombre: Entrada.objeto.nombre || Entrada.ranura.nombre,
+                        valor: Efecto.valor
+                    });
+                });
+            });
+
+            return { base: Base, total: Total, modificadores: Modificadores };
+        }
+
+        function pintarFilasResumen(IdLista, Filas, TextoVacio) {
+            const Lista = document.getElementById(IdLista);
+            Lista.innerHTML = "";
+
+            if (!Filas.length) {
+                const Vacio = document.createElement("li");
+                Vacio.textContent = TextoVacio;
+                Lista.appendChild(Vacio);
+                return;
+            }
+
+            Filas.forEach(function (Fila) {
+                const Elemento = document.createElement("li");
+                const Nombre = document.createElement("span");
+                Nombre.textContent = "• " + Fila.nombre;
+                const Valor = document.createElement("strong");
+                Valor.textContent = Fila.valor;
+                Elemento.appendChild(Nombre);
+                Elemento.appendChild(Valor);
+                Lista.appendChild(Elemento);
+            });
+        }
+
+        function actualizarResumenCombate() {
+            if (!Datos) return;
+
+            const BonosAtributos = calcularBonos(Ficha);
+            const Vigor = (Number(Ficha.atributos.vigor) || 0) +
+                (BonosAtributos.Vigor || 0);
+            const Inteligencia = (Number(Ficha.atributos.inteligencia) || 0) +
+                (BonosAtributos.Inteligencia || 0);
+            const Equipados = objetosEquipadosParaResumen();
+            const Armas = Equipados.filter(function (Entrada) {
+                return normalizarBusquedaObjeto(Entrada.objeto.tipo) === "arma";
+            });
+
+            document.getElementById("resumen-vigor").textContent = Vigor;
+            document.getElementById("resumen-inteligencia").textContent = Inteligencia;
+
+            const FilasFisicas = [{
+                nombre: "Desarmado",
+                valor: Vigor + "d4"
+            }];
+            Armas.forEach(function (Entrada) {
+                const Perfil = perfilDanoArma(Entrada.objeto);
+                if (!Perfil || Perfil.magico) return;
+                const Bono = calcularBonusArma(Entrada, Perfil, Equipados);
+                FilasFisicas.push({
+                    nombre: Entrada.objeto.nombre || Entrada.ranura.nombre,
+                    valor: Perfil.dado + (Bono > 0 ? "+" + Bono : Bono < 0 ? Bono : "")
+                });
+            });
+            pintarFilasResumen(
+                "resumen-dano-fisico",
+                FilasFisicas,
+                "Sin armas físicas equipadas."
+            );
+
+            const BonosMagicos = bonosMagicosEquipados(Equipados);
+            const FilasMagicas = filasBonosMagicos(BonosMagicos);
+            const BonoMagicoGeneral = document.getElementById("resumen-bono-magico-general");
+            BonoMagicoGeneral.textContent = BonosMagicos.general
+                ? (BonosMagicos.general > 0 ? "+" : "") + BonosMagicos.general
+                : "";
+            BonoMagicoGeneral.hidden = !BonosMagicos.general;
+            pintarFilasResumen(
+                "resumen-dano-magico",
+                FilasMagicas,
+                "Sin mejoras mágicas."
+            );
+
+            const Velocidad = calcularResumenVelocidad(Equipados);
+            document.getElementById("velocidad").value = Velocidad.total;
+            document.getElementById("resumen-velocidad-base").textContent = Velocidad.base;
+            document.getElementById("resumen-velocidad-total").textContent = Velocidad.total;
+            pintarFilasResumen(
+                "resumen-bonos-velocidad",
+                Velocidad.modificadores.map(function (Modificador) {
+                    return {
+                        nombre: Modificador.nombre,
+                        valor: (Modificador.valor > 0 ? "+" : "") + Modificador.valor
+                    };
+                }),
+                "—"
+            );
+        }
+
         function refrescarStatsCabecera() {
             const Bonos = calcularBonos(Ficha);
 
@@ -1280,8 +2355,7 @@
             const EnergiaExtra = parseInt(document.getElementById("energia-extra").value, 10) || 0;
             document.getElementById("energia").value = EnergiaCalculada + EnergiaExtra;
 
-            // Velocidad
-            document.getElementById("velocidad").value = velocidadDe(Ficha);
+            actualizarResumenCombate();
         }
 
         // ---------------------------------------------------
@@ -1780,13 +2854,6 @@
             Ficha.actual.saludExtra   = parseInt(document.getElementById("salud-extra").value, 10) || 0;
             Ficha.actual.energiaExtra = parseInt(document.getElementById("energia-extra").value, 10) || 0;
             Ficha.actual.armadura     = parseInt(document.getElementById("armadura-act").value, 10) || 0;
-            Ficha.actual.yelmo        = document.getElementById("yelmo").value.trim();
-            Ficha.actual.torso        = document.getElementById("torso").value.trim();
-            Ficha.actual.manos        = document.getElementById("manos").value.trim();
-            Ficha.actual.pies         = document.getElementById("pies").value.trim();
-            Ficha.actual.capa         = document.getElementById("capa").value.trim();
-            Ficha.actual.escudoNombre = document.getElementById("escudo-nombre").value.trim();
-            Ficha.actual.escudo       = document.getElementById("escudo-equipado").checked;
 
             const RadioArmadura = document.querySelector('input[name="tipo-armadura"]:checked');
             Ficha.actual.tipoArmadura = RadioArmadura ? RadioArmadura.value : "";
@@ -1870,6 +2937,8 @@
             pintarTodasTablas();
             refrescarPT();
             refrescarStatsCabecera();
+            pintarInventarioObjetos();
+            pintarEquipamiento();
 
             // 9. Limpiar mensaje de guardado
             document.getElementById("mensaje-guardado").innerHTML = "";

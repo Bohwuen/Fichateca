@@ -237,6 +237,8 @@ function fichaEnBlanco() {
         descripcion: "",
         trasfondo: "",
         inventario: "",
+        objetosInventario: [],
+        equipamiento: {},
         dinero: { oro: 0, plata: 0, cobre: 0 },
         historial: [],
         bonosEleccion: {}

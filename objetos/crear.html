@@ -164,6 +164,7 @@
                         <button type="button" class="btn-enviar" disabled>Enviar a Google Sheets</button>
                         <button type="button" class="btn-resetear">🔄 Resetear</button>
                     </p>
+                    <p class="ob-envio-estado" role="status"></p>
 
                 </div>
 
@@ -310,6 +311,7 @@
                     <button type="button" class="btn-ar-enviar" disabled>Enviar a Google Sheets</button>
                     <button type="button" class="btn-ar-resetear">🔄 Resetear</button>
                 </p>
+                <p class="ar-envio-estado" role="status"></p>
 
             </div>
 
@@ -459,6 +461,7 @@
                 <button type="button" class="btn-aw-enviar" disabled>Enviar a Google Sheets</button>
                 <button type="button" class="btn-aw-resetear">🔄 Resetear</button>
             </p>
+            <p class="aw-envio-estado" role="status"></p>
 
         </div>
 
@@ -625,7 +628,9 @@
             });
 
             // Botón enviar a Google Sheets
-            document.querySelector(".btn-enviar").addEventListener("click", enviarAGoogleSheets);
+            document.querySelector(".btn-enviar").addEventListener("click", () => {
+                enviarAGoogleSheets(objeto, Datos.efectosObjetos, ".btn-enviar", ".ob-envio-estado");
+            });
 
             // Botón resetear
             document.querySelector(".btn-resetear").addEventListener("click", resetearFormulario);
@@ -829,7 +834,7 @@
         }
 
         // Botón enviar
-        document.querySelector(".btn-enviar").disabled = !bal.esBueno;
+        actualizarEstadoEnvio(".btn-enviar", ".ob-envio-estado", objeto, bal);
 
         // Preview TRP3
             document.querySelector(".ob-preview").textContent = generarPreviewTRP3(objeto, Datos.efectosObjetos);
@@ -854,65 +859,141 @@
             estadoDiv.style.color = "red";
         }
 
-        document.querySelector(".btn-enviar").disabled = !bal.esBueno;
+        actualizarEstadoEnvio(".btn-enviar", ".ob-envio-estado", objeto, bal);
         document.querySelector(".ob-preview").textContent = generarPreviewTRP3(objeto, Datos.efectosObjetos);
     }
 
         // ---------------------------------------------------
         // ENVIAR A GOOGLE SHEETS
         // ---------------------------------------------------
-        async function enviarAGoogleSheets() {
-            const URL = "https://script.google.com/macros/s/AKfycbzfsNTRUTwkDpGyjVKH3QFibVSUkyRiVd1LsZJ_m1t59jLAS2ApGgf4LN-_sFxES4mY-g/exec";
+        const URL_GOOGLE_SHEETS = "https://script.google.com/macros/s/AKfycbzfsNTRUTwkDpGyjVKH3QFibVSUkyRiVd1LsZJ_m1t59jLAS2ApGgf4LN-_sFxES4mY-g/exec";
 
-        const datos = {
-            tipo: objeto.tipo,
-            nombre: objeto.nombre,
-            calidad: obtenerNombreCalidad(objeto.calidad),
-            tooltipIzq: generarTooltipIzquierdo(objeto),
-            tooltipDer: generarTooltipDerecho(objeto),
-            efectos: generarTextoEfectos(objeto, Datos.efectosObjetos),
-            descripcion: objeto.descripcion,
-            creador: obtenerUsuario() || "",
-            peso: parseInt(document.querySelector(".ob-peso").value, 10) || 0,
-            ligado: document.querySelector(".ob-ligado").checked,
-            unico: document.querySelector(".ob-unico").checked,
-            apilable: document.querySelector(".ob-apilable").checked,
-            usable: document.querySelector(".ob-usable").checked,
-            equipable: document.querySelector(".ob-equipable").checked,
-            contenedor: document.querySelector(".ob-contenedor").checked,
-            prevent: document.querySelector(".ob-prevent").checked,
-            stack: parseInt(document.querySelector(".ob-stack").value, 10) || 0,
-            sonidoCoger: document.querySelector(".ob-sonido-coger").value,
-            sonidoSoltar: document.querySelector(".ob-sonido-soltar").value,
-        };
+        function validarFormularioEnvio(modelo) {
+            const errores = [];
 
-            const btn = document.querySelector(".btn-enviar");
+            if (!modelo.nombre || !modelo.nombre.trim()) errores.push("indicar el nombre");
+            if (!modelo.calidad) errores.push("seleccionar la calidad");
+            if (modelo.tipo === "armadura") {
+                if (!modelo.material) errores.push("seleccionar el material");
+                if (!modelo.pieza) errores.push("seleccionar la pieza");
+            }
+            if (modelo.tipo === "arma" && !modelo.tipoArma) errores.push("seleccionar el tipo de arma");
+            if (modelo.efectos.some(efecto => !efecto.id)) errores.push("completar o eliminar los efectos vacíos");
+            if (modelo.requisitos.some(requisito => !requisito.id)) errores.push("completar o eliminar los requisitos vacíos");
+            if ((modelo.contenedores || []).some(contenedor =>
+                !contenedor.tipo || (contenedor.afijos || []).some(efecto => !efecto.id)
+            )) errores.push("completar o eliminar los efectos de contenedor vacíos");
+
+            return errores;
+        }
+
+        function actualizarEstadoEnvio(selectorBoton, selectorEstado, modelo, balance) {
+            const boton = document.querySelector(selectorBoton);
+            const estado = document.querySelector(selectorEstado);
+            if (boton.dataset.enviando === "true") {
+                boton.disabled = true;
+                estado.textContent = "Enviando a Google Sheets…";
+                return;
+            }
+            if (boton.dataset.enviado === "true") {
+                boton.disabled = true;
+                estado.textContent = "Guardado correctamente en Google Sheets.";
+                return;
+            }
+
+            const errores = validarFormularioEnvio(modelo);
+            if (!balance.esBueno) errores.push("corregir el balance");
+
+            boton.disabled = errores.length > 0;
+            estado.textContent = errores.length
+                ? "Para enviar, debes " + errores.join(", ") + "."
+                : "";
+        }
+
+        function generarPayloadGoogleSheets(modelo, csvEfectos) {
+            let efectos = generarTextoEfectos(modelo, csvEfectos);
+            if (modelo.tipo === "arma") {
+                const fila = Datos.armas.find(arma => arma.id === modelo.tipoArma);
+                const danoBase = fila ? [fila.dado, fila.tipo_dano].filter(Boolean).join(", ") : "";
+                if (danoBase) efectos = danoBase + "\n" + efectos;
+            }
+
+            return {
+                tipo: modelo.tipo,
+                nombre: modelo.nombre.trim(),
+                calidad: obtenerNombreCalidad(modelo.calidad),
+                tooltipIzq: generarTooltipIzquierdo(modelo),
+                tooltipDer: generarTooltipDerecho(modelo),
+                efectos: efectos,
+                descripcion: modelo.descripcion,
+                accion: modelo.accion,
+                precio: parseInt(modelo.precio, 10) || 0,
+                creador: obtenerUsuario() || "",
+                peso: parseInt(modelo.peso, 10) || 0,
+                ligado: !!modelo.ligado,
+                unico: !!modelo.unico,
+                apilable: !!modelo.apilable,
+                usable: !!modelo.usable,
+                equipable: !!modelo.equipable,
+                contenedor: !!modelo.contenedor,
+                prevent: !!modelo.prevent,
+                stack: parseInt(modelo.stack, 10) || 0,
+                sonidoCoger: modelo.sonidoCoger || "",
+                sonidoSoltar: modelo.sonidoSoltar || ""
+            };
+        }
+
+        async function enviarAGoogleSheets(modelo, csvEfectos, selectorBoton, selectorEstado) {
+            const btn = document.querySelector(selectorBoton);
+            const estado = document.querySelector(selectorEstado);
+            const errores = validarFormularioEnvio(modelo);
+            if (errores.length) {
+                estado.textContent = "No se puede enviar: " + errores.join(", ") + ".";
+                return;
+            }
+
+            const balance = calcularBalance(modelo, csvEfectos);
+            if (!balance.esBueno) {
+                estado.textContent = "No se puede enviar: corrige el balance antes de continuar.";
+                return;
+            }
+
+            const datos = generarPayloadGoogleSheets(modelo, csvEfectos);
+            btn.dataset.enviando = "true";
             btn.disabled = true;
             btn.textContent = "Enviando...";
+            estado.textContent = "Enviando a Google Sheets…";
 
             try {
-                const res = await fetch(URL, {
+                const res = await fetch(URL_GOOGLE_SHEETS, {
                     method: "POST",
                     body: JSON.stringify(datos),
                     headers: { "Content-Type": "text/plain;charset=utf-8" }
                 });
-                const json = await res.json();
+                if (!res.ok) throw new Error("Respuesta HTTP " + res.status);
 
-                if (json.ok) {
-                    btn.textContent = "✅ Enviado";
-                    setTimeout(() => {
-                        btn.textContent = "Enviar a Google Sheets";
-                        btn.disabled = false;
-                    }, 2000);
-                } else {
-                    btn.textContent = "❌ Error";
-                    alert("Error del Sheet: " + json.error);
-                    btn.disabled = false;
-                }
-            } catch (err) {
-                btn.textContent = "❌ Error de red";
-                alert("No se pudo conectar: " + err);
-                btn.disabled = false;
+                const respuesta = await res.json();
+                if (!respuesta.ok) throw new Error(respuesta.error || "El servidor rechazó el envío.");
+
+                delete btn.dataset.enviando;
+                btn.dataset.enviado = "true";
+                btn.disabled = true;
+                btn.textContent = "✅ Enviado";
+                estado.textContent = "Guardado correctamente en Google Sheets.";
+                setTimeout(() => {
+                    delete btn.dataset.enviado;
+                    btn.textContent = "Enviar a Google Sheets";
+                    actualizarEstadoEnvio(selectorBoton, selectorEstado, modelo, calcularBalance(modelo, csvEfectos));
+                }, 2000);
+            } catch (error) {
+                console.error("Error al enviar el objeto a Google Sheets:", error);
+                delete btn.dataset.enviando;
+                actualizarEstadoEnvio(selectorBoton, selectorEstado, modelo, calcularBalance(modelo, csvEfectos));
+                btn.textContent = "❌ Error";
+                estado.textContent = "No se pudo enviar: " + error.message;
+                setTimeout(() => {
+                    btn.textContent = "Enviar a Google Sheets";
+                }, 2000);
             }
         }
         // ---------------------------------------------------
@@ -1048,6 +1129,9 @@
             });
 
             // Botones
+            document.querySelector(".btn-ar-enviar").addEventListener("click", () => {
+                enviarAGoogleSheets(objetoArmadura, Datos.efectosArmaduras, ".btn-ar-enviar", ".ar-envio-estado");
+            });
             document.querySelector(".btn-ar-add-efecto").addEventListener("click", () => {
                 objetoArmadura.efectos.push(afijoEnBlanco());
                 refrescarArmadura();
@@ -1235,7 +1319,7 @@
                 estado.style.color = "red";
             }
 
-            document.querySelector(".btn-ar-enviar").disabled = !bal.esBueno;
+            actualizarEstadoEnvio(".btn-ar-enviar", ".ar-envio-estado", objetoArmadura, bal);
 
             // Vista previa TRP3
             document.querySelector(".ar-preview").textContent = generarPreviewTRP3(objetoArmadura, Datos.efectosArmaduras);
@@ -1316,6 +1400,9 @@
                 objetoArma.sonidoSoltar = e.target.value;
             });
 
+            document.querySelector(".btn-aw-enviar").addEventListener("click", () => {
+                enviarAGoogleSheets(objetoArma, Datos.efectosArmas, ".btn-aw-enviar", ".aw-envio-estado");
+            });
             document.querySelector(".btn-aw-add-efecto").addEventListener("click", () => {
                 objetoArma.efectos.push(afijoEnBlanco());
                 refrescarArma();
@@ -1500,7 +1587,7 @@
                 estado.style.color = "red";
             }
 
-            document.querySelector(".btn-aw-enviar").disabled = !bal.esBueno;
+            actualizarEstadoEnvio(".btn-aw-enviar", ".aw-envio-estado", objetoArma, bal);
 
             // Vista previa TRP3
             document.querySelector(".aw-preview").textContent = generarPreviewTRP3Arma(objetoArma, Datos.efectosArmas);
