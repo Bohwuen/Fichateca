@@ -1125,6 +1125,17 @@ footer a {
     color: #665744;
 }
 
+.biblioteca-categorias {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 0.8em;
+    margin: 0.7em 0;
+}
+
+.biblioteca-categorias h3 {
+    margin: 0 0 0.4em;
+}
+
 .inventario-objeto-chip {
     display: inline-flex;
     align-items: center;

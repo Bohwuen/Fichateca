@@ -88,7 +88,7 @@ function subrazasDe(RazaId) {
 
 /**
  * Devuelve los bonos aplicables a una ficha concreta.
- * @param {Object} ficha - { raza, subraza, clase, transformacion }
+ * @param {Object} ficha - Datos de personaje y estados activos.
  * @returns {Object} - { columna: valorTotal }
  */
 function calcularBonos(Ficha) {
@@ -118,6 +118,37 @@ function calcularBonos(Ficha) {
     if (Ficha.transformacion) {
         sumar(Datos.bonosTransformacion.filter(Bono => Bono.transformacion_id === Ficha.transformacion));
     }
+
+    const ColumnasAtributo = {
+        vigor: "Vigor",
+        destreza: "Destreza",
+        inteligencia: "Inteligencia",
+        voluntad: "Voluntad",
+        percepcion: "Percepcion",
+        carisma: "Carisma",
+        aguante: "Aguante",
+        energia: "Energia"
+    };
+    (Array.isArray(Ficha.estadosActivos) ? Ficha.estadosActivos : []).forEach(Estado => {
+        (Array.isArray(Estado.afijos) ? Estado.afijos : []).forEach(Afijo => {
+            const IdAfijo = String(Afijo.id_base || "").trim().toLowerCase();
+            const Variables = Afijo.variables && typeof Afijo.variables === "object"
+                ? Afijo.variables
+                : {};
+            const Nombre = String(Afijo.nombre || "");
+            const Coincidencia = Nombre.match(/^Amplificado\s+(.+?)\s+([+-]?\d+)$/i);
+            if (IdAfijo !== "amplificado" && !Coincidencia) return;
+
+            const Cualidad = String(Variables.Cualidad || (Coincidencia && Coincidencia[1]) || "")
+                .toLowerCase()
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "");
+            const Valor = parseInt(Variables.X || (Coincidencia && Coincidencia[2]), 10);
+            const Columna = ColumnasAtributo[Cualidad];
+            if (!Columna || isNaN(Valor)) return;
+            Acumulado[Columna] = (Acumulado[Columna] || 0) + Valor;
+        });
+    });
 
     return Acumulado;
 }
@@ -239,6 +270,8 @@ function fichaEnBlanco() {
         inventario: "",
         objetosInventario: [],
         equipamiento: {},
+        conjurosFacultades: [],
+        estadosActivos: [],
         dinero: { oro: 0, plata: 0, cobre: 0 },
         historial: [],
         bonosEleccion: {}

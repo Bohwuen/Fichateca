@@ -206,7 +206,9 @@
                     item.id === valorEscuela ||
                     item.nombre.toLowerCase() === valorEscuela.toLowerCase()
                 );
-                const valorRango = String(campos.rango || campos.rangoid || "").trim();
+                const valorRango = String(
+                    campos.rango || campos.rangoid || campos.requisito || ""
+                ).trim();
                 const rango = rangos.find(item =>
                     item.id === valorRango ||
                     item.nombre.toLowerCase() === valorRango.toLowerCase()

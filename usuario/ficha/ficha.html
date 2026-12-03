@@ -342,6 +342,34 @@
                 </p>
             </section>
 
+            <!-- ================= LIBRO DE CONJUROS Y FACULTADES ================= -->
+            <section class="bloque">
+                <h2>Libro de conjuros y facultades</h2>
+                <p>Guarda los conjuros y facultades conocidos de esta ficha.</p>
+                <div class="biblioteca-categorias">
+                    <div>
+                        <h3>Conjuros</h3>
+                        <div id="lista-conjuros-ficha" class="inventario-objetos"
+                             aria-label="Conjuros conocidos" aria-live="polite"></div>
+                    </div>
+                    <div>
+                        <h3>Facultades</h3>
+                        <div id="lista-facultades-ficha" class="inventario-objetos"
+                             aria-label="Facultades conocidas" aria-live="polite"></div>
+                    </div>
+                </div>
+                <p><button type="button" id="btn-agregar-conjuro-facultad">+ Añadir conjuro o facultad</button></p>
+            </section>
+
+            <!-- ================= ESTADOS ACTIVOS ================= -->
+            <section class="bloque">
+                <h2>Estados activos</h2>
+                <p>La duración se consulta en los detalles; retira manualmente los estados que ya no se apliquen.</p>
+                <div id="lista-estados-activos" class="inventario-objetos"
+                     aria-label="Estados activos" aria-live="polite"></div>
+                <p><button type="button" id="btn-agregar-estado-ficha">+ Añadir estado</button></p>
+            </section>
+
             <!-- ================= RACIALES ESPECIALES ================= -->
             <section class="bloque">
                 <h2>Raciales especiales</h2>
@@ -448,6 +476,96 @@
                     Sonido al coger: <span id="detalle-ficha-sonido-coger"></span><br>
                     Sonido al soltar: <span id="detalle-ficha-sonido-soltar"></span>
                 </div>
+            </div>
+        </dialog>
+
+        <dialog id="modal-agregar-conjuro-facultad" class="modal-objeto"
+                aria-labelledby="modal-agregar-conjuro-titulo">
+            <div class="modal-objeto-cabecera">
+                <h2 id="modal-agregar-conjuro-titulo">Añadir conjuro o facultad</h2>
+                <button type="button" id="cerrar-modal-conjuros">Cerrar</button>
+            </div>
+            <div class="modal-objeto-contenido">
+                <label for="filtro-tipo-conjuro">Mostrar:</label>
+                <select id="filtro-tipo-conjuro">
+                    <option value="todos">Conjuros y facultades</option>
+                    <option value="magica">Conjuros</option>
+                    <option value="marcial">Facultades</option>
+                </select>
+                <label for="buscar-conjuro-facultad">Buscar:</label>
+                <input type="search" id="buscar-conjuro-facultad" class="inventario-busqueda"
+                       placeholder="Nombre, escuela, rango o efecto…">
+                <p id="mensaje-catalogo-conjuros" class="aviso-info" role="status" aria-live="polite">
+                    Cargando conjuros y facultades…
+                </p>
+                <ul id="resultados-conjuros-ficha" class="inventario-resultados"></ul>
+            </div>
+        </dialog>
+
+        <dialog id="modal-detalle-conjuro-facultad" class="modal-objeto"
+                aria-labelledby="detalle-conjuro-titulo">
+            <div class="modal-objeto-cabecera">
+                <div>
+                    <h2 id="detalle-conjuro-titulo">Conjuro o facultad</h2>
+                    <span id="detalle-conjuro-tipo"></span>
+                </div>
+                <button type="button" id="cerrar-detalle-conjuro">✕ Cerrar</button>
+            </div>
+            <div class="modal-objeto-contenido">
+                <div class="modal-objeto-datos">
+                    <div><strong>Escuela o estilo</strong><span id="detalle-conjuro-escuela"></span></div>
+                    <div><strong>Rango</strong><span id="detalle-conjuro-rango"></span></div>
+                    <div><strong>Coste</strong><span id="detalle-conjuro-coste"></span></div>
+                    <div><strong>Creador</strong><span id="detalle-conjuro-creador"></span></div>
+                </div>
+                <h3>Efectos</h3>
+                <div id="detalle-conjuro-efectos" class="modal-objeto-caja"></div>
+                <h3>Descripción</h3>
+                <div id="detalle-conjuro-descripcion" class="modal-objeto-caja"></div>
+                <div id="detalle-conjuro-macro-contenedor" hidden>
+                    <h3>Macro para el juego</h3>
+                    <pre id="detalle-conjuro-macro" class="modal-objeto-caja"></pre>
+                </div>
+            </div>
+        </dialog>
+
+        <dialog id="modal-agregar-estado-ficha" class="modal-objeto"
+                aria-labelledby="modal-agregar-estado-titulo">
+            <div class="modal-objeto-cabecera">
+                <h2 id="modal-agregar-estado-titulo">Añadir estado</h2>
+                <button type="button" id="cerrar-modal-estados-ficha">Cerrar</button>
+            </div>
+            <div class="modal-objeto-contenido">
+                <label for="buscar-estado-ficha">Buscar por nombre, familia o categoría:</label>
+                <input type="search" id="buscar-estado-ficha" class="inventario-busqueda"
+                       placeholder="Escribe para buscar estados…">
+                <p id="mensaje-catalogo-estados-ficha" class="aviso-info" role="status" aria-live="polite">
+                    Cargando estados…
+                </p>
+                <ul id="resultados-estados-ficha" class="inventario-resultados"></ul>
+            </div>
+        </dialog>
+
+        <dialog id="modal-detalle-estado-ficha" class="modal-objeto"
+                aria-labelledby="detalle-estado-ficha-titulo">
+            <div class="modal-objeto-cabecera">
+                <div>
+                    <h2 id="detalle-estado-ficha-titulo">Estado</h2>
+                    <span id="detalle-estado-ficha-subtitulo"></span>
+                </div>
+                <button type="button" id="cerrar-detalle-estado-ficha">✕ Cerrar</button>
+            </div>
+            <div class="modal-objeto-contenido">
+                <div class="modal-objeto-datos">
+                    <div><strong>Familia</strong><span id="detalle-estado-ficha-familia"></span></div>
+                    <div><strong>Categoría</strong><span id="detalle-estado-ficha-categoria"></span></div>
+                    <div><strong>Duración definida</strong><span id="detalle-estado-ficha-duracion"></span></div>
+                    <div><strong>Creador</strong><span id="detalle-estado-ficha-creador"></span></div>
+                </div>
+                <h3>Efectos</h3>
+                <div id="detalle-estado-ficha-efectos" class="modal-objeto-caja"></div>
+                <h3>Notas</h3>
+                <div id="detalle-estado-ficha-notas" class="modal-objeto-caja"></div>
             </div>
         </dialog>
 
@@ -580,6 +698,8 @@
         // INVENTARIO DE OBJETOS
         // ---------------------------------------------------
         const URL_OBJETOS = "https://script.google.com/macros/s/AKfycbzfsNTRUTwkDpGyjVKH3QFibVSUkyRiVd1LsZJ_m1t59jLAS2ApGgf4LN-_sFxES4mY-g/exec";
+        const URL_HECHIZOS = "https://script.google.com/macros/s/AKfycbzR0Vgu9PFm3WiLDbQtIboWnvvw8-X1XS2cQoDzSmibOwh38f_FSe-OBT_7gg2FrI7V/exec";
+        const URL_ESTADOS = "https://script.google.com/macros/s/AKfycbz1m2XiUU1N16p2y_P8B3Y9vWnCCNsyg851AIIIE5QjaU2oc1kitWopAobidmcL7MZ5/exec";
         const CategoriasArmaUnaMano = [
             "espada a una mano", "maza a una mano", "hacha a una mano",
             "daga", "armas de puno"
@@ -638,9 +758,26 @@
         const CampoBusquedaObjetos = document.getElementById("buscar-objeto-inventario");
         const ListaResultadosObjetos = document.getElementById("resultados-objetos-inventario");
         const MensajeBusquedaObjetos = document.getElementById("mensaje-busqueda-objetos");
+        const ModalAgregarConjuroFacultad = document.getElementById("modal-agregar-conjuro-facultad");
+        const ModalDetalleConjuroFacultad = document.getElementById("modal-detalle-conjuro-facultad");
+        const CampoBusquedaConjuros = document.getElementById("buscar-conjuro-facultad");
+        const FiltroTipoConjuro = document.getElementById("filtro-tipo-conjuro");
+        const ListaResultadosConjuros = document.getElementById("resultados-conjuros-ficha");
+        const MensajeCatalogoConjuros = document.getElementById("mensaje-catalogo-conjuros");
+        const ModalAgregarEstadoFicha = document.getElementById("modal-agregar-estado-ficha");
+        const ModalDetalleEstadoFicha = document.getElementById("modal-detalle-estado-ficha");
+        const CampoBusquedaEstadosFicha = document.getElementById("buscar-estado-ficha");
+        const ListaResultadosEstadosFicha = document.getElementById("resultados-estados-ficha");
+        const MensajeCatalogoEstadosFicha = document.getElementById("mensaje-catalogo-estados-ficha");
         let CatalogoObjetos = [];
         let EstadoCargaObjetos = "cargando";
         let ErrorCargaObjetos = "";
+        let CatalogoConjurosFacultades = [];
+        let EstadoCargaConjurosFacultades = "cargando";
+        let ErrorCargaConjurosFacultades = "";
+        let CatalogoEstadosFicha = [];
+        let EstadoCargaEstadosFicha = "cargando";
+        let ErrorCargaEstadosFicha = "";
 
         Ficha.objetosInventario = Array.isArray(Ficha.objetosInventario)
             ? Ficha.objetosInventario.filter(Objeto => Objeto && typeof Objeto === "object")
@@ -653,8 +790,22 @@
             Array.isArray(Ficha.equipamiento)) {
             Ficha.equipamiento = {};
         }
+        Ficha.conjurosFacultades = Array.isArray(Ficha.conjurosFacultades)
+            ? Ficha.conjurosFacultades.filter(Entrada => Entrada && typeof Entrada === "object")
+            : [];
+        Ficha.conjurosFacultades.forEach(function (Entrada) {
+            if (!Entrada.idFicha) Entrada.idFicha = nuevoIdEntradaFicha("libro");
+        });
+        Ficha.estadosActivos = Array.isArray(Ficha.estadosActivos)
+            ? Ficha.estadosActivos.filter(Estado => Estado && typeof Estado === "object")
+            : [];
+        Ficha.estadosActivos.forEach(function (Estado) {
+            if (!Estado.idFicha) Estado.idFicha = nuevoIdEntradaFicha("estado");
+        });
         pintarEquipamiento();
         pintarInventarioObjetos();
+        pintarLibroConjurosFacultades();
+        pintarEstadosActivos();
 
         document.getElementById("btn-agregar-objeto").addEventListener("click", function () {
             ModalObjetos.showModal();
@@ -671,6 +822,32 @@
             ModalDetalleObjetoFicha.close();
         });
 
+        document.getElementById("btn-agregar-conjuro-facultad").addEventListener("click", function () {
+            ModalAgregarConjuroFacultad.showModal();
+            CampoBusquedaConjuros.value = "";
+            FiltroTipoConjuro.value = "todos";
+            pintarResultadosConjurosFacultades();
+            CampoBusquedaConjuros.focus();
+        });
+        document.getElementById("cerrar-modal-conjuros").addEventListener("click", function () {
+            ModalAgregarConjuroFacultad.close();
+        });
+        document.getElementById("cerrar-detalle-conjuro").addEventListener("click", function () {
+            ModalDetalleConjuroFacultad.close();
+        });
+        document.getElementById("btn-agregar-estado-ficha").addEventListener("click", function () {
+            ModalAgregarEstadoFicha.showModal();
+            CampoBusquedaEstadosFicha.value = "";
+            pintarResultadosEstadosFicha();
+            CampoBusquedaEstadosFicha.focus();
+        });
+        document.getElementById("cerrar-modal-estados-ficha").addEventListener("click", function () {
+            ModalAgregarEstadoFicha.close();
+        });
+        document.getElementById("cerrar-detalle-estado-ficha").addEventListener("click", function () {
+            ModalDetalleEstadoFicha.close();
+        });
+
         ModalObjetos.addEventListener("click", function (Evento) {
             if (Evento.target === ModalObjetos) ModalObjetos.close();
         });
@@ -678,8 +855,17 @@
         ModalDetalleObjetoFicha.addEventListener("click", function (Evento) {
             if (Evento.target === ModalDetalleObjetoFicha) ModalDetalleObjetoFicha.close();
         });
+        [ModalAgregarConjuroFacultad, ModalDetalleConjuroFacultad,
+            ModalAgregarEstadoFicha, ModalDetalleEstadoFicha].forEach(function (Modal) {
+            Modal.addEventListener("click", function (Evento) {
+                if (Evento.target === Modal) Modal.close();
+            });
+        });
 
         CampoBusquedaObjetos.addEventListener("input", pintarResultadosObjetos);
+        CampoBusquedaConjuros.addEventListener("input", pintarResultadosConjurosFacultades);
+        FiltroTipoConjuro.addEventListener("change", pintarResultadosConjurosFacultades);
+        CampoBusquedaEstadosFicha.addEventListener("input", pintarResultadosEstadosFicha);
         cargarCatalogoObjetos().then(function (Objetos) {
             CatalogoObjetos = Objetos;
             EstadoCargaObjetos = "listo";
@@ -690,6 +876,17 @@
             MensajeBusquedaObjetos.className = "aviso-error";
             MensajeBusquedaObjetos.textContent = "No se pudo cargar el catálogo de Google Sheets: " + ErrorCargaObjetos;
             console.error("Error al cargar objetos para el inventario:", Error);
+        });
+        cargarListaJSONP(URL_ESTADOS, "estados", "recibirEstadosFicha").then(function (Estados) {
+            CatalogoEstadosFicha = Estados.map(normalizarEstadoFicha).filter(Boolean);
+            EstadoCargaEstadosFicha = "listo";
+            pintarResultadosEstadosFicha();
+        }).catch(function (Error) {
+            EstadoCargaEstadosFicha = "error";
+            ErrorCargaEstadosFicha = Error.message;
+            MensajeCatalogoEstadosFicha.className = "aviso-error";
+            MensajeCatalogoEstadosFicha.textContent = "No se pudo cargar el catálogo de estados: " + ErrorCargaEstadosFicha;
+            console.error("Error al cargar estados para la ficha:", Error);
         });
 
         function cargarCatalogoObjetos() {
@@ -1220,6 +1417,495 @@
                 .trim();
         }
 
+        function nuevoIdEntradaFicha(Prefijo) {
+            return Prefijo + "_" + Date.now() + "_" + Math.random().toString(36).slice(2);
+        }
+
+        function cargarListaJSONP(URL, NombrePropiedad, PrefijoCallback) {
+            return new Promise(function (Resolver, Rechazar) {
+                const Callback = PrefijoCallback + "_" + Date.now() + "_" +
+                    Math.random().toString(36).slice(2);
+                const Script = document.createElement("script");
+                let Respondido = false;
+                let Temporizador;
+
+                function finalizar(Error, Registros) {
+                    if (Respondido) return;
+                    Respondido = true;
+                    clearTimeout(Temporizador);
+                    delete window[Callback];
+                    Script.remove();
+                    if (Error) Rechazar(Error);
+                    else Resolver(Registros);
+                }
+
+                window[Callback] = function (Respuesta) {
+                    if (!Respuesta || !Respuesta.ok ||
+                        !Array.isArray(Respuesta[NombrePropiedad])) {
+                        finalizar(new Error(
+                            "Respuesta de Google Sheets no válida para la lista " + NombrePropiedad + "."
+                        ));
+                        return;
+                    }
+                    finalizar(null, Respuesta[NombrePropiedad]);
+                };
+
+                Script.onerror = function () {
+                    finalizar(new Error("No se pudo conectar con Google Apps Script."));
+                };
+                Script.src = URL + "?callback=" + encodeURIComponent(Callback);
+                Temporizador = setTimeout(function () {
+                    finalizar(new Error("Google Apps Script no respondió a la consulta JSONP."));
+                }, 15000);
+                document.head.appendChild(Script);
+            });
+        }
+
+        function normalizarConjuroFacultadFicha(Registro) {
+            if (!Registro || typeof Registro !== "object") return null;
+
+            const Campos = {};
+            Object.keys(Registro).forEach(function (Clave) {
+                const ClaveNormalizada = Clave.trim().toLowerCase()
+                    .normalize("NFD")
+                    .replace(/[\u0300-\u036f]/g, "")
+                    .replace(/[^a-z0-9]/g, "");
+                Campos[ClaveNormalizada] = Registro[Clave];
+            });
+
+            const Nombre = String(Campos.nombre || Campos.name || "").trim();
+            if (!Nombre) return null;
+
+            const ValorEscuela = String(Campos.escuela || Campos.escuelaid || "").trim();
+            const Escuela = (Datos.escuelas || []).find(function (Elemento) {
+                return Elemento.id === ValorEscuela ||
+                    normalizarBusquedaObjeto(Elemento.nombre) === normalizarBusquedaObjeto(ValorEscuela);
+            });
+            const ValorRango = String(
+                Campos.rango || Campos.rangoid || Campos.requisito || ""
+            ).trim();
+            const Rango = (Datos.rangosHechizo || []).find(function (Elemento) {
+                return Elemento.id === ValorRango ||
+                    normalizarBusquedaObjeto(Elemento.nombre) === normalizarBusquedaObjeto(ValorRango);
+            });
+            const CategoriaOriginal = String(Campos.categoria || Campos.tipo || "").toLowerCase();
+            const TipoEscuela = Escuela
+                ? Escuela.tipo
+                : (CategoriaOriginal.includes("marcial") ||
+                    CategoriaOriginal.includes("facultad") ||
+                    CategoriaOriginal.includes("habilidad") ? "marcial" : "magica");
+            const CosteOriginal = Campos.costetotal !== undefined && Campos.costetotal !== null
+                ? Campos.costetotal
+                : (Campos.coste !== undefined && Campos.coste !== null ? Campos.coste : "");
+            const CosteTexto = String(CosteOriginal).trim().replace(",", ".");
+            const CosteNumero = CosteTexto === "" ? NaN : Number(CosteTexto);
+            const UnidadCoste = TipoEscuela === "marcial" ? "Recurso" : "Maná";
+
+            const Hechizo = {
+                nombre: Nombre,
+                tipoEscuela: TipoEscuela,
+                etiquetaTipo: TipoEscuela === "marcial" ? "Facultad" : "Conjuro",
+                escuela: Escuela ? Escuela.nombre : ValorEscuela,
+                rango: Rango ? Rango.nombre : ValorRango,
+                coste: Number.isFinite(CosteNumero)
+                    ? Math.abs(CosteNumero) + " " + UnidadCoste
+                    : (CosteTexto || "No especificado"),
+                efectos: String(Campos.efectos || Campos.efectostexto || "").trim(),
+                descripcion: String(Campos.descripcion || "").trim(),
+                macro: String(Campos.macro || Campos.macroparajuego || "").trim(),
+                creador: String(Campos.creador || "").trim() || "Desconocido"
+            };
+            Hechizo.claveCatalogo = claveConjuroFacultad(Hechizo);
+            return Hechizo;
+        }
+
+        function claveConjuroFacultad(Hechizo) {
+            return normalizarBusquedaObjeto([
+                Hechizo.tipoEscuela,
+                Hechizo.nombre,
+                Hechizo.escuela,
+                Hechizo.rango,
+                Hechizo.creador,
+                Hechizo.efectos
+            ].join("|"));
+        }
+
+        function normalizarEstadoFicha(Registro) {
+            if (!Registro || typeof Registro !== "object") return null;
+            const Nombre = String(Registro.nombre || "").trim();
+            if (!Nombre) return null;
+
+            const DuracionOriginal = Registro.duracion && typeof Registro.duracion === "object"
+                ? Registro.duracion
+                : {};
+            const TipoDuracion = String(DuracionOriginal.tipo || "indefinido");
+            const ValorDuracion = parseInt(DuracionOriginal.valor, 10);
+            const Estado = {
+                idCatalogo: String(Registro.id || ""),
+                nombre: Nombre,
+                familia: String(Registro.familia || ""),
+                subtipo: String(Registro.subtipo || ""),
+                duracion: {
+                    tipo: TipoDuracion,
+                    valor: Number.isFinite(ValorDuracion) ? ValorDuracion : 0
+                },
+                afijos: Array.isArray(Registro.afijos)
+                    ? Registro.afijos.map(function (Afijo) {
+                        const Variables = Afijo && Afijo.variables &&
+                            typeof Afijo.variables === "object" && !Array.isArray(Afijo.variables)
+                            ? Object.assign({}, Afijo.variables)
+                            : {};
+                        return {
+                            id_base: String(Afijo && Afijo.id_base || ""),
+                            nombre: String(Afijo && Afijo.nombre || ""),
+                            variables: Variables,
+                            notas: String(Afijo && Afijo.notas || "")
+                        };
+                    })
+                    : [],
+                notas: String(Registro.notas || ""),
+                creador: String(Registro.creador || "Desconocido"),
+                fecha: String(Registro.fecha || "")
+            };
+            Estado.claveCatalogo = claveEstadoFicha(Estado);
+            return Estado;
+        }
+
+        function claveEstadoFicha(Estado) {
+            return normalizarBusquedaObjeto([
+                Estado.idCatalogo || Estado.nombre,
+                Estado.familia,
+                Estado.subtipo,
+                Estado.afijos.map(function (Afijo) { return Afijo.nombre; }).join("|")
+            ].join("|"));
+        }
+
+        function textoDuracionEstado(Estado) {
+            if (!Estado.duracion || Estado.duracion.tipo === "indefinido") return "Indefinido";
+            const Valor = Estado.duracion.valor || 1;
+            const Unidad = Valor === 1
+                ? Estado.duracion.tipo.replace(/s$/, "")
+                : Estado.duracion.tipo;
+            return Valor + " " + Unidad;
+        }
+
+        function crearChipBiblioteca(Nombre, Meta, EtiquetaQuitar, AlVer, AlQuitar) {
+            const Chip = document.createElement("div");
+            Chip.className = "inventario-objeto-chip";
+
+            const Titulo = document.createElement("span");
+            Titulo.className = "inventario-objeto-nombre";
+            Titulo.textContent = Nombre;
+            Chip.appendChild(Titulo);
+
+            if (Meta) {
+                const Detalle = document.createElement("small");
+                Detalle.textContent = Meta;
+                Chip.appendChild(Detalle);
+            }
+
+            const Ver = document.createElement("button");
+            Ver.type = "button";
+            Ver.textContent = "Ver detalles";
+            Ver.addEventListener("click", AlVer);
+            Chip.appendChild(Ver);
+
+            const Quitar = document.createElement("button");
+            Quitar.type = "button";
+            Quitar.className = "inventario-objeto-quitar";
+            Quitar.textContent = "×";
+            Quitar.setAttribute("aria-label", EtiquetaQuitar);
+            Quitar.addEventListener("click", AlQuitar);
+            Chip.appendChild(Quitar);
+
+            return Chip;
+        }
+
+        function agregarMensajeVacio(Contenedor, Texto) {
+            const Mensaje = document.createElement("p");
+            Mensaje.className = "inventario-vacio";
+            Mensaje.textContent = Texto;
+            Contenedor.appendChild(Mensaje);
+        }
+
+        function pintarLibroConjurosFacultades() {
+            const Conjuros = document.getElementById("lista-conjuros-ficha");
+            const Facultades = document.getElementById("lista-facultades-ficha");
+            Conjuros.textContent = "";
+            Facultades.textContent = "";
+
+            [
+                { tipo: "magica", contenedor: Conjuros, vacio: "No hay conjuros guardados." },
+                { tipo: "marcial", contenedor: Facultades, vacio: "No hay facultades guardadas." }
+            ].forEach(function (Grupo) {
+                const Entradas = Ficha.conjurosFacultades.filter(function (Entrada) {
+                    return Entrada.tipoEscuela === Grupo.tipo;
+                });
+                if (!Entradas.length) {
+                    agregarMensajeVacio(Grupo.contenedor, Grupo.vacio);
+                    return;
+                }
+
+                Entradas.forEach(function (Entrada) {
+                    const Meta = [Entrada.escuela, Entrada.rango, Entrada.coste].filter(Boolean).join(" · ");
+                    Grupo.contenedor.appendChild(crearChipBiblioteca(
+                        Entrada.nombre,
+                        Meta,
+                        "Quitar " + Entrada.nombre + " del libro",
+                        function () { abrirDetalleConjuroFacultadFicha(Entrada); },
+                        function () {
+                            Ficha.conjurosFacultades = Ficha.conjurosFacultades.filter(function (Elemento) {
+                                return Elemento.idFicha !== Entrada.idFicha;
+                            });
+                            pintarLibroConjurosFacultades();
+                        }
+                    ));
+                });
+            });
+        }
+
+        function pintarEstadosActivos() {
+            const Contenedor = document.getElementById("lista-estados-activos");
+            Contenedor.textContent = "";
+            if (!Ficha.estadosActivos.length) {
+                agregarMensajeVacio(Contenedor, "No hay estados activos.");
+                return;
+            }
+
+            Ficha.estadosActivos.forEach(function (Estado) {
+                const Meta = [Estado.familia, Estado.subtipo, textoDuracionEstado(Estado)]
+                    .filter(Boolean)
+                    .join(" · ");
+                Contenedor.appendChild(crearChipBiblioteca(
+                    Estado.nombre,
+                    Meta,
+                    "Retirar el estado " + Estado.nombre,
+                    function () { abrirDetalleEstadoFicha(Estado); },
+                    function () {
+                        Ficha.estadosActivos = Ficha.estadosActivos.filter(function (Elemento) {
+                            return Elemento.idFicha !== Estado.idFicha;
+                        });
+                        pintarEstadosActivos();
+                        pintarTodasTablas();
+                    }
+                ));
+            });
+        }
+
+        function pintarResultadosConjurosFacultades() {
+            ListaResultadosConjuros.textContent = "";
+            if (EstadoCargaConjurosFacultades === "cargando") {
+                MensajeCatalogoConjuros.className = "aviso-info";
+                MensajeCatalogoConjuros.textContent = "Cargando conjuros y facultades…";
+                return;
+            }
+            if (EstadoCargaConjurosFacultades === "error") {
+                MensajeCatalogoConjuros.className = "aviso-error";
+                MensajeCatalogoConjuros.textContent =
+                    "No se pudo cargar el catálogo de conjuros y facultades: " + ErrorCargaConjurosFacultades;
+                return;
+            }
+
+            const Consulta = normalizarBusquedaObjeto(CampoBusquedaConjuros.value);
+            const TipoSeleccionado = FiltroTipoConjuro.value;
+            const Resultados = CatalogoConjurosFacultades.filter(function (Entrada) {
+                const Texto = [
+                    Entrada.nombre, Entrada.etiquetaTipo, Entrada.escuela,
+                    Entrada.rango, Entrada.efectos, Entrada.descripcion, Entrada.creador
+                ].join(" ");
+                return (TipoSeleccionado === "todos" || Entrada.tipoEscuela === TipoSeleccionado) &&
+                    normalizarBusquedaObjeto(Texto).includes(Consulta);
+            });
+
+            if (!Resultados.length) {
+                MensajeCatalogoConjuros.className = "aviso-info";
+                MensajeCatalogoConjuros.textContent = "No se encontraron conjuros ni facultades.";
+                return;
+            }
+
+            MensajeCatalogoConjuros.className = "aviso-info";
+            MensajeCatalogoConjuros.textContent = Resultados.length + " resultado(s).";
+            Resultados.forEach(function (Entrada) {
+                const Fila = document.createElement("li");
+                Fila.className = "inventario-resultado";
+
+                const DatosEntrada = document.createElement("div");
+                DatosEntrada.className = "inventario-resultado-datos";
+                const Nombre = document.createElement("strong");
+                Nombre.textContent = Entrada.nombre;
+                DatosEntrada.appendChild(Nombre);
+                const Meta = document.createElement("small");
+                Meta.textContent = [
+                    Entrada.etiquetaTipo, Entrada.escuela, Entrada.rango, Entrada.coste
+                ].filter(Boolean).join(" · ");
+                DatosEntrada.appendChild(Meta);
+                Fila.appendChild(DatosEntrada);
+
+                const Ver = document.createElement("button");
+                Ver.type = "button";
+                Ver.textContent = "Ver detalles";
+                Ver.addEventListener("click", function () {
+                    abrirDetalleConjuroFacultadFicha(Entrada);
+                });
+                Fila.appendChild(Ver);
+
+                const YaConocido = Ficha.conjurosFacultades.some(function (Conocido) {
+                    return claveConjuroFacultad(Conocido) === Entrada.claveCatalogo;
+                });
+                const Agregar = document.createElement("button");
+                Agregar.type = "button";
+                Agregar.textContent = YaConocido ? "Añadido" : "Agregar";
+                Agregar.disabled = YaConocido;
+                Agregar.addEventListener("click", function () {
+                    if (Ficha.conjurosFacultades.some(function (Conocido) {
+                        return claveConjuroFacultad(Conocido) === Entrada.claveCatalogo;
+                    })) return;
+
+                    Ficha.conjurosFacultades.push(Object.assign({}, Entrada, {
+                        idFicha: nuevoIdEntradaFicha("libro")
+                    }));
+                    pintarLibroConjurosFacultades();
+                    pintarResultadosConjurosFacultades();
+                    MensajeCatalogoConjuros.textContent = Entrada.nombre + " añadido al libro.";
+                });
+                Fila.appendChild(Agregar);
+                ListaResultadosConjuros.appendChild(Fila);
+            });
+        }
+
+        function pintarResultadosEstadosFicha() {
+            ListaResultadosEstadosFicha.textContent = "";
+            if (EstadoCargaEstadosFicha === "cargando") {
+                MensajeCatalogoEstadosFicha.className = "aviso-info";
+                MensajeCatalogoEstadosFicha.textContent = "Cargando estados desde Google Sheets…";
+                return;
+            }
+            if (EstadoCargaEstadosFicha === "error") {
+                MensajeCatalogoEstadosFicha.className = "aviso-error";
+                MensajeCatalogoEstadosFicha.textContent =
+                    "No se pudo cargar el catálogo de estados: " + ErrorCargaEstadosFicha;
+                return;
+            }
+
+            const Consulta = normalizarBusquedaObjeto(CampoBusquedaEstadosFicha.value);
+            const Resultados = CatalogoEstadosFicha.filter(function (Estado) {
+                const Texto = [
+                    Estado.nombre, Estado.familia, Estado.subtipo, Estado.notas,
+                    Estado.afijos.map(function (Afijo) { return Afijo.nombre; }).join(" ")
+                ].join(" ");
+                return normalizarBusquedaObjeto(Texto).includes(Consulta);
+            });
+
+            if (!Resultados.length) {
+                MensajeCatalogoEstadosFicha.className = "aviso-info";
+                MensajeCatalogoEstadosFicha.textContent = "No se encontraron estados.";
+                return;
+            }
+
+            MensajeCatalogoEstadosFicha.className = "aviso-info";
+            MensajeCatalogoEstadosFicha.textContent = Resultados.length + " estado(s) disponibles.";
+            Resultados.forEach(function (Estado) {
+                const Fila = document.createElement("li");
+                Fila.className = "inventario-resultado";
+                const DatosEstado = document.createElement("div");
+                DatosEstado.className = "inventario-resultado-datos";
+                const Nombre = document.createElement("strong");
+                Nombre.textContent = Estado.nombre;
+                DatosEstado.appendChild(Nombre);
+                const Meta = document.createElement("small");
+                Meta.textContent = [
+                    Estado.familia, Estado.subtipo, textoDuracionEstado(Estado)
+                ].filter(Boolean).join(" · ");
+                DatosEstado.appendChild(Meta);
+                Fila.appendChild(DatosEstado);
+
+                const Ver = document.createElement("button");
+                Ver.type = "button";
+                Ver.textContent = "Ver detalles";
+                Ver.addEventListener("click", function () {
+                    abrirDetalleEstadoFicha(Estado);
+                });
+                Fila.appendChild(Ver);
+
+                const YaActivo = Ficha.estadosActivos.some(function (Activo) {
+                    return claveEstadoFicha(Activo) === Estado.claveCatalogo;
+                });
+                const Agregar = document.createElement("button");
+                Agregar.type = "button";
+                Agregar.textContent = YaActivo ? "Activo" : "Agregar";
+                Agregar.disabled = YaActivo;
+                Agregar.addEventListener("click", function () {
+                    if (Ficha.estadosActivos.some(function (Activo) {
+                        return claveEstadoFicha(Activo) === Estado.claveCatalogo;
+                    })) return;
+
+                    Ficha.estadosActivos.push(Object.assign({}, Estado, {
+                        idFicha: nuevoIdEntradaFicha("estado"),
+                        duracion: Object.assign({}, Estado.duracion),
+                        afijos: Estado.afijos.map(function (Afijo) {
+                            return Object.assign({}, Afijo, {
+                                variables: Object.assign({}, Afijo.variables || {})
+                            });
+                        })
+                    }));
+                    pintarEstadosActivos();
+                    pintarResultadosEstadosFicha();
+                    pintarTodasTablas();
+                    MensajeCatalogoEstadosFicha.textContent = Estado.nombre + " añadido a los estados activos.";
+                });
+                Fila.appendChild(Agregar);
+                ListaResultadosEstadosFicha.appendChild(Fila);
+            });
+        }
+
+        function abrirDetalleConjuroFacultadFicha(Entrada) {
+            document.getElementById("detalle-conjuro-titulo").textContent = Entrada.nombre;
+            document.getElementById("detalle-conjuro-tipo").textContent = Entrada.etiquetaTipo;
+            document.getElementById("detalle-conjuro-escuela").textContent = Entrada.escuela || "No especificada";
+            document.getElementById("detalle-conjuro-rango").textContent = Entrada.rango || "No especificado";
+            document.getElementById("detalle-conjuro-coste").textContent = Entrada.coste || "No especificado";
+            document.getElementById("detalle-conjuro-creador").textContent = Entrada.creador || "Desconocido";
+            document.getElementById("detalle-conjuro-efectos").textContent =
+                Entrada.efectos || "Sin efectos registrados.";
+            document.getElementById("detalle-conjuro-descripcion").textContent =
+                Entrada.descripcion || "Sin descripción.";
+            const ContenedorMacro = document.getElementById("detalle-conjuro-macro-contenedor");
+            ContenedorMacro.hidden = !Entrada.macro;
+            document.getElementById("detalle-conjuro-macro").textContent = Entrada.macro || "";
+            ModalDetalleConjuroFacultad.showModal();
+        }
+
+        function abrirDetalleEstadoFicha(Estado) {
+            document.getElementById("detalle-estado-ficha-titulo").textContent = Estado.nombre;
+            document.getElementById("detalle-estado-ficha-subtitulo").textContent =
+                [Estado.familia, Estado.subtipo].filter(Boolean).join(" · ");
+            document.getElementById("detalle-estado-ficha-familia").textContent = Estado.familia || "No especificada";
+            document.getElementById("detalle-estado-ficha-categoria").textContent = Estado.subtipo || "No especificada";
+            document.getElementById("detalle-estado-ficha-duracion").textContent = textoDuracionEstado(Estado);
+            document.getElementById("detalle-estado-ficha-creador").textContent = Estado.creador || "Desconocido";
+            document.getElementById("detalle-estado-ficha-notas").textContent = Estado.notas || "Sin notas.";
+
+            const ContenedorEfectos = document.getElementById("detalle-estado-ficha-efectos");
+            ContenedorEfectos.textContent = "";
+            if (!Estado.afijos.length) {
+                ContenedorEfectos.textContent = "No tiene efectos mecánicos.";
+            } else {
+                Estado.afijos.forEach(function (Afijo) {
+                    const Elemento = document.createElement("div");
+                    const Nombre = document.createElement("strong");
+                    Nombre.textContent = Afijo.nombre || "Efecto";
+                    Elemento.appendChild(Nombre);
+                    if (Afijo.notas) {
+                        const Definicion = document.createElement("p");
+                        Definicion.textContent = Afijo.notas;
+                        Elemento.appendChild(Definicion);
+                    }
+                    ContenedorEfectos.appendChild(Elemento);
+                });
+            }
+            ModalDetalleEstadoFicha.showModal();
+        }
+
         // ---------------------------------------------------
         // CARGA INICIAL
         // ---------------------------------------------------
@@ -1230,6 +1916,41 @@
             pintarTodasTablas();
             refrescarPT();
             enlazarEventos();
+            cargarListaJSONP(URL_HECHIZOS, "hechizos", "recibirHechizosFicha").then(function (Hechizos) {
+                CatalogoConjurosFacultades = Hechizos
+                    .map(normalizarConjuroFacultadFicha)
+                    .filter(Boolean)
+                    .sort(function (A, B) {
+                        return A.nombre.localeCompare(B.nombre, "es");
+                    });
+                Ficha.conjurosFacultades.forEach(function (Entrada) {
+                    if (String(Entrada.rango || "").trim()) return;
+                    const Candidatos = CatalogoConjurosFacultades.filter(function (Catalogo) {
+                        return Catalogo.tipoEscuela === Entrada.tipoEscuela &&
+                            normalizarBusquedaObjeto(Catalogo.nombre) ===
+                                normalizarBusquedaObjeto(Entrada.nombre) &&
+                            (!Entrada.escuela ||
+                                normalizarBusquedaObjeto(Catalogo.escuela) ===
+                                    normalizarBusquedaObjeto(Entrada.escuela)) &&
+                            (!Entrada.creador ||
+                                normalizarBusquedaObjeto(Catalogo.creador) ===
+                                    normalizarBusquedaObjeto(Entrada.creador));
+                    });
+                    if (Candidatos.length === 1 && Candidatos[0].rango) {
+                        Entrada.rango = Candidatos[0].rango;
+                    }
+                });
+                EstadoCargaConjurosFacultades = "listo";
+                pintarLibroConjurosFacultades();
+                pintarResultadosConjurosFacultades();
+            }).catch(function (Error) {
+                EstadoCargaConjurosFacultades = "error";
+                ErrorCargaConjurosFacultades = Error.message;
+                MensajeCatalogoConjuros.className = "aviso-error";
+                MensajeCatalogoConjuros.textContent =
+                    "No se pudo cargar el catálogo de conjuros y facultades: " + ErrorCargaConjurosFacultades;
+                console.error("Error al cargar conjuros y facultades para la ficha:", Error);
+            });
         });
 
         function rellenarSelect(IdSelect, Filas, CampoValor, CampoTexto) {
@@ -2939,6 +3660,8 @@
             refrescarStatsCabecera();
             pintarInventarioObjetos();
             pintarEquipamiento();
+            pintarLibroConjurosFacultades();
+            pintarEstadosActivos();
 
             // 9. Limpiar mensaje de guardado
             document.getElementById("mensaje-guardado").innerHTML = "";
