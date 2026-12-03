@@ -364,6 +364,27 @@ function obtenerNombreTipoObjeto(idTipo) {
     return Fila ? Fila.nombre : idTipo;
 }
 
+function estadosDisponiblesParaAfijo(idAfijo) {
+    const estados = window.EstadosDisponibles;
+    if (!Array.isArray(estados)) return null;
+
+    if (idAfijo === "otorga_beneficio") {
+        return estados.filter(estado => estado.familia === "positivo");
+    }
+    if (idAfijo === "aplica_perjuicio") {
+        return estados.filter(estado => estado.familia === "negativo");
+    }
+    return estados;
+}
+
+function textoInicialSelectorEstado(idAfijo, estados) {
+    if (estados === null) return "Cargando estados…";
+    if (estados.length > 0) return "Elige estado…";
+    if (idAfijo === "otorga_beneficio") return "No hay beneficios disponibles";
+    if (idAfijo === "aplica_perjuicio") return "No hay perjuicios disponibles";
+    return "No hay estados disponibles";
+}
+
 function generarTooltipIzquierdo(objeto) {
     if (objeto.tipo === "arma") return "Arma";
     if (objeto.tipo === "objeto") return "Objeto";
@@ -393,6 +414,19 @@ function resolverNombreAfijo(afijo, csvEfectos) {
     if (afijo.arma)      nombre += " " + afijo.arma;
     if (afijo.escuela)   nombre += " [" + afijo.escuela + "]";
 
+    // Los afijos que aplican estados expresan la cantidad directamente como X.
+    if (afijo.estadoId && Array.isArray(window.EstadosDisponibles)) {
+        const est = window.EstadosDisponibles.find(e => e.id === afijo.estadoId);
+        if (est) {
+            nombre = nombre.replace(/\[Estado\]/gi, est.nombre);
+            nombre = nombre.replace(/\[Beneficio\]/gi, est.nombre);
+            nombre = nombre.replace(/\[Perjuicio\]/gi, est.nombre);
+            if (/\bX\b/.test(nombre)) {
+                return nombre.replace(/\bX\b/g, String(parseInt(afijo.cantidad, 10) || 1));
+            }
+        }
+    }
+
     if (afijo.dado && afijo.cantidad) {
         nombre += " " + afijo.cantidad + afijo.dado;
     } else if (afijo.cantidad && afijo.cantidad > 1) {
@@ -401,16 +435,6 @@ function resolverNombreAfijo(afijo, csvEfectos) {
 
     if (afijo.duracion && afijo.duracion > 1) {
         nombre += " (" + afijo.duracion + " turnos)";
-    }
-
-    // Si el afijo es un aplicador de estado, buscamos el nombre del estado elegido
-    if (afijo.estadoId && window.EstadosDisponibles) {
-        const est = window.EstadosDisponibles.find(e => e.id === afijo.estadoId);
-        if (est) {
-            nombre = nombre.replace(/\[Estado\]/gi, est.nombre);
-            nombre = nombre.replace(/\[Beneficio\]/gi, est.nombre);
-            nombre = nombre.replace(/\[Perjuicio\]/gi, est.nombre);
-        }
     }
 
     return nombre;
@@ -548,15 +572,10 @@ function pintarFilaEfecto(objeto, indice, contenedor, opciones) {
     }
 
     if (An.pideEstado) {
-        const estados = window.EstadosDisponibles;
-        const textoInicial = estados === null
-            ? "Cargando estados…"
-            : estados && estados.length > 0
-                ? "Elige estado…"
-                : "No hay estados disponibles";
+        const estados = estadosDisponiblesParaAfijo(Efecto.id);
 
         html += ' <select data-tipo="estado-efecto" data-indice="' + indice + '">';
-        html += '<option value="">' + textoInicial + '</option>';
+        html += '<option value="">' + textoInicialSelectorEstado(Efecto.id, estados) + '</option>';
 
         if (Array.isArray(estados)) {
             estados.forEach(est => {
@@ -811,15 +830,10 @@ function pintarFilaAfijoInterno(objeto, indCont, indAfijo, contenedor, opciones,
     }
 
     if (An.pideEstado) {
-        const estados = window.EstadosDisponibles;
-        const textoInicial = estados === null
-            ? "Cargando estados…"
-            : estados && estados.length > 0
-                ? "Elige estado…"
-                : "No hay estados disponibles";
+        const estados = estadosDisponiblesParaAfijo(af.id);
 
         html += ' <select data-int-tipo="estado" data-int-cont="' + indCont + '" data-int-af="' + indAfijo + '">';
-        html += '<option value="">' + textoInicial + '</option>';
+        html += '<option value="">' + textoInicialSelectorEstado(af.id, estados) + '</option>';
         if (Array.isArray(estados)) {
             estados.forEach(est => {
                 const sel = (af.estadoId === est.id) ? " selected" : "";

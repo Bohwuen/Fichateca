@@ -11,10 +11,10 @@ Web de rol de World of Warcraft (WoW JdR) que permite:
 - Crear fichas de personaje
 - Crear objetos (objetos, armaduras, armas)
 - Crear estados (buffs/debuffs)
-- Crear hechizos (pendiente)
+- Crear habilidades marciales y hechizos (creador implementado; falta configurar el endpoint de Google Sheets)
 - Exportar todo al addon DiceMaster dentro del juego (Base64)
 
-**Sin servidor.** Todo se guarda en `localStorage` del navegador.
+**Sin servidor propio.** La sesión y las fichas se guardan en `localStorage`; los estados también se sincronizan con Google Sheets y los objetos se envían a Sheets.
 **Login ficticio.** Solo guarda el nombre en `localStorage`. No hay cuentas reales.
 
 ---
@@ -45,6 +45,7 @@ Web de rol de World of Warcraft (WoW JdR) que permite:
 ### Creador de Objetos (`objetos/crear.html`)
 - 3 pestañas: Objeto, Armadura, Arma
 - Pestaña Objeto: 100% (incluye envío a Google Sheets)
+- Los efectos de objetos, armaduras y armas pueden aplicar estados del catálogo de Google Sheets; beneficios y perjuicios filtran por familia.
 - Pestaña Armadura: funciona, pero **NO envía a Sheets** (solo valida balance)
 - Pestaña Arma: funciona, pero **NO envía a Sheets** (solo valida balance)
 
@@ -57,10 +58,11 @@ Web de rol de World of Warcraft (WoW JdR) que permite:
 - `manual/index.html` → 3 PDFs + índice con enlaces reales ✅
 - `addon/index.html` → herramientas relacionadas + aviso instalación ✅
 - `foro/index.html` → GitHub Issues + Discord ✅
-- `usuario/perfil.html` → enlaces corregidos (hechizos → crear.html, objetos → crear.html) ✅
+- `usuario/perfil.html` → accesos a catálogos y creadores de hechizos, objetos y estados ✅
 - `login/signin.html` y `signup.html` → login ficticio OK ✅
 - `usuario/ficha/lista.html` → HTML válido (sin button dentro de a) ✅
-- `hechizos/crear.html` → placeholder "en obras" con navegación ✅
+- `hechizos/crear.html` → creador de habilidades y hechizos con CSVs, efectos y vista previa ✅
+- `hechizos/Lista.html` → catálogo de habilidades/hechizos con filtros y detalle modal, incluida macro si existe ✅
 
 ---
 
@@ -81,20 +83,17 @@ Web de rol de World of Warcraft (WoW JdR) que permite:
 
 ### Orden lógico de trabajo
 1. **Rehacer `buffs_debuffs.csv`** desde el diccionario (estados completos)
-2. **Reformar `objetos/crear.html`** para que aplique estados (`estadoId` ya existe en `objeto.js`, falta pulir)
-3. **Hacer `hechizos/crear.html` de verdad** (depende de 1 y 2)
+2. ~~Reformar `objetos/crear.html` para que aplique estados~~ ✅ Carga estados desde Google Sheets con JSONP y permite seleccionarlos en los efectos.
+3. **Verificar que el Apps Script exponga el catálogo de hechizos mediante GET/JSONP**
 4. **Rehacer `efectos_hechizos.csv`** desde el diccionario
 5. **Crear `escuelas_magicas.csv`** (opcional: `objeto.js` ya tiene la lista hardcodeada)
 
-### Creador de Hechizos (`hechizos/crear.html`)
-Actualmente es un placeholder "en obras". Cuando se haga:
-- Tipo: Hechizo / Habilidad
-- Escuela de magia (Arcano, Fuego, Hielo, Naturaleza, Sombra, Sagrado, Vil)
-- Rango de maestría (`rangos_hechizo.csv`): Aprendiz (1) a Genio (6). Restringe lanzamiento, no da puntos.
-- Coste en maná = Σ(coste_base × X × Z)
-- Afijos desde `efectos_hechizos.csv`
-- Contenedores: mismos tipos que objetos + específicos (canalizado, consume_combo)
-- Sin campos TRP3 de objetos (peso, sonidos, etc.)
+### Creador de habilidades y hechizos (`hechizos/crear.html` + `js/hechizo.js`)
+- Clasifica como hechizo o habilidad marcial según `escuelas.csv`.
+- Carga escuelas/estilos, rangos y efectos desde CSV mediante `cargarDatosMotor()`.
+- Un único selector de `rangos_hechizo.csv` define el rango y el requisito de la habilidad/hechizo.
+- Permite añadir efectos dinámicos, sustituye los marcadores de sus nombres y notas en la vista previa, y calcula el coste.
+- El envío está configurado; el catálogo requiere que el Apps Script exponga lectura GET mediante JSONP.
 
 ### Creador de Beneficios y Perjuicios (`estados/crear.html`)
 Ya existe y funciona. Pendiente:
@@ -202,7 +201,7 @@ Un único recurso: **Energía**. Cada clase lo tematiza (Maná, Rabia, Chi, Foco
 - `resolverNombreAfijo`, `generarTooltipIzquierdo/Derecho`, `generarTextoEfectos`, `generarPreviewTRP3`
 - `piezasDeMaterial(idMaterial)` + `PIEZAS_POR_MATERIAL`
 - Constantes: `CUALIDADES`, `TIPOS_DANO`, `ATRIBUTOS`, `ARMAS`, `DADOS`, `ESCUELAS`, `TIPOS_CONTENEDOR`
-- `cargarCatalogoEstados()` → lee `fichateca_estados_custom` de `localStorage`
+- `cargarCatalogoEstados()` → carga el catálogo de Google Sheets mediante JSONP
 
 ### `js/estado.js`
 - Carga `buffs_debuffs.csv`
@@ -247,7 +246,7 @@ Un único recurso: **Energía**. Cada clase lo tematiza (Maná, Rabia, Chi, Foco
 
 - Creador de objetos terminado (3 pestañas: Objeto, Armadura, Arma) ✅
 - Pendiente menor: botón Enviar en Armadura y Arma ❌
-- Próximos pasos: rehacer `buffs_debuffs.csv` → reformar objetos para aplicar estados → creador de Hechizos → rehacer `efectos_hechizos.csv`
+- Próximos pasos: configurar el endpoint de Google Sheets de hechizos → rehacer `efectos_hechizos.csv`
 
 ---
 

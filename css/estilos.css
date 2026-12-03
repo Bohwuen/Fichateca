@@ -793,6 +793,27 @@ footer a {
     min-height: 40px;
 }
 
+.hw-notas-caja {
+    background: #fff;
+    border: 1px solid #e0d8c8;
+    border-radius: 4px;
+    margin-top: 1em;
+    padding: 0.8em;
+}
+
+.hw-notas-caja h3 {
+    margin-top: 0;
+}
+
+.hw-notas-efectos ul {
+    margin-bottom: 0;
+    padding-left: 1.25em;
+}
+
+.hw-notas-efectos li + li {
+    margin-top: 0.5em;
+}
+
 #modal-estado .modal-footer-texto {
     font-size: 0.8em;
     color: #888;

@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fichateca - Catálogo de hechizos</title>
+    <link rel="stylesheet" href="../css/estilos.css">
+</head>
+<body>
+    <header>
+        <img src="../imagenes/Wow_Logo_1.png" alt="Fichateca" class="logo">
+    </header>
+
+    <nav id="nav-principal" class="nav-principal"></nav>
+    <div id="barra-sesion" class="barra-sesion"></div>
+
+    <main class="contenedor-ancho">
+        <h1>Catálogo de hechizos y habilidades</h1>
+        <p>
+            <a href="../usuario/perfil.html">← Volver al perfil</a> ·
+            <a href="crear.html">Crear hechizo o habilidad</a>
+        </p>
+
+        <div id="mensaje-carga" class="aviso-info" role="status" aria-live="polite" style="margin-bottom:1em;">
+            Cargando hechizos desde Google Sheets…
+        </div>
+
+        <div id="filtros-hechizos" style="display:none; margin-bottom:1em; background:#f4e9d8; padding:1em; border-radius:4px;">
+            <div style="display:flex; gap:1em; align-items:center; flex-wrap:wrap;">
+                <label for="filtro-tipo">Tipo:
+                    <select id="filtro-tipo">
+                        <option value="todos">Todos</option>
+                        <option value="magica">Hechizos mágicos</option>
+                        <option value="marcial">Habilidades marciales</option>
+                    </select>
+                </label>
+                <label for="filtro-rango">Rango:
+                    <select id="filtro-rango">
+                        <option value="">Todos</option>
+                    </select>
+                </label>
+                <label for="filtro-creador">Creador:
+                    <select id="filtro-creador">
+                        <option value="">Todos</option>
+                    </select>
+                </label>
+                <label for="filtro-busqueda">Buscar:
+                    <input type="search" id="filtro-busqueda" placeholder="Nombre, escuela o efecto…" style="min-width:190px;">
+                </label>
+            </div>
+        </div>
+
+        <div id="tabla-hechizos" style="display:none;">
+            <table style="width:100%; border-collapse:collapse; background:rgba(255,255,255,0.9); text-align:left;">
+                <thead>
+                    <tr style="background-color:#f4e9d8; border-bottom:2px solid #c8b89a;">
+                        <th style="padding:0.5em;">Nombre</th>
+                        <th style="padding:0.5em;">Tipo</th>
+                        <th style="padding:0.5em;">Escuela / estilo</th>
+                        <th style="padding:0.5em;">Rango</th>
+                        <th style="padding:0.5em;">Coste</th>
+                        <th style="padding:0.5em;">Creador</th>
+                    </tr>
+                </thead>
+                <tbody id="cuerpo-tabla"></tbody>
+            </table>
+        </div>
+    </main>
+
+    <dialog id="modal-hechizo" class="modal-objeto">
+        <div class="modal-objeto-cabecera">
+            <div>
+                <h2 id="modal-titulo">Hechizo</h2>
+                <span id="modal-tipo"></span>
+            </div>
+            <button type="button" id="btn-cerrar-modal">✕ Cerrar</button>
+        </div>
+        <div class="modal-objeto-contenido">
+            <div class="modal-objeto-datos">
+                <div><strong>Escuela o estilo</strong><span id="modal-escuela"></span></div>
+                <div><strong>Rango</strong><span id="modal-rango"></span></div>
+                <div><strong>Coste</strong><span id="modal-coste"></span></div>
+                <div><strong>Creador</strong><span id="modal-creador"></span></div>
+            </div>
+
+            <h3>Efectos</h3>
+            <div id="modal-efectos" class="modal-objeto-caja" style="white-space:pre-wrap;"></div>
+
+            <h3>Descripción</h3>
+            <div id="modal-descripcion" class="modal-objeto-caja" style="white-space:pre-wrap;"></div>
+
+            <h3 id="modal-macro-titulo" hidden>Macro para el juego</h3>
+            <pre id="modal-macro" class="modal-objeto-caja" hidden style="white-space:pre-wrap; overflow-wrap:anywhere;"></pre>
+        </div>
+    </dialog>
+
+    <footer>
+        <a rel="license" href="http://creativecommons.org/licenses/by-nc-nd/4.0/">
+            <img alt="Licencia Creative Commons" style="border-width:0"
+                 src="https://i.creativecommons.org/l/by-nc-nd/4.0/88x31.png">
+        </a><br>
+        Esta obra está bajo una
+        <a rel="license" href="http://creativecommons.org/licenses/by-nc-nd/4.0/">
+            Licencia Creative Commons Atribución-NoComercial-SinDerivadas 4.0 Internacional
+        </a>.
+    </footer>
+
+    <script src="../js/comun.js"></script>
+    <script src="../js/csv.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            exigirSesion("../login/signin.html");
+            pintarMenu("../", "");
+            pintarBarraSesion("../");
+
+            const URL_HECHIZOS = "https://script.google.com/macros/s/AKfycbzR0Vgu9PFm3WiLDbQtIboWnvvw8-X1XS2cQoDzSmibOwh38f_FSe-OBT_7gg2FrI7V/exec";
+            const mensaje = document.getElementById("mensaje-carga");
+            const tabla = document.getElementById("tabla-hechizos");
+            const cuerpoTabla = document.getElementById("cuerpo-tabla");
+            let hechizos = [];
+            let escuelas = [];
+            let rangos = [];
+
+            Promise.all([
+                cargarCSV("../datos/escuelas.csv"),
+                cargarCSV("../datos/rangos_hechizo.csv"),
+                cargarHechizos()
+            ]).then(resultados => {
+                escuelas = resultados[0];
+                rangos = resultados[1];
+                hechizos = resultados[2]
+                    .map(normalizarHechizo)
+                    .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+
+                rellenarFiltros();
+                document.getElementById("filtros-hechizos").style.display = "block";
+                tabla.style.display = "block";
+                mensaje.style.display = "none";
+                pintarTabla();
+            }).catch(error => {
+                mensaje.textContent = "No se pudo cargar el catálogo: " + error.message;
+                mensaje.className = "aviso-error";
+                console.error("Error al cargar el catálogo de hechizos:", error);
+            });
+
+            function cargarHechizos() {
+                return new Promise((resolve, reject) => {
+                    const nombreCallback = "recibirHechizos_" +
+                        Date.now() + "_" + Math.random().toString(36).slice(2);
+                    const script = document.createElement("script");
+                    let respondido = false;
+                    let temporizador;
+
+                    function finalizar(callback, resultado) {
+                        if (respondido) return;
+                        respondido = true;
+                        clearTimeout(temporizador);
+                        delete window[nombreCallback];
+                        script.remove();
+                        callback(resultado);
+                    }
+
+                    window[nombreCallback] = datos => {
+                        if (!datos || datos.ok !== true || !Array.isArray(datos.hechizos)) {
+                            const detalle = datos && datos.error
+                                ? ": " + datos.error
+                                : ". El Apps Script debe responder con { ok: true, hechizos: [...] } y admitir JSONP.";
+                            finalizar(reject, new Error("Respuesta de Google Sheets no válida" + detalle));
+                            return;
+                        }
+
+                        const registroInvalido = datos.hechizos.some(hechizo => {
+                            if (!hechizo || typeof hechizo !== "object") return true;
+                            const claveNombre = Object.keys(hechizo).find(clave =>
+                                ["nombre", "name"].includes(clave.trim().toLowerCase())
+                            );
+                            return !claveNombre || !String(hechizo[claveNombre] || "").trim();
+                        });
+                        if (registroInvalido) {
+                            finalizar(reject, new Error("Google Sheets devolvió un hechizo sin nombre."));
+                            return;
+                        }
+
+                        finalizar(resolve, datos.hechizos);
+                    };
+
+                    script.onerror = () => {
+                        finalizar(reject, new Error("No se pudo conectar con Google Apps Script."));
+                    };
+                    script.src = URL_HECHIZOS + "?callback=" + encodeURIComponent(nombreCallback);
+                    temporizador = setTimeout(() => {
+                        finalizar(reject, new Error("Google Apps Script no respondió a la consulta JSONP."));
+                    }, 15000);
+                    document.head.appendChild(script);
+                });
+            }
+
+            function normalizarHechizo(registro) {
+                const campos = {};
+                Object.keys(registro).forEach(clave => {
+                    campos[clave.trim().toLowerCase().replace(/[^a-z0-9]/g, "")] = registro[clave];
+                });
+
+                const valorEscuela = String(campos.escuela || campos.escuelaid || "").trim();
+                const escuela = escuelas.find(item =>
+                    item.id === valorEscuela ||
+                    item.nombre.toLowerCase() === valorEscuela.toLowerCase()
+                );
+                const valorRango = String(campos.rango || campos.rangoid || "").trim();
+                const rango = rangos.find(item =>
+                    item.id === valorRango ||
+                    item.nombre.toLowerCase() === valorRango.toLowerCase()
+                );
+                const categoriaOriginal = String(campos.categoria || campos.tipo || "").toLowerCase();
+                const tipoEscuela = escuela
+                    ? escuela.tipo
+                    : (categoriaOriginal.includes("marcial") || categoriaOriginal.includes("habilidad")
+                        ? "marcial"
+                        : "magica");
+                const costeRaw = campos.costetotal !== undefined && campos.costetotal !== null
+                    ? campos.costetotal
+                    : (campos.coste !== undefined && campos.coste !== null ? campos.coste : "");
+                const costeTexto = String(costeRaw).trim().replace(",", ".");
+                const coste = costeTexto === "" ? null : Number(costeTexto);
+                const unidad = tipoEscuela === "marcial" ? "Recurso" : "Maná";
+
+                return {
+                    nombre: String(campos.nombre || campos.name || "").trim(),
+                    tipoEscuela: tipoEscuela,
+                    etiquetaTipo: tipoEscuela === "marcial" ? "Habilidad marcial" : "Hechizo",
+                    escuela: escuela ? escuela.nombre : valorEscuela,
+                    rangoId: rango ? rango.id : valorRango,
+                    rango: rango ? rango.nombre : valorRango,
+                    coste: Number.isFinite(coste) ? Math.abs(coste) + " " + unidad : "No especificado",
+                    efectos: String(campos.efectos || campos.efectostexto || "").trim(),
+                    descripcion: String(campos.descripcion || "").trim(),
+                    macro: String(campos.macro || campos.macroparajuego || "").trim(),
+                    creador: String(campos.creador || "").trim() || "Desconocido"
+                };
+            }
+
+            function rellenarFiltros() {
+                const filtroRango = document.getElementById("filtro-rango");
+                rangos.forEach(rango => {
+                    const opcion = document.createElement("option");
+                    opcion.value = rango.id;
+                    opcion.textContent = rango.nombre;
+                    filtroRango.appendChild(opcion);
+                });
+
+                const filtroCreador = document.getElementById("filtro-creador");
+                [...new Set(hechizos.map(hechizo => hechizo.creador))]
+                    .sort((a, b) => a.localeCompare(b, "es"))
+                    .forEach(creador => {
+                        const opcion = document.createElement("option");
+                        opcion.value = creador;
+                        opcion.textContent = creador;
+                        filtroCreador.appendChild(opcion);
+                    });
+
+                ["filtro-tipo", "filtro-rango", "filtro-creador"].forEach(id => {
+                    document.getElementById(id).addEventListener("change", pintarTabla);
+                });
+                document.getElementById("filtro-busqueda").addEventListener("input", pintarTabla);
+            }
+
+            function pintarTabla() {
+                const tipo = document.getElementById("filtro-tipo").value;
+                const rango = document.getElementById("filtro-rango").value;
+                const creador = document.getElementById("filtro-creador").value;
+                const busqueda = document.getElementById("filtro-busqueda").value.toLowerCase().trim();
+
+                cuerpoTabla.textContent = "";
+                const filtrados = hechizos.filter(hechizo => {
+                    const texto = [
+                        hechizo.nombre,
+                        hechizo.escuela,
+                        hechizo.rango,
+                        hechizo.efectos,
+                        hechizo.creador
+                    ].join(" ").toLowerCase();
+
+                    return (tipo === "todos" || hechizo.tipoEscuela === tipo) &&
+                        (!rango || hechizo.rangoId === rango) &&
+                        (!creador || hechizo.creador === creador) &&
+                        texto.includes(busqueda);
+                });
+
+                if (filtrados.length === 0) {
+                    const fila = document.createElement("tr");
+                    const celda = document.createElement("td");
+                    celda.colSpan = 6;
+                    celda.style.textAlign = "center";
+                    celda.style.padding = "1em";
+                    celda.textContent = hechizos.length === 0
+                        ? "Todavía no hay hechizos guardados."
+                        : "No se han encontrado hechizos con esos filtros.";
+                    fila.appendChild(celda);
+                    cuerpoTabla.appendChild(fila);
+                    return;
+                }
+
+                filtrados.forEach(hechizo => {
+                    const fila = document.createElement("tr");
+                    fila.className = "fila-objeto";
+                    fila.style.cursor = "pointer";
+                    [
+                        hechizo.nombre,
+                        hechizo.etiquetaTipo,
+                        hechizo.escuela || "—",
+                        hechizo.rango || "—",
+                        hechizo.coste,
+                        hechizo.creador
+                    ].forEach((valor, indice) => {
+                        const celda = document.createElement("td");
+                        celda.style.padding = "0.5em";
+                        celda.textContent = valor;
+                        if (indice === 0) {
+                            const nombre = document.createElement("strong");
+                            nombre.textContent = valor;
+                            celda.textContent = "";
+                            celda.appendChild(nombre);
+                        }
+                        fila.appendChild(celda);
+                    });
+                    fila.addEventListener("click", () => abrirModal(hechizo));
+                    cuerpoTabla.appendChild(fila);
+                });
+            }
+
+            function abrirModal(hechizo) {
+                document.getElementById("modal-titulo").textContent = hechizo.nombre;
+                document.getElementById("modal-tipo").textContent = hechizo.etiquetaTipo;
+                document.getElementById("modal-escuela").textContent = hechizo.escuela || "No especificada";
+                document.getElementById("modal-rango").textContent = hechizo.rango || "No especificado";
+                document.getElementById("modal-coste").textContent = hechizo.coste;
+                document.getElementById("modal-creador").textContent = hechizo.creador;
+                document.getElementById("modal-efectos").textContent = hechizo.efectos || "Sin efectos registrados.";
+                document.getElementById("modal-descripcion").textContent = hechizo.descripcion || "Sin descripción.";
+                const tituloMacro = document.getElementById("modal-macro-titulo");
+                const macro = document.getElementById("modal-macro");
+                tituloMacro.hidden = !hechizo.macro;
+                macro.hidden = !hechizo.macro;
+                macro.textContent = hechizo.macro;
+                document.getElementById("modal-hechizo").showModal();
+            }
+
+            document.getElementById("btn-cerrar-modal").addEventListener("click", () => {
+                document.getElementById("modal-hechizo").close();
+            });
+            document.getElementById("modal-hechizo").addEventListener("click", evento => {
+                if (evento.target === evento.currentTarget) evento.currentTarget.close();
+            });
+        });
+    </script>
+</body>
+</html>

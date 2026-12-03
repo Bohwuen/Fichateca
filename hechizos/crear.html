@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fichateca - Crear Hechizo</title>
+    <title>Fichateca - Crear habilidad o hechizo</title>
     <link rel="stylesheet" href="../css/estilos.css">
 </head>
 <body>
@@ -13,31 +13,64 @@
     </header>
 
     <nav id="nav-principal" class="nav-principal"></nav>
-
     <div id="barra-sesion" class="barra-sesion"></div>
 
-    <main class="contenedor">
-        <h1>Crear Hechizo</h1>
+    <main class="contenedor-ancho">
+        <h1>Crear habilidad o hechizo</h1>
         <p>
             <a href="../usuario/perfil.html">← Volver al perfil</a> ·
-            <a href="../manual/index.html">Manual</a> ·
-            <a href="../estados/crear.html">Crear estado</a>
+            <a href="../manual/index.html">Manual</a>
         </p>
 
-        <div class="bloque" style="text-align:center; padding:3em 1em;">
-            <h2>🚧 En obras</h2>
-            <p style="font-size:1.1em;">
-                El creador de hechizos todavía está en desarrollo.
-            </p>
-            <p>
-                Mientras tanto, puedes:
-            </p>
-            <ul style="list-style:none; padding:0; font-size:1.05em; line-height:2;">
-                <li>📋 <a href="../usuario/ficha/ficha.html">Crear una ficha de personaje</a></li>
-                <li>⚔️ <a href="../objetos/crear.html">Crear un objeto</a></li>
-                <li>⚡ <a href="../estados/crear.html">Crear un estado (buff/debuff)</a></li>
-                <li>💬 <a href="../foro/index.html">Preguntar en el foro</a></li>
-            </ul>
+        <div class="ob-columnas">
+            <div class="ob-col-izq">
+                <p>
+                    <label for="hw-nombre">Nombre:</label>
+                    <input type="text" id="hw-nombre" class="hw-nombre" style="width:100%">
+                </p>
+                <p>
+                    <label for="hw-escuela">Escuela o estilo marcial:</label>
+                    <select id="hw-escuela" class="hw-escuela" style="width:100%">
+                        <option value="">Cargando escuelas y estilos…</option>
+                    </select>
+                </p>
+                <p>
+                    <label for="hw-rango">Rango:</label>
+                    <select id="hw-rango" class="hw-rango" style="width:100%">
+                        <option value="">Cargando rangos…</option>
+                    </select>
+                </p>
+                <h3>Efectos</h3>
+                <p class="hw-estados-mensaje aviso-info" role="status" style="display:none"></p>
+                <div class="hw-efectos"></div>
+                <p><button type="button" class="btn-add-interno btn-hw-add-efecto">+ Añadir efecto</button></p>
+
+                <h3 class="hw-coste-heading">Coste</h3>
+                <p><span class="hw-coste-label">Coste</span> total: <strong class="hw-coste-total">0</strong></p>
+
+                <h3>Detalles</h3>
+                <p>
+                    <label for="hw-desc">Descripción:</label><br>
+                    <textarea id="hw-desc" class="hw-desc" rows="3" style="width:100%"></textarea>
+                </p>
+            </div>
+
+            <div class="ob-col-der">
+                <h3>Vista previa</h3>
+                <pre class="hw-preview ob-preview" style="background:#111; color:#fff; padding:1em; border-radius:4px; white-space:pre-wrap;"></pre>
+
+                <p style="margin-top:1em;">
+                    <button type="button" class="btn-exportar btn-hw-enviar" disabled>Enviar a Google Sheets</button>
+                    <button type="button" class="btn-ver btn-hw-resetear">🔄 Resetear</button>
+                </p>
+                <section class="hw-notas-caja" aria-label="Notas de los efectos seleccionados">
+                    <h3>Notas de los efectos</h3>
+                    <div class="hw-notas-efectos" role="status" aria-live="polite">
+                        Selecciona un efecto para consultar sus notas.
+                    </div>
+                </section>
+                <p class="hw-mensaje aviso-info" role="status" aria-live="polite"></p>
+            </div>
         </div>
     </main>
 
@@ -52,11 +85,11 @@
         </a>.
     </footer>
 
+    <script>window.RUTA_BASE = "../";</script>
     <script src="../js/comun.js"></script>
-    <script>
-        exigirSesion("../login/signin.html");
-        pintarMenu("../", "");
-        pintarBarraSesion("../");
-    </script>
+    <script src="../js/csv.js"></script>
+    <script src="../js/motor.js"></script>
+    <script src="../js/objeto.js"></script>
+    <script src="../js/hechizo.js"></script>
 </body>
 </html>

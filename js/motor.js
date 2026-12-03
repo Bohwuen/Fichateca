@@ -16,6 +16,7 @@ const RutasCsv = {
     bonosTransformacion:  "datos/bonos_transformacion.csv",
     racialesEspeciales:   "datos/raciales_especiales.csv",
     magias:               "datos/magias.csv",
+    escuelas:             "datos/escuelas.csv",
     armasHabilidades:     "datos/armas_habilidades.csv",
     profesiones:          "datos/profesiones.csv",
     conocimientos:        "datos/conocimientos.csv",
