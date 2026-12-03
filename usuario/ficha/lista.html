@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fichateca - Mis fichas</title>
+    <title>Fichateca - Fichas compartidas</title>
     <link rel="stylesheet" href="../../css/estilos.css">
 </head>
 <body>
@@ -17,12 +17,21 @@
     <div id="barra-sesion" class="barra-sesion"></div>
 
     <main class="contenedor">
-        <h1>Mis fichas</h1>
+        <h1>Fichas compartidas</h1>
         <p><a href="../perfil.html">← Volver al perfil</a></p>
+        <p>Las fichas se guardan en Google Sheets y son compartidas por quienes usan la aplicación.</p>
 
         <p>
             <a href="ficha.html" class="btn-exportar" style="display:inline-block;text-decoration:none;padding:0.4em 0.9em;">Crear nueva ficha</a>
         </p>
+
+        <div id="aviso-migracion-fichas" class="aviso-info" hidden>
+            <p id="texto-migracion-fichas"></p>
+            <button type="button" id="btn-importar-fichas-locales">
+                Importar fichas guardadas en este navegador
+            </button>
+            <p id="mensaje-importacion-fichas" role="status" aria-live="polite"></p>
+        </div>
 
         <div id="lista-fichas"><em>Cargando…</em></div>
     </main>
@@ -49,16 +58,64 @@
         pintarMenu("../../", "");
         pintarBarraSesion("../../");
 
-        cargarDatosMotor().then(() => {
-            pintarLista();
+        const AvisoMigracion = document.getElementById("aviso-migracion-fichas");
+        const TextoMigracion = document.getElementById("texto-migracion-fichas");
+        const BotonImportar = document.getElementById("btn-importar-fichas-locales");
+        const MensajeImportacion = document.getElementById("mensaje-importacion-fichas");
+        BotonImportar.disabled = true;
+        try {
+            const FichasLocalesPendientes = obtenerFichasLocalesPendientes();
+            if (FichasLocalesPendientes.length) {
+                AvisoMigracion.hidden = false;
+                TextoMigracion.textContent = "Hay " + FichasLocalesPendientes.length +
+                    " ficha(s) guardada(s) en este navegador. Al importarlas, serán visibles y editables " +
+                    "para cualquiera que use la aplicación.";
+            }
+        } catch (Error) {
+            AvisoMigracion.hidden = false;
+            TextoMigracion.textContent =
+                "No se pudieron leer las fichas locales para importarlas: " + Error.message;
+            BotonImportar.hidden = true;
+        }
+
+        let FichasCargadas = [];
+        Promise.all([cargarDatosMotor(), obtenerFichas()]).then(([, Fichas]) => {
+            FichasCargadas = Fichas;
+            pintarLista(FichasCargadas);
+            BotonImportar.disabled = false;
+        }).catch(Error => {
+            const Contenedor = document.getElementById("lista-fichas");
+            Contenedor.className = "aviso-error";
+            Contenedor.textContent = "No se pudieron cargar las fichas compartidas: " + Error.message;
+            console.error("Error al cargar las fichas compartidas:", Error);
         });
 
-        function pintarLista() {
+        BotonImportar.addEventListener("click", async function () {
+            BotonImportar.disabled = true;
+            MensajeImportacion.className = "aviso-info";
+            MensajeImportacion.textContent = "Importando fichas a Google Sheets…";
+            try {
+                const Resultado = await importarFichasLocales();
+                FichasCargadas = await obtenerFichas();
+                pintarLista(FichasCargadas);
+                BotonImportar.hidden = true;
+                MensajeImportacion.className = "aviso-info";
+                MensajeImportacion.textContent = Resultado.importadas + " ficha(s) importada(s); " +
+                    Resultado.omitidas + " ya estaban en Sheets.";
+            } catch (Error) {
+                BotonImportar.disabled = false;
+                MensajeImportacion.className = "aviso-error";
+                MensajeImportacion.textContent = "No se pudieron importar las fichas: " + Error.message;
+                console.error("Error al importar las fichas locales:", Error);
+            }
+        });
+
+        function pintarLista(Fichas) {
             const Contenedor = document.getElementById("lista-fichas");
-            const Fichas = obtenerFichas();
+            Contenedor.className = "";
 
             if (Fichas.length === 0) {
-                Contenedor.innerHTML = "<p><em>Todavía no has creado ninguna ficha.</em></p>";
+                Contenedor.innerHTML = "<p><em>Todavía no hay fichas compartidas.</em></p>";
                 return;
             }
 
@@ -70,15 +127,20 @@
                 const NombreRaza = nombreDe("razas", Ficha.raza);
                 const NombreSub  = Ficha.subraza ? " (" + nombreDe("subrazas", Ficha.subraza) + ")" : "";
                 const NombreClase = nombreDe("clases", Ficha.clase);
+                const IdFicha = String(Ficha.id || "");
+                const NivelFicha = Number(Ficha.nivel);
+                const NivelVisible = Number.isFinite(NivelFicha) && NivelFicha !== 0
+                    ? NivelFicha
+                    : 1;
 
                 Html += '<tr>' +
                     '<td>' + escapar((Ficha.nombre || "") + " " + (Ficha.apellidos || "")) + '</td>' +
                     '<td>' + escapar(NombreRaza + NombreSub) + '</td>' +
                     '<td>' + escapar(NombreClase) + '</td>' +
-                    '<td>' + (Ficha.nivel || 1) + '</td>' +
+                    '<td>' + escapar(NivelVisible) + '</td>' +
                     '<td>' +
-                        '<a href="ficha.html?id=' + Ficha.id + '">Editar</a> · ' +
-                        '<a href="#" data-borrar="' + Ficha.id + '">Borrar</a>' +
+                        '<a href="ficha.html?id=' + encodeURIComponent(IdFicha) + '">Editar</a> · ' +
+                        '<a href="#" data-borrar="' + escapar(IdFicha) + '">Borrar</a>' +
                     '</td>' +
                 '</tr>';
             });
@@ -88,11 +150,24 @@
 
             // Enlazar borrado
             Contenedor.querySelectorAll("[data-borrar]").forEach(Enlace => {
-                Enlace.addEventListener("click", Evento => {
+                Enlace.addEventListener("click", async Evento => {
                     Evento.preventDefault();
                     if (confirm("¿Seguro que quieres borrar esta ficha?")) {
-                        borrarFicha(Enlace.dataset.borrar);
-                        pintarLista();
+                        Enlace.setAttribute("aria-disabled", "true");
+                        try {
+                            await borrarFicha(Enlace.dataset.borrar);
+                            FichasCargadas = FichasCargadas.filter(Ficha =>
+                                String(Ficha.id) !== Enlace.dataset.borrar
+                            );
+                            pintarLista(FichasCargadas);
+                        } catch (Error) {
+                            Enlace.removeAttribute("aria-disabled");
+                            Contenedor.className = "aviso-error";
+                            Contenedor.prepend(document.createTextNode(
+                                "No se pudo borrar la ficha compartida: " + Error.message + " "
+                            ));
+                            console.error("Error al borrar la ficha compartida:", Error);
+                        }
                     }
                 });
             });

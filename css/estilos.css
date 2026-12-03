@@ -1208,6 +1208,99 @@ footer a {
     color: #665744;
 }
 
+.bestiario-estadisticas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 0.8em;
+}
+
+.bestiario-estadisticas .bloque {
+    margin: 0;
+}
+
+.bestiario-campo-numero {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25em;
+    margin: 0.35em 0;
+}
+
+.bestiario-campo-numero input,
+.bestiario-campo-numero select {
+    box-sizing: border-box;
+    width: 100%;
+}
+
+.bestiario-campo-texto {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25em;
+    grid-column: 1 / -1;
+    margin: 0.35em 0;
+}
+
+.bestiario-campo-texto textarea {
+    box-sizing: border-box;
+    width: 100%;
+}
+
+.bestiario-tabla-scroll {
+    overflow-x: auto;
+}
+
+.bestiario-tabla-saqueo {
+    width: 100%;
+    min-width: 560px;
+}
+
+.bestiario-tabla-saqueo th,
+.bestiario-tabla-saqueo td {
+    padding: 0.45em;
+    vertical-align: middle;
+}
+
+.bestiario-tabla-saqueo input {
+    box-sizing: border-box;
+    width: 6em;
+}
+
+.bestiario-desuello {
+    margin-top: 1em;
+}
+
+.bestiario-desollable {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    font-weight: bold;
+}
+
+.bestiario-desollable input {
+    width: auto;
+}
+
+.bestiario-atributos,
+.bestiario-resistencias {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0.5em 0.8em;
+}
+
+.bestiario-criatura {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1em;
+}
+
+.bestiario-criatura h2 {
+    margin: 0 0 0.25em;
+}
+
+.bestiario-meta {
+    color: #665744;
+}
+
 .equipo-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));

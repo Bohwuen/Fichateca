@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fichateca - Crear criatura</title>
+    <link rel="stylesheet" href="../css/estilos.css">
+</head>
+<body>
+    <header>
+        <img src="../imagenes/Wow_Logo_1.png" alt="Fichateca" class="logo">
+    </header>
+    <nav id="nav-principal" class="nav-principal"></nav>
+    <div id="barra-sesion" class="barra-sesion"></div>
+
+    <main class="contenedor-ancho">
+        <h1>Crear criatura</h1>
+        <p>
+            <a href="../usuario/perfil.html">Volver al perfil</a> ·
+            <a href="lista.html">Consultar bestiario</a>
+        </p>
+        <p id="mensaje-carga" class="aviso-info" role="status" aria-live="polite">
+            Cargando categorías y tamaños…
+        </p>
+
+        <form id="form-criatura">
+            <section class="bloque">
+                <h2>Datos generales</h2>
+                <div class="bestiario-estadisticas">
+                    <label class="bestiario-campo-numero">
+                        Nombre
+                        <input id="criatura-nombre" type="text" maxlength="120" required>
+                    </label>
+                    <label class="bestiario-campo-numero">
+                        Categoría
+                        <select id="criatura-categoria" required>
+                            <option value="">Cargando…</option>
+                        </select>
+                    </label>
+                    <label class="bestiario-campo-numero">
+                        Nivel
+                        <input id="criatura-nivel" type="number" min="1" step="1" value="1" required>
+                    </label>
+                    <label class="bestiario-campo-numero">
+                        Tamaño
+                        <select id="criatura-tamano" required>
+                            <option value="">Cargando…</option>
+                        </select>
+                    </label>
+                    <label class="bestiario-campo-numero">
+                        Afiliación
+                        <input id="criatura-afiliacion" type="text" maxlength="120"
+                               placeholder="Facción, grupo, reino…">
+                    </label>
+                    <label class="bestiario-campo-numero">
+                        Conducta
+                        <select id="criatura-conducta">
+                            <option value="">Sin especificar</option>
+                            <option>Amistoso</option>
+                            <option>Neutral</option>
+                            <option>Territorial</option>
+                            <option>Hostil</option>
+                            <option>Defensivo</option>
+                            <option>Evasivo</option>
+                        </select>
+                    </label>
+                    <label class="bestiario-campo-texto" for="criatura-descripcion">
+                        Descripción
+                        <textarea id="criatura-descripcion" rows="4" maxlength="5000"></textarea>
+                    </label>
+                </div>
+            </section>
+
+            <section class="bloque">
+                <h2>Estadísticas de combate</h2>
+                <div class="bestiario-estadisticas">
+                    <div class="bloque">
+                        <h3>Salud</h3>
+                        <label class="bestiario-campo-numero">Actual
+                            <input id="salud-actual" type="number" min="0" step="1" value="0">
+                        </label>
+                        <label class="bestiario-campo-numero">Máxima
+                            <input id="salud-maxima" type="number" min="1" step="1" value="1">
+                        </label>
+                    </div>
+                    <div class="bloque">
+                        <h3>Recurso</h3>
+                        <label class="bestiario-campo-numero">Tipo o nombre
+                            <input id="recurso-nombre" type="text" maxlength="80"
+                                   placeholder="Maná, Furia, Energía…">
+                        </label>
+                        <label class="bestiario-campo-numero">Actual
+                            <input id="recurso-actual" type="number" min="0" step="1" value="0">
+                        </label>
+                        <label class="bestiario-campo-numero">Máximo
+                            <input id="recurso-maximo" type="number" min="0" step="1" value="0">
+                        </label>
+                    </div>
+                    <div class="bloque">
+                        <h3>Velocidad</h3>
+                        <label class="bestiario-campo-numero">Valor
+                            <input id="velocidad" type="number" min="0" step="1" value="0">
+                        </label>
+                    </div>
+                </div>
+
+                <h3>Atributos</h3>
+                <div id="atributos-criatura" class="bestiario-atributos"></div>
+
+                <h3>Resistencias</h3>
+                <div id="resistencias-criatura" class="bestiario-resistencias"></div>
+            </section>
+
+            <section class="bloque">
+                <h2>Tabla de saqueo</h2>
+                <p>Añade objetos del catálogo y define su probabilidad y cantidad.</p>
+                <div class="bestiario-tabla-scroll">
+                    <table class="bestiario-tabla-saqueo">
+                        <thead>
+                            <tr>
+                                <th>Objeto</th>
+                                <th>Probabilidad (%)</th>
+                                <th>Cantidad mín.</th>
+                                <th>Cantidad máx.</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-saqueo-criatura"></tbody>
+                    </table>
+                </div>
+                <p id="mensaje-saqueo" class="aviso-info" role="status" aria-live="polite"></p>
+                <p>
+                    <button id="btn-agregar-saqueo-criatura" type="button">+ Añadir objeto al saqueo</button>
+                </p>
+
+                <div class="bloque bestiario-desuello">
+                    <h3>Desuello</h3>
+                    <label class="bestiario-desollable">
+                        <input id="criatura-desollable" type="checkbox">
+                        Esta criatura es desollable
+                    </label>
+                    <div id="datos-desuello-criatura" hidden>
+                            <p>Añade los componentes de cuero y define su probabilidad y cantidad.</p>
+                            <div class="bestiario-tabla-scroll">
+                                <table class="bestiario-tabla-saqueo">
+                                    <thead>
+                                        <tr>
+                                            <th>Objeto</th>
+                                            <th>Probabilidad (%)</th>
+                                            <th>Cantidad mín.</th>
+                                            <th>Cantidad máx.</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tabla-desuello-criatura"></tbody>
+                                </table>
+                            </div>
+                            <p id="mensaje-desuello" class="aviso-info" role="status" aria-live="polite"></p>
+                            <p>
+                                <button id="btn-agregar-desuello-criatura" type="button">
+                                    + Añadir componente al desuello
+                                </button>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="bloque">
+                <h2>Libro de hechizos y facultades</h2>
+                <p>Guarda los conjuros y facultades que conoce esta criatura.</p>
+                <div class="biblioteca-categorias">
+                    <div>
+                        <h3>Conjuros</h3>
+                        <div id="lista-conjuros-criatura" class="inventario-objetos"
+                             aria-label="Conjuros conocidos" aria-live="polite"></div>
+                    </div>
+                    <div>
+                        <h3>Facultades</h3>
+                        <div id="lista-facultades-criatura" class="inventario-objetos"
+                             aria-label="Facultades conocidas" aria-live="polite"></div>
+                    </div>
+                </div>
+                <p>
+                    <button id="btn-agregar-hechizo-criatura" type="button">
+                        + Añadir conjuro o facultad
+                    </button>
+                </p>
+            </section>
+
+            <p>
+                <button id="btn-guardar-criatura" type="submit" disabled>Guardar criatura</button>
+                <button id="btn-limpiar-criatura" type="reset">Limpiar</button>
+            </p>
+            <p id="mensaje-guardado" role="status" aria-live="polite"></p>
+        </form>
+
+        <dialog id="modal-agregar-hechizo-criatura" class="modal-objeto"
+                aria-labelledby="modal-agregar-hechizo-titulo">
+            <div class="modal-objeto-cabecera">
+                <h2 id="modal-agregar-hechizo-titulo">Añadir conjuro o facultad</h2>
+                <button type="button" id="cerrar-modal-hechizos-criatura">Cerrar</button>
+            </div>
+            <div class="modal-objeto-contenido">
+                <label for="filtro-tipo-hechizo-criatura">Mostrar:</label>
+                <select id="filtro-tipo-hechizo-criatura">
+                    <option value="todos">Conjuros y facultades</option>
+                    <option value="magica">Conjuros</option>
+                    <option value="marcial">Facultades</option>
+                </select>
+                <label for="buscar-hechizo-criatura">Buscar:</label>
+                <input id="buscar-hechizo-criatura" class="inventario-busqueda" type="search"
+                       placeholder="Nombre, escuela, rango o efecto…">
+                <p id="mensaje-hechizos" class="aviso-info" role="status" aria-live="polite">
+                    Cargando conjuros y facultades…
+                </p>
+                <ul id="resultados-hechizos" class="inventario-resultados"></ul>
+            </div>
+        </dialog>
+
+        <dialog id="modal-detalle-hechizo-criatura" class="modal-objeto"
+                aria-labelledby="detalle-hechizo-criatura-titulo">
+            <div class="modal-objeto-cabecera">
+                <div>
+                    <h2 id="detalle-hechizo-criatura-titulo">Conjuro o facultad</h2>
+                    <span id="detalle-hechizo-criatura-tipo"></span>
+                </div>
+                <button type="button" id="cerrar-detalle-hechizo-criatura">Cerrar</button>
+            </div>
+            <div class="modal-objeto-contenido">
+                <div class="modal-objeto-datos">
+                    <div><strong>Escuela o estilo</strong><span id="detalle-hechizo-criatura-escuela"></span></div>
+                    <div><strong>Rango</strong><span id="detalle-hechizo-criatura-rango"></span></div>
+                    <div><strong>Coste</strong><span id="detalle-hechizo-criatura-coste"></span></div>
+                    <div><strong>Creador</strong><span id="detalle-hechizo-criatura-creador"></span></div>
+                </div>
+                <h3>Efectos</h3>
+                <div id="detalle-hechizo-criatura-efectos" class="modal-objeto-caja"></div>
+                <h3>Descripción</h3>
+                <div id="detalle-hechizo-criatura-descripcion" class="modal-objeto-caja"></div>
+                <div id="detalle-hechizo-criatura-macro-contenedor" hidden>
+                    <h3>Macro para el juego</h3>
+                    <pre id="detalle-hechizo-criatura-macro" class="modal-objeto-caja"></pre>
+                </div>
+            </div>
+        </dialog>
+
+        <dialog id="modal-agregar-saqueo-criatura" class="modal-objeto"
+                aria-labelledby="modal-agregar-saqueo-titulo">
+            <div class="modal-objeto-cabecera">
+                <h2 id="modal-agregar-saqueo-titulo">Añadir objeto al saqueo</h2>
+                <button type="button" id="cerrar-modal-saqueo-criatura">Cerrar</button>
+            </div>
+            <div class="modal-objeto-contenido">
+                <label for="buscar-objeto-saqueo-criatura">Buscar por nombre, tipo, calidad o creador:</label>
+                <input id="buscar-objeto-saqueo-criatura" class="inventario-busqueda" type="search"
+                       placeholder="Escribe para buscar objetos…">
+                <p id="mensaje-objetos-saqueo-criatura" class="aviso-info" role="status" aria-live="polite">
+                    Cargando objetos…
+                </p>
+                <ul id="resultados-objetos-saqueo-criatura" class="inventario-resultados"></ul>
+            </div>
+        </dialog>
+
+        <dialog id="modal-detalle-objeto-saqueo" class="modal-objeto"
+                aria-labelledby="detalle-objeto-saqueo-titulo">
+            <div class="modal-objeto-cabecera">
+                <div>
+                    <h2 id="detalle-objeto-saqueo-titulo">Objeto</h2>
+                    <span id="detalle-objeto-saqueo-subtitulo"></span>
+                </div>
+                <button type="button" id="cerrar-detalle-objeto-saqueo">Cerrar</button>
+            </div>
+            <div class="modal-objeto-contenido">
+                <div class="modal-objeto-datos">
+                    <div><strong>Tipo</strong><span id="detalle-objeto-saqueo-tipo"></span></div>
+                    <div><strong>Calidad</strong><span id="detalle-objeto-saqueo-calidad"></span></div>
+                    <div><strong>Creador</strong><span id="detalle-objeto-saqueo-creador"></span></div>
+                    <div><strong>Peso</strong><span id="detalle-objeto-saqueo-peso"></span></div>
+                </div>
+                <h3>Efectos</h3>
+                <div id="detalle-objeto-saqueo-efectos" class="modal-objeto-caja"></div>
+                <h3>Descripción</h3>
+                <div id="detalle-objeto-saqueo-descripcion" class="modal-objeto-caja"></div>
+            </div>
+        </dialog>
+    </main>
+
+    <footer>
+        <a rel="license" href="http://creativecommons.org/licenses/by-nc-nd/4.0/">
+            <img alt="Licencia Creative Commons" style="border-width:0"
+                 src="https://i.creativecommons.org/l/by-nc-nd/4.0/88x31.png">
+        </a><br>
+        Esta obra está bajo una
+        <a rel="license" href="http://creativecommons.org/licenses/by-nc-nd/4.0/">
+            Licencia Creative Commons Atribución-NoComercial-SinDerivadas 4.0 Internacional
+        </a>.
+    </footer>
+
+    <script>window.RUTA_BASE = "../";</script>
+    <script src="../js/comun.js"></script>
+    <script src="../js/csv.js"></script>
+    <script src="../js/bestiario.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            exigirSesion("../login/signin.html");
+            pintarMenu("../", "");
+            pintarBarraSesion("../");
+
+            const Formulario = document.getElementById("form-criatura");
+            const MensajeCarga = document.getElementById("mensaje-carga");
+            const MensajeGuardado = document.getElementById("mensaje-guardado");
+            const ModalAgregarHechizo = document.getElementById("modal-agregar-hechizo-criatura");
+            const ModalDetalleHechizo = document.getElementById("modal-detalle-hechizo-criatura");
+            const ModalAgregarObjetoSaque = document.getElementById("modal-agregar-saqueo-criatura");
+            const ModalDetalleObjetoSaque = document.getElementById("modal-detalle-objeto-saqueo");
+            const CampoBusqueda = document.getElementById("buscar-hechizo-criatura");
+            const FiltroTipoHechizo = document.getElementById("filtro-tipo-hechizo-criatura");
+            const MensajeHechizos = document.getElementById("mensaje-hechizos");
+            const ListaResultados = document.getElementById("resultados-hechizos");
+            const ListaConjuros = document.getElementById("lista-conjuros-criatura");
+            const ListaFacultades = document.getElementById("lista-facultades-criatura");
+            const CampoBusquedaObjetoSaque = document.getElementById("buscar-objeto-saqueo-criatura");
+            const MensajeObjetosSaque = document.getElementById("mensaje-objetos-saqueo-criatura");
+            const ListaResultadosObjetosSaque = document.getElementById("resultados-objetos-saqueo-criatura");
+            const CuerpoTablaSaque = document.getElementById("tabla-saqueo-criatura");
+            const CuerpoTablaDesuello = document.getElementById("tabla-desuello-criatura");
+            const MensajeSaque = document.getElementById("mensaje-saqueo");
+            const MensajeDesuello = document.getElementById("mensaje-desuello");
+            const CheckboxDesollable = document.getElementById("criatura-desollable");
+            const DatosDesuello = document.getElementById("datos-desuello-criatura");
+            const BotonGuardar = document.getElementById("btn-guardar-criatura");
+            const Atributos = [
+                { id: "vigor", nombre: "Vigor" },
+                { id: "intelecto", nombre: "Intelecto" },
+                { id: "destreza", nombre: "Destreza" },
+                { id: "voluntad", nombre: "Voluntad" },
+                { id: "percepcion", nombre: "Percepción" },
+                { id: "carisma", nombre: "Carisma" }
+            ];
+            let Categorias = [];
+            let Tamanos = [];
+            let Escuelas = [];
+            let Rangos = [];
+            let CatalogoHechizos = [];
+            let HechizosCargados = false;
+            let ErrorCargaHechizos = "";
+            let CatalogoObjetos = [];
+            let EstadoCargaObjetos = "cargando";
+            let ErrorCargaObjetos = "";
+            let ModoSeleccionObjetoSaque = "saqueo";
+            const Seleccionados = [];
+            const SaqueCriatura = [];
+            const SaqueDesuelloCriatura = [];
+
+            pintarCamposNumericos("atributos-criatura", Atributos, "atributo");
+            pintarCamposNumericos("resistencias-criatura", ResistenciasBestiario, "resistencia");
+
+            Promise.all([
+                cargarCSV("../datos/categorias_criaturas.csv"),
+                cargarCSV("../datos/tamanos_criaturas.csv"),
+                cargarCSV("../datos/escuelas.csv"),
+                cargarCSV("../datos/rangos_hechizo.csv")
+            ]).then(function (Resultados) {
+                Categorias = Resultados[0];
+                Tamanos = Resultados[1];
+                Escuelas = Resultados[2];
+                Rangos = Resultados[3];
+                rellenarSelector(document.getElementById("criatura-categoria"), Categorias);
+                rellenarSelector(document.getElementById("criatura-tamano"), Tamanos);
+                BotonGuardar.disabled = false;
+                MensajeCarga.textContent = "";
+                cargarCatalogoHechizos();
+            }).catch(function (Error) {
+                MensajeCarga.className = "aviso-error";
+                MensajeCarga.textContent = "No se pudieron cargar los CSV del bestiario: " + Error.message;
+                console.error("Error al cargar los CSV del bestiario:", Error);
+            });
+
+            obtenerCatalogoObjetosBestiario().then(function (Objetos) {
+                CatalogoObjetos = Objetos;
+                EstadoCargaObjetos = "listo";
+                pintarResultadosObjetosSaque();
+            }).catch(function (Error) {
+                EstadoCargaObjetos = "error";
+                ErrorCargaObjetos = Error.message;
+                MensajeObjetosSaque.className = "aviso-error";
+                MensajeObjetosSaque.textContent = "No se pudieron cargar los objetos: " + Error.message;
+                console.error("Error al cargar objetos para el saqueo:", Error);
+            });
+
+            CampoBusqueda.addEventListener("input", pintarResultadosHechizos);
+            FiltroTipoHechizo.addEventListener("change", pintarResultadosHechizos);
+            CampoBusquedaObjetoSaque.addEventListener("input", pintarResultadosObjetosSaque);
+            Formulario.addEventListener("submit", guardarCriatura);
+            document.getElementById("btn-agregar-hechizo-criatura").addEventListener("click", function () {
+                ModalAgregarHechizo.showModal();
+                CampoBusqueda.value = "";
+                FiltroTipoHechizo.value = "todos";
+                pintarResultadosHechizos();
+                CampoBusqueda.focus();
+            });
+            document.getElementById("cerrar-modal-hechizos-criatura").addEventListener("click", function () {
+                ModalAgregarHechizo.close();
+            });
+            document.getElementById("cerrar-detalle-hechizo-criatura").addEventListener("click", function () {
+                ModalDetalleHechizo.close();
+            });
+            document.getElementById("btn-agregar-saqueo-criatura").addEventListener("click", function () {
+                abrirSelectorObjetosSaque("saqueo");
+            });
+            document.getElementById("btn-agregar-desuello-criatura").addEventListener("click", function () {
+                abrirSelectorObjetosSaque("desuello");
+            });
+            document.getElementById("cerrar-modal-saqueo-criatura").addEventListener("click", function () {
+                ModalAgregarObjetoSaque.close();
+            });
+            document.getElementById("cerrar-detalle-objeto-saqueo").addEventListener("click", function () {
+                ModalDetalleObjetoSaque.close();
+            });
+            CheckboxDesollable.addEventListener("change", function () {
+                pintarDatosDesuello();
+            });
+            Formulario.addEventListener("reset", function () {
+                Seleccionados.splice(0, Seleccionados.length);
+                SaqueCriatura.splice(0, SaqueCriatura.length);
+                SaqueDesuelloCriatura.splice(0, SaqueDesuelloCriatura.length);
+                MensajeGuardado.textContent = "";
+                MensajeSaque.className = "aviso-info";
+                MensajeSaque.textContent = "";
+                MensajeDesuello.className = "aviso-info";
+                MensajeDesuello.textContent = "";
+                CampoBusqueda.value = "";
+                FiltroTipoHechizo.value = "todos";
+                CampoBusquedaObjetoSaque.value = "";
+                setTimeout(function () {
+                    pintarLibroCriatura();
+                    pintarResultadosHechizos();
+                    pintarTablaSaque();
+                    pintarDatosDesuello();
+                    pintarResultadosObjetosSaque();
+                }, 0);
+            });
+            pintarLibroCriatura();
+            pintarTablaSaque();
+            pintarDatosDesuello();
+
+            function rellenarSelector(Selector, Filas) {
+                Selector.textContent = "";
+                const Vacio = document.createElement("option");
+                Vacio.value = "";
+                Vacio.textContent = "Selecciona una opción";
+                Selector.appendChild(Vacio);
+                Filas.forEach(function (Fila) {
+                    const Opcion = document.createElement("option");
+                    Opcion.value = Fila.id;
+                    Opcion.textContent = Fila.nombre;
+                    Selector.appendChild(Opcion);
+                });
+            }
+
+            function pintarCamposNumericos(ContenedorId, Filas, Prefijo) {
+                const Contenedor = document.getElementById(ContenedorId);
+                Filas.forEach(function (Fila) {
+                    const Etiqueta = document.createElement("label");
+                    Etiqueta.className = "bestiario-campo-numero";
+                    Etiqueta.textContent = Fila.nombre;
+                    const Campo = document.createElement("input");
+                    Campo.type = "number";
+                    Campo.min = "0";
+                    Campo.step = "1";
+                    Campo.defaultValue = "0";
+                    Campo.id = Prefijo + "-" + Fila.id;
+                    Etiqueta.appendChild(Campo);
+                    Contenedor.appendChild(Etiqueta);
+                });
+            }
+
+            function cargarCatalogoHechizos() {
+                obtenerCatalogoHechizosBestiario().then(function (Registros) {
+                    CatalogoHechizos = Registros
+                        .map(function (Registro) {
+                            return normalizarHechizoBestiario(Registro, Escuelas, Rangos);
+                        })
+                        .filter(Boolean)
+                        .sort(function (A, B) {
+                            return A.nombre.localeCompare(B.nombre, "es");
+                        });
+                    HechizosCargados = true;
+                    MensajeHechizos.textContent = CatalogoHechizos.length + " entradas disponibles.";
+                    pintarResultadosHechizos();
+                }).catch(function (Error) {
+                    HechizosCargados = true;
+                    ErrorCargaHechizos = Error.message;
+                    MensajeHechizos.className = "aviso-error";
+                    MensajeHechizos.textContent =
+                        "No se pudieron cargar los hechizos y facultades: " + Error.message;
+                    console.error("Error al cargar el catálogo de hechizos:", Error);
+                });
+            }
+
+            function pintarResultadosHechizos() {
+                ListaResultados.textContent = "";
+                if (!HechizosCargados || ErrorCargaHechizos) return;
+
+                const Consulta = normalizarBusquedaBestiario(CampoBusqueda.value);
+                const TipoSeleccionado = FiltroTipoHechizo.value;
+                const Resultados = CatalogoHechizos.filter(function (Hechizo) {
+                    const Texto = [
+                        Hechizo.nombre, Hechizo.etiquetaTipo, Hechizo.escuela,
+                        Hechizo.rango, Hechizo.efectos, Hechizo.descripcion,
+                        Hechizo.creador
+                    ].join(" ");
+                    return (TipoSeleccionado === "todos" ||
+                        Hechizo.tipoEscuela === TipoSeleccionado) &&
+                        normalizarBusquedaBestiario(Texto).includes(Consulta);
+                });
+
+                Resultados.forEach(function (Hechizo) {
+                    const Fila = document.createElement("li");
+                    Fila.className = "inventario-resultado";
+                    const DatosHechizo = document.createElement("div");
+                    DatosHechizo.className = "inventario-resultado-datos";
+                    const Nombre = document.createElement("strong");
+                    Nombre.textContent = Hechizo.nombre;
+                    const Meta = document.createElement("small");
+                    Meta.textContent = [
+                        Hechizo.etiquetaTipo, Hechizo.escuela, Hechizo.rango,
+                        textoCosteHechizo(Hechizo)
+                    ].filter(Boolean).join(" · ");
+                    DatosHechizo.appendChild(Nombre);
+                    DatosHechizo.appendChild(Meta);
+                    Fila.appendChild(DatosHechizo);
+
+                    const Ver = document.createElement("button");
+                    Ver.type = "button";
+                    Ver.textContent = "Ver detalles";
+                    Ver.addEventListener("click", function () {
+                        abrirDetalleHechizo(Hechizo);
+                    });
+                    Fila.appendChild(Ver);
+
+                    const YaAnadido = Seleccionados.some(function (Entrada) {
+                        return Entrada.clave === Hechizo.clave;
+                    });
+                    const Agregar = document.createElement("button");
+                    Agregar.type = "button";
+                    Agregar.textContent = YaAnadido ? "Añadido" : "Agregar";
+                    Agregar.disabled = YaAnadido;
+                    Agregar.addEventListener("click", function () {
+                        if (Seleccionados.some(function (Entrada) {
+                            return Entrada.clave === Hechizo.clave;
+                        })) return;
+                        Seleccionados.push(Object.assign({}, Hechizo));
+                        pintarLibroCriatura();
+                        pintarResultadosHechizos();
+                        MensajeHechizos.textContent = Hechizo.nombre + " añadido al libro.";
+                    });
+                    Fila.appendChild(Agregar);
+                    ListaResultados.appendChild(Fila);
+                });
+                if (!Resultados.length) {
+                    MensajeHechizos.className = "aviso-info";
+                    MensajeHechizos.textContent = "No se encontraron hechizos o facultades.";
+                } else {
+                    MensajeHechizos.className = "aviso-info";
+                    MensajeHechizos.textContent = Resultados.length +
+                        " resultado(s).";
+                }
+            }
+
+            function pintarLibroCriatura() {
+                [
+                    { tipo: "magica", contenedor: ListaConjuros, vacio: "No hay conjuros guardados." },
+                    { tipo: "marcial", contenedor: ListaFacultades, vacio: "No hay facultades guardadas." }
+                ].forEach(function (Grupo) {
+                    Grupo.contenedor.textContent = "";
+                    const Entradas = Seleccionados.filter(function (Hechizo) {
+                        return Hechizo.tipoEscuela === Grupo.tipo;
+                    });
+                    if (!Entradas.length) {
+                        const Vacio = document.createElement("p");
+                        Vacio.className = "inventario-vacio";
+                        Vacio.textContent = Grupo.vacio;
+                        Grupo.contenedor.appendChild(Vacio);
+                        return;
+                    }
+                    Entradas.forEach(function (Hechizo) {
+                        Grupo.contenedor.appendChild(crearChipHechizo(Hechizo));
+                    });
+                });
+            }
+
+            function crearChipHechizo(Hechizo) {
+                const Chip = document.createElement("div");
+                Chip.className = "inventario-objeto-chip";
+
+                const Nombre = document.createElement("span");
+                Nombre.className = "inventario-objeto-nombre";
+                Nombre.textContent = Hechizo.nombre;
+                Chip.appendChild(Nombre);
+
+                const MetaTexto = [
+                    Hechizo.escuela, Hechizo.rango, textoCosteHechizo(Hechizo)
+                ].filter(Boolean).join(" · ");
+                if (MetaTexto) {
+                    const Meta = document.createElement("small");
+                    Meta.textContent = MetaTexto;
+                    Chip.appendChild(Meta);
+                }
+
+                const Ver = document.createElement("button");
+                Ver.type = "button";
+                Ver.textContent = "Ver detalles";
+                Ver.addEventListener("click", function () {
+                    abrirDetalleHechizo(Hechizo);
+                });
+                Chip.appendChild(Ver);
+
+                const Quitar = document.createElement("button");
+                Quitar.type = "button";
+                Quitar.className = "inventario-objeto-quitar";
+                Quitar.textContent = "×";
+                Quitar.setAttribute("aria-label", "Quitar " + Hechizo.nombre + " del libro");
+                Quitar.addEventListener("click", function () {
+                    const Indice = Seleccionados.indexOf(Hechizo);
+                    if (Indice !== -1) Seleccionados.splice(Indice, 1);
+                    pintarLibroCriatura();
+                    pintarResultadosHechizos();
+                });
+                Chip.appendChild(Quitar);
+                return Chip;
+            }
+
+            function textoCosteHechizo(Hechizo) {
+                if (Hechizo.coste === null || Hechizo.coste === undefined) return "";
+                return Hechizo.coste + " " +
+                    (Hechizo.tipoEscuela === "marcial" ? "Recurso" : "Maná");
+            }
+
+            function abrirDetalleHechizo(Hechizo) {
+                document.getElementById("detalle-hechizo-criatura-titulo").textContent = Hechizo.nombre;
+                document.getElementById("detalle-hechizo-criatura-tipo").textContent = Hechizo.etiquetaTipo;
+                document.getElementById("detalle-hechizo-criatura-escuela").textContent =
+                    Hechizo.escuela || "No especificada";
+                document.getElementById("detalle-hechizo-criatura-rango").textContent =
+                    Hechizo.rango || "No especificado";
+                document.getElementById("detalle-hechizo-criatura-coste").textContent =
+                    textoCosteHechizo(Hechizo) || "No especificado";
+                document.getElementById("detalle-hechizo-criatura-creador").textContent =
+                    Hechizo.creador || "Desconocido";
+                document.getElementById("detalle-hechizo-criatura-efectos").textContent =
+                    Hechizo.efectos || "Sin efectos registrados.";
+                document.getElementById("detalle-hechizo-criatura-descripcion").textContent =
+                    Hechizo.descripcion || "Sin descripción.";
+                document.getElementById("detalle-hechizo-criatura-macro-contenedor").hidden =
+                    !Hechizo.macro;
+                document.getElementById("detalle-hechizo-criatura-macro").textContent =
+                    Hechizo.macro || "";
+                ModalDetalleHechizo.showModal();
+            }
+
+            function abrirSelectorObjetosSaque(Modo) {
+                ModoSeleccionObjetoSaque = Modo;
+                document.getElementById("modal-agregar-saqueo-titulo").textContent =
+                    Modo === "desuello" ? "Seleccionar componente de desuello" : "Añadir objeto al saqueo";
+                CampoBusquedaObjetoSaque.value = "";
+                pintarResultadosObjetosSaque();
+                ModalAgregarObjetoSaque.showModal();
+                CampoBusquedaObjetoSaque.focus();
+            }
+
+            function pintarResultadosObjetosSaque() {
+                ListaResultadosObjetosSaque.textContent = "";
+                if (EstadoCargaObjetos === "cargando") {
+                    MensajeObjetosSaque.className = "aviso-info";
+                    MensajeObjetosSaque.textContent = "Cargando objetos desde Google Sheets…";
+                    return;
+                }
+                if (EstadoCargaObjetos === "error") {
+                    MensajeObjetosSaque.className = "aviso-error";
+                    MensajeObjetosSaque.textContent =
+                        "No se pudo cargar el catálogo de objetos: " + ErrorCargaObjetos;
+                    return;
+                }
+
+                const Consulta = normalizarBusquedaBestiario(CampoBusquedaObjetoSaque.value);
+                const Catalogo = ModoSeleccionObjetoSaque === "desuello"
+                    ? CatalogoObjetos.filter(esComponenteBestiario)
+                    : CatalogoObjetos;
+                const Resultados = Catalogo.filter(function (Objeto) {
+                    return normalizarBusquedaBestiario([
+                        Objeto.nombre, Objeto.tipo, Objeto.tooltipDer, Objeto.calidad,
+                        Objeto.creador, Objeto.descripcion
+                    ].join(" ")).includes(Consulta);
+                });
+
+                if (!Resultados.length) {
+                    MensajeObjetosSaque.className = "aviso-info";
+                    MensajeObjetosSaque.textContent = ModoSeleccionObjetoSaque === "desuello" &&
+                        !Catalogo.length
+                        ? "No hay componentes en el catálogo. Crea primero un objeto de tipo Componente."
+                        : "No se encontraron objetos.";
+                    return;
+                }
+
+                MensajeObjetosSaque.className = "aviso-info";
+                MensajeObjetosSaque.textContent = Resultados.length + " objeto(s) disponibles.";
+                Resultados.forEach(function (Objeto) {
+                    const Fila = document.createElement("li");
+                    Fila.className = "inventario-resultado";
+                    const Datos = document.createElement("div");
+                    Datos.className = "inventario-resultado-datos";
+                    const Nombre = document.createElement("strong");
+                    Nombre.textContent = Objeto.nombre;
+                    Datos.appendChild(Nombre);
+                    const Meta = document.createElement("small");
+                    Meta.textContent = [
+                        Objeto.tooltipDer || Objeto.tipo,
+                        Objeto.calidad,
+                        Objeto.creador
+                    ].filter(Boolean).join(" · ");
+                    Datos.appendChild(Meta);
+                    Fila.appendChild(Datos);
+
+                    const Ver = document.createElement("button");
+                    Ver.type = "button";
+                    Ver.textContent = "Ver detalles";
+                    Ver.addEventListener("click", function () {
+                        abrirDetalleObjetoSaque(Objeto);
+                    });
+                    Fila.appendChild(Ver);
+
+                    const ListaSeleccionada = ModoSeleccionObjetoSaque === "desuello"
+                        ? SaqueDesuelloCriatura
+                        : SaqueCriatura;
+                    const YaAnadido = ListaSeleccionada.some(function (Entrada) {
+                        return claveObjetoSaque(Entrada.objeto) === claveObjetoSaque(Objeto);
+                    });
+                    const Agregar = document.createElement("button");
+                    Agregar.type = "button";
+                    Agregar.textContent = YaAnadido ? "Añadido" : "Agregar";
+                    Agregar.disabled = Boolean(YaAnadido);
+                    Agregar.addEventListener("click", function () {
+                        seleccionarObjetoSaque(Objeto);
+                    });
+                    Fila.appendChild(Agregar);
+                    ListaResultadosObjetosSaque.appendChild(Fila);
+                });
+            }
+
+            function seleccionarObjetoSaque(Objeto) {
+                const CopiaObjeto = Object.assign({}, Objeto);
+                const EsDesuello = ModoSeleccionObjetoSaque === "desuello";
+                const Lista = EsDesuello ? SaqueDesuelloCriatura : SaqueCriatura;
+                const YaAnadido = Lista.some(function (Entrada) {
+                    return claveObjetoSaque(Entrada.objeto) === claveObjetoSaque(Objeto);
+                });
+                if (YaAnadido) {
+                    MensajeObjetosSaque.textContent = Objeto.nombre +
+                        (EsDesuello ? " ya está en la tabla de desuello." : " ya está en la tabla de saqueo.");
+                    return;
+                }
+                Lista.push({
+                    id: (EsDesuello ? "desuello_" : "saqueo_") +
+                        Date.now() + "_" + Math.random().toString(36).slice(2),
+                    objeto: CopiaObjeto,
+                    probabilidad: 100,
+                    cantidadMinima: 1,
+                    cantidadMaxima: 1
+                });
+                pintarTablaSaque();
+                pintarResultadosObjetosSaque();
+                const Mensaje = EsDesuello ? MensajeDesuello : MensajeSaque;
+                Mensaje.className = "aviso-info";
+                Mensaje.textContent = Objeto.nombre + (EsDesuello
+                    ? " añadido a la tabla de desuello."
+                    : " añadido a la tabla de saqueo.");
+            }
+
+            function esComponenteBestiario(Objeto) {
+                return normalizarBusquedaBestiario(Objeto.tooltipDer).includes("componente");
+            }
+
+            function claveObjetoSaque(Objeto) {
+                return normalizarBusquedaBestiario([
+                    Objeto.tipo, Objeto.nombre, Objeto.tooltipDer,
+                    Objeto.calidad, Objeto.creador
+                ].join("|"));
+            }
+
+            function pintarTablaSaque() {
+                pintarTablaObjetosSaque(
+                    CuerpoTablaSaque,
+                    SaqueCriatura,
+                    "No hay objetos en la tabla de saqueo.",
+                    MensajeSaque,
+                    "saqueo"
+                );
+                pintarTablaObjetosSaque(
+                    CuerpoTablaDesuello,
+                    SaqueDesuelloCriatura,
+                    "No hay componentes en la tabla de desuello.",
+                    MensajeDesuello,
+                    "desuello"
+                );
+            }
+
+            function pintarTablaObjetosSaque(Cuerpo, Entradas, TextoVacio, Mensaje, Contexto) {
+                Cuerpo.textContent = "";
+                if (!Entradas.length) {
+                    const FilaVacia = document.createElement("tr");
+                    const CeldaVacia = document.createElement("td");
+                    CeldaVacia.colSpan = 5;
+                    CeldaVacia.className = "inventario-vacio";
+                    CeldaVacia.textContent = TextoVacio;
+                    FilaVacia.appendChild(CeldaVacia);
+                    Cuerpo.appendChild(FilaVacia);
+                    return;
+                }
+
+                Entradas.forEach(function (Entrada) {
+                    const Fila = document.createElement("tr");
+                    const CeldaObjeto = document.createElement("td");
+                    const Nombre = document.createElement("strong");
+                    Nombre.textContent = Entrada.objeto.nombre;
+                    CeldaObjeto.appendChild(Nombre);
+                    const MetaTexto = [
+                        Entrada.objeto.tooltipDer || Entrada.objeto.tipo,
+                        Entrada.objeto.calidad
+                    ].filter(Boolean).join(" · ");
+                    if (MetaTexto) {
+                        const Meta = document.createElement("small");
+                        Meta.textContent = MetaTexto;
+                        CeldaObjeto.appendChild(document.createElement("br"));
+                        CeldaObjeto.appendChild(Meta);
+                    }
+                    Fila.appendChild(CeldaObjeto);
+
+                    Fila.appendChild(crearCeldaCampoSaque(
+                        Entrada, "probabilidad", "Probabilidad de " + Entrada.objeto.nombre,
+                        1, 100, Mensaje
+                    ));
+                    Fila.appendChild(crearCeldaCampoSaque(
+                        Entrada, "cantidadMinima", "Cantidad mínima de " + Entrada.objeto.nombre,
+                        1, undefined, Mensaje
+                    ));
+                    Fila.appendChild(crearCeldaCampoSaque(
+                        Entrada, "cantidadMaxima", "Cantidad máxima de " + Entrada.objeto.nombre,
+                        1, undefined, Mensaje
+                    ));
+
+                    const CeldaAccion = document.createElement("td");
+                    const Quitar = document.createElement("button");
+                    Quitar.type = "button";
+                    Quitar.textContent = "Quitar";
+                    Quitar.setAttribute(
+                        "aria-label",
+                        "Quitar " + Entrada.objeto.nombre + " del " + Contexto
+                    );
+                    Quitar.addEventListener("click", function () {
+                        const Indice = Entradas.indexOf(Entrada);
+                        if (Indice !== -1) Entradas.splice(Indice, 1);
+                        pintarTablaSaque();
+                        pintarResultadosObjetosSaque();
+                    });
+                    CeldaAccion.appendChild(Quitar);
+                    Fila.appendChild(CeldaAccion);
+                    Cuerpo.appendChild(Fila);
+                });
+            }
+
+            function crearCeldaCampoSaque(Entrada, Propiedad, Etiqueta, Minimo, Maximo, Mensaje) {
+                const Celda = document.createElement("td");
+                const Campo = document.createElement("input");
+                Campo.type = "number";
+                Campo.min = String(Minimo);
+                if (Maximo !== undefined) Campo.max = String(Maximo);
+                Campo.step = "1";
+                Campo.required = true;
+                Campo.value = String(Entrada[Propiedad]);
+                Campo.setAttribute("aria-label", Etiqueta);
+                Campo.addEventListener("change", function () {
+                    const Valor = Number(Campo.value);
+                    const Valido = Number.isInteger(Valor) &&
+                        Valor >= Minimo &&
+                        (Maximo === undefined || Valor <= Maximo) &&
+                        (Propiedad !== "cantidadMinima" || Valor <= Entrada.cantidadMaxima) &&
+                        (Propiedad !== "cantidadMaxima" || Valor >= Entrada.cantidadMinima);
+                    if (!Valido) {
+                        Campo.value = String(Entrada[Propiedad]);
+                        Mensaje.className = "aviso-error";
+                        Mensaje.textContent = Propiedad === "probabilidad"
+                            ? "La probabilidad debe estar entre 1 y 100."
+                            : "La cantidad máxima debe ser igual o mayor que la mínima.";
+                        return;
+                    }
+                    Entrada[Propiedad] = Valor;
+                    Mensaje.className = "aviso-info";
+                    Mensaje.textContent = "";
+                });
+                Celda.appendChild(Campo);
+                return Celda;
+            }
+
+            function pintarDatosDesuello() {
+                DatosDesuello.hidden = !CheckboxDesollable.checked;
+                pintarTablaSaque();
+            }
+
+            function abrirDetalleObjetoSaque(Objeto) {
+                document.getElementById("detalle-objeto-saqueo-titulo").textContent = Objeto.nombre;
+                document.getElementById("detalle-objeto-saqueo-subtitulo").textContent =
+                    [Objeto.tooltipIzq, Objeto.tooltipDer].filter(Boolean).join(" · ");
+                document.getElementById("detalle-objeto-saqueo-tipo").textContent =
+                    Objeto.tooltipDer || Objeto.tipo || "No especificado";
+                document.getElementById("detalle-objeto-saqueo-calidad").textContent =
+                    Objeto.calidad || "No especificada";
+                document.getElementById("detalle-objeto-saqueo-creador").textContent =
+                    Objeto.creador || "Desconocido";
+                document.getElementById("detalle-objeto-saqueo-peso").textContent =
+                    Objeto.peso === null ? "No especificado" : String(Objeto.peso);
+                document.getElementById("detalle-objeto-saqueo-efectos").textContent =
+                    Objeto.efectos || "Sin efectos registrados.";
+                document.getElementById("detalle-objeto-saqueo-descripcion").textContent =
+                    Objeto.descripcion || "Sin descripción.";
+                ModalDetalleObjetoSaque.showModal();
+            }
+
+            async function guardarCriatura(Evento) {
+                Evento.preventDefault();
+                if (!Formulario.reportValidity()) return;
+
+                let SaludActual;
+                let SaludMaxima;
+                let RecursoActual;
+                let RecursoMaximo;
+                let Velocidad;
+                let Nivel;
+                const AtributosCriatura = {};
+                const ResistenciasCriatura = {};
+                try {
+                    SaludActual = leerNumero("salud-actual", "Salud actual");
+                    SaludMaxima = leerNumero("salud-maxima", "Salud máxima");
+                    RecursoActual = leerNumero("recurso-actual", "Recurso actual");
+                    RecursoMaximo = leerNumero("recurso-maximo", "Recurso máximo");
+                    Velocidad = leerNumero("velocidad", "Velocidad");
+                    Nivel = leerNumero("criatura-nivel", "Nivel");
+                    Atributos.forEach(function (Atributo) {
+                        AtributosCriatura[Atributo.id] =
+                            leerNumero("atributo-" + Atributo.id, Atributo.nombre);
+                    });
+                    ResistenciasBestiario.forEach(function (Resistencia) {
+                        ResistenciasCriatura[Resistencia.id] =
+                            leerNumero("resistencia-" + Resistencia.id, "Resistencia " + Resistencia.nombre);
+                    });
+                } catch (Error) {
+                    mostrarError(Error.message);
+                    return;
+                }
+                if (SaludMaxima < 1 || SaludActual > SaludMaxima) {
+                    mostrarError("La Salud actual debe estar entre 0 y la Salud máxima.");
+                    return;
+                }
+                if (RecursoActual > RecursoMaximo) {
+                    mostrarError("El Recurso actual no puede superar su máximo.");
+                    return;
+                }
+                const NombreRecurso = document.getElementById("recurso-nombre").value.trim();
+                if (RecursoMaximo > 0 && !NombreRecurso) {
+                    mostrarError("Indica el tipo o nombre del recurso.");
+                    return;
+                }
+                if (SaqueCriatura.some(function (Entrada) {
+                    return Entrada.probabilidad < 1 || Entrada.probabilidad > 100 ||
+                        Entrada.cantidadMinima < 1 ||
+                        Entrada.cantidadMaxima < Entrada.cantidadMinima;
+                })) {
+                    mostrarError("Revisa las probabilidades y cantidades de la tabla de saqueo.");
+                    return;
+                }
+                if (CheckboxDesollable.checked && !SaqueDesuelloCriatura.length) {
+                    mostrarError("Añade al menos un objeto de tipo Componente a la tabla de desuello.");
+                    return;
+                }
+                if (CheckboxDesollable.checked && SaqueDesuelloCriatura.some(function (Entrada) {
+                    return Entrada.probabilidad < 1 || Entrada.probabilidad > 100 ||
+                        Entrada.cantidadMinima < 1 ||
+                        Entrada.cantidadMaxima < Entrada.cantidadMinima;
+                })) {
+                    mostrarError("Revisa las probabilidades y cantidades de la tabla de desuello.");
+                    return;
+                }
+
+                const Criatura = {
+                    nombre: document.getElementById("criatura-nombre").value.trim(),
+                    categoria: document.getElementById("criatura-categoria").value,
+                    nivel: Nivel,
+                    tamano: document.getElementById("criatura-tamano").value,
+                    afiliacion: document.getElementById("criatura-afiliacion").value.trim(),
+                    descripcion: document.getElementById("criatura-descripcion").value.trim(),
+                    conducta: document.getElementById("criatura-conducta").value,
+                    saqueo: SaqueCriatura.map(function (Entrada) {
+                        return {
+                            objeto: Object.assign({}, Entrada.objeto),
+                            probabilidad: Entrada.probabilidad,
+                            cantidadMinima: Entrada.cantidadMinima,
+                            cantidadMaxima: Entrada.cantidadMaxima
+                        };
+                    }),
+                    desollable: CheckboxDesollable.checked,
+                    saqueoDesuello: CheckboxDesollable.checked
+                        ? SaqueDesuelloCriatura.map(function (Entrada) {
+                            return {
+                                objeto: Object.assign({}, Entrada.objeto),
+                                probabilidad: Entrada.probabilidad,
+                                cantidadMinima: Entrada.cantidadMinima,
+                                cantidadMaxima: Entrada.cantidadMaxima
+                            };
+                        })
+                        : [],
+                    estadisticas: {
+                        salud: { actual: SaludActual, maximo: SaludMaxima },
+                        recurso: {
+                            nombre: NombreRecurso,
+                            actual: RecursoActual,
+                            maximo: RecursoMaximo
+                        },
+                        velocidad: Velocidad,
+                        atributos: AtributosCriatura,
+                        resistencias: ResistenciasCriatura
+                    },
+                    conjurosFacultades: Seleccionados.map(function (Hechizo) {
+                        return Object.assign({}, Hechizo);
+                    })
+                };
+
+                BotonGuardar.disabled = true;
+                MensajeGuardado.className = "aviso-info";
+                MensajeGuardado.textContent = "Guardando criatura…";
+                try {
+                    await guardarCriaturaBestiario(Criatura);
+                    Formulario.reset();
+                    Seleccionados.splice(0, Seleccionados.length);
+                    pintarLibroCriatura();
+                    pintarResultadosHechizos();
+                    MensajeGuardado.textContent =
+                        "Criatura guardada. Ya aparece en el bestiario compartido.";
+                } catch (Error) {
+                    mostrarError("No se pudo guardar la criatura: " + Error.message);
+                    console.error("Error al guardar la criatura:", Error);
+                } finally {
+                    BotonGuardar.disabled = false;
+                }
+            }
+
+            function leerNumero(Id, Nombre) {
+                const Valor = Number(document.getElementById(Id).value);
+                if (!Number.isFinite(Valor) || Valor < 0 || !Number.isInteger(Valor)) {
+                    throw new Error(Nombre + " debe ser un número entero igual o mayor que cero.");
+                }
+                return Valor;
+            }
+
+            function mostrarError(Texto) {
+                MensajeGuardado.className = "aviso-error";
+                MensajeGuardado.textContent = Texto;
+            }
+        });
+    </script>
+</body>
+</html>

@@ -163,51 +163,158 @@ function racialesEspecialesDe(OrigenId) {
 }
 
 // -----------------------------------------------------------
-// ESTADO DE LA FICHA (localStorage)
+// FICHAS COMPARTIDAS (Google Sheets)
 // -----------------------------------------------------------
 
+const URL_API_FICHAS = "https://script.google.com/macros/s/AKfycbxXbn6L5wGZNz0UAhHcJLpxm1ER4vbRDmlwWVxQaFaZjZkbPxyLsg2NJyHV5j_oVvFs/exec";
 const ClaveFichas = "fichateca_fichas";
+const ClaveMigracionFichasSheets = "fichateca_fichas_migradas_sheets";
 
-/**
- * Devuelve todas las fichas guardadas como array.
- */
-function obtenerFichas() {
+async function obtenerFichas() {
+    return obtenerFichasRemotas();
+}
+
+function obtenerFichasLocales() {
     const Texto = localStorage.getItem(ClaveFichas);
-    return Texto ? JSON.parse(Texto) : [];
+    if (!Texto) return [];
+    const Fichas = JSON.parse(Texto);
+    if (!Array.isArray(Fichas)) {
+        throw new Error("Las fichas locales guardadas tienen un formato inválido.");
+    }
+    return Fichas.filter(Ficha =>
+        Ficha && typeof Ficha === "object" && !Array.isArray(Ficha)
+    );
+}
+
+function obtenerFichasLocalesPendientes() {
+    return localStorage.getItem(ClaveMigracionFichasSheets) === "true"
+        ? []
+        : obtenerFichasLocales();
+}
+
+async function importarFichasLocales() {
+    if (localStorage.getItem(ClaveMigracionFichasSheets) === "true") {
+        return { importadas: 0, omitidas: 0 };
+    }
+    const FichasLocales = obtenerFichasLocales();
+    const FichasRemotas = await obtenerFichasRemotas();
+    const IdsExistentes = new Set(FichasRemotas.map(Ficha => String(Ficha.id || "")));
+    let Importadas = 0;
+    let Omitidas = 0;
+    for (const Ficha of FichasLocales) {
+        if (Ficha.id && IdsExistentes.has(String(Ficha.id))) {
+            Omitidas++;
+            continue;
+        }
+        if (!Ficha.id) {
+            Ficha.id = "f_" + Date.now() + "_" + Math.random().toString(36).slice(2);
+            localStorage.setItem(ClaveFichas, JSON.stringify(FichasLocales));
+        }
+        const IdGuardado = await guardarFicha(Ficha);
+        IdsExistentes.add(String(IdGuardado));
+        Importadas++;
+    }
+
+    localStorage.setItem(ClaveMigracionFichasSheets, "true");
+    return { importadas: Importadas, omitidas: Omitidas };
+}
+
+function obtenerFichasRemotas() {
+    return new Promise(function (Resolver, Rechazar) {
+        const Callback = "recibirFichas_" + Date.now() + "_" +
+            Math.random().toString(36).slice(2);
+        const Script = document.createElement("script");
+        let Respondido = false;
+        let Temporizador;
+
+        function finalizar(Error, Fichas) {
+            if (Respondido) return;
+            Respondido = true;
+            clearTimeout(Temporizador);
+            delete window[Callback];
+            Script.remove();
+            if (Error) Rechazar(Error);
+            else Resolver(Fichas);
+        }
+
+        window[Callback] = function (Respuesta) {
+            if (!Respuesta || Respuesta.ok !== true || !Array.isArray(Respuesta.fichas)) {
+                finalizar(new Error(
+                    Respuesta && Respuesta.error
+                        ? Respuesta.error
+                        : "Google Sheets devolvió una lista de fichas no válida."
+                ));
+                return;
+            }
+            finalizar(null, Respuesta.fichas);
+        };
+
+        Script.onerror = function () {
+            finalizar(new Error("No se pudo conectar con Google Sheets para cargar las fichas."));
+        };
+        Script.src = URL_API_FICHAS + "?action=list&callback=" + encodeURIComponent(Callback);
+        Temporizador = setTimeout(function () {
+            finalizar(new Error("Google Sheets no respondió al cargar las fichas."));
+        }, 20000);
+        document.head.appendChild(Script);
+    });
+}
+
+async function enviarOperacionFichas(Operacion) {
+    const Respuesta = await fetch(URL_API_FICHAS, {
+        method: "POST",
+        body: JSON.stringify(Operacion),
+        headers: { "Content-Type": "text/plain;charset=utf-8" }
+    });
+    if (!Respuesta.ok) {
+        throw new Error("Google Sheets respondió con el estado " + Respuesta.status + ".");
+    }
+
+    let Resultado;
+    try {
+        Resultado = await Respuesta.json();
+    } catch (Error) {
+        throw new Error("Google Sheets devolvió una respuesta de guardado no válida.");
+    }
+    if (!Resultado || Resultado.ok !== true) {
+        throw new Error(Resultado && Resultado.error
+            ? Resultado.error
+            : "Google Sheets no pudo completar la operación.");
+    }
+    return Resultado;
 }
 
 /**
- * Guarda o actualiza una ficha. Si lleva `id`, reemplaza; si no, crea.
- * Devuelve el id.
+ * Guarda o actualiza una ficha compartida y devuelve su id.
  */
-function guardarFicha(Ficha) {
-    const Fichas = obtenerFichas();
-    if (!Ficha.id) {
-        Ficha.id = "f_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
-        Ficha.fechaCreacion = new Date().toISOString();
-        Fichas.push(Ficha);
-    } else {
-        const Indice = Fichas.findIndex(Elemento => Elemento.id === Ficha.id);
-        if (Indice >= 0) Fichas[Indice] = Ficha;
-        else Fichas.push(Ficha);
+async function guardarFicha(Ficha) {
+    const Resultado = await enviarOperacionFichas({
+        action: "save",
+        ficha: Ficha
+    });
+    if (!Resultado.id) {
+        throw new Error("Google Sheets guardó la ficha, pero no devolvió su identificador.");
     }
-    localStorage.setItem(ClaveFichas, JSON.stringify(Fichas));
+    Ficha.id = Resultado.id;
     return Ficha.id;
 }
 
 /**
- * Devuelve una ficha por id, o null.
+ * Devuelve una ficha compartida por id, o null.
  */
-function obtenerFicha(Id) {
-    return obtenerFichas().find(Ficha => Ficha.id === Id) || null;
+async function obtenerFicha(Id) {
+    const Fichas = await obtenerFichas();
+    return Fichas.find(Ficha => String(Ficha.id) === String(Id)) || null;
 }
 
 /**
- * Borra una ficha por id.
+ * Borra una ficha compartida por id.
  */
-function borrarFicha(Id) {
-    const Fichas = obtenerFichas().filter(Ficha => Ficha.id !== Id);
-    localStorage.setItem(ClaveFichas, JSON.stringify(Fichas));
+async function borrarFicha(Id) {
+    await enviarOperacionFichas({
+        action: "delete",
+        id: Id
+    });
 }
 
 /**

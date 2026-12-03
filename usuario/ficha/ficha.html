@@ -606,7 +606,7 @@
     <script src="../../js/traits.js"></script>
     <script src="../../js/dicemaster.js"></script>
     <script>
-    document.addEventListener("DOMContentLoaded", function () {
+    document.addEventListener("DOMContentLoaded", async function () {
 
         exigirSesion("../../login/signin.html");
         pintarMenu("../../", "");
@@ -621,12 +621,26 @@
 
         let Ficha;
         if (ModoEdicion) {
-            Ficha = obtenerFicha(IdFicha);
-            if (!Ficha) {
-                document.getElementById("aviso").innerHTML =
-                    '<p class="aviso-error">No se ha encontrado la ficha.</p>';
+            const FormularioFicha = document.getElementById("form-ficha");
+            const AvisoFicha = document.getElementById("aviso");
+            FormularioFicha.hidden = true;
+            AvisoFicha.className = "aviso-info";
+            AvisoFicha.textContent = "Cargando ficha compartida…";
+            try {
+                Ficha = await obtenerFicha(IdFicha);
+            } catch (Error) {
+                AvisoFicha.className = "aviso-error";
+                AvisoFicha.textContent = "No se pudo cargar la ficha compartida: " + Error.message;
+                console.error("Error al cargar la ficha compartida:", Error);
                 return;
             }
+            if (!Ficha) {
+                AvisoFicha.className = "aviso-error";
+                AvisoFicha.textContent = "No se ha encontrado la ficha compartida.";
+                return;
+            }
+            FormularioFicha.hidden = false;
+            AvisoFicha.textContent = "";
             document.getElementById("titulo-pagina").textContent = "Editar ficha";
             document.getElementById("btn-borrar").style.display = "inline-block";
         } else {
@@ -2058,10 +2072,10 @@
                     `<td><button type="button" data-tipo="${Tipo}" data-accion="mas" data-id="${Item.id}">+</button></td>`;
 
                 FilaTabla.innerHTML =
-                    `<td>${Item.nombre}</td>` +
-                    `<td>${ValorBase}</td>` +
-                    `<td>${Bono >= 0 ? "+" + Bono : Bono}</td>` +
-                    `<td><strong>${Total}</strong></td>` +
+                    `<td>${escapar(Item.nombre)}</td>` +
+                    `<td>${escapar(ValorBase)}</td>` +
+                    `<td>${escapar(Bono >= 0 ? "+" + Bono : Bono)}</td>` +
+                    `<td><strong>${escapar(Total)}</strong></td>` +
                     HtmlBotones;
 
                 TBody.appendChild(FilaTabla);
@@ -3190,9 +3204,9 @@
 
                 FilaTabla.innerHTML =
                     `<td style="text-align:left">${HtmlSelect}</td>` +
-                    `<td>${ValorBase}</td>` +
-                    `<td>${Bono >= 0 ? "+" + Bono : Bono}</td>` +
-                    `<td><strong>${Total}</strong></td>` +
+                    `<td>${escapar(ValorBase)}</td>` +
+                    `<td>${escapar(Bono >= 0 ? "+" + Bono : Bono)}</td>` +
+                    `<td><strong>${escapar(Total)}</strong></td>` +
                     `<td colspan="2">${HtmlBotones}</td>`;
                 TBody.appendChild(FilaTabla);
             });
@@ -3384,7 +3398,8 @@
                 // Los conocimientos ya tienen id fijo, no se eligen
                 let HtmlSelect;
                 if (EsConocimiento) {
-                    HtmlSelect = `<span>${Entrada.nombre || (Opciones.find(O => O.id === Entrada.id)?.nombre || "")}</span>`;
+                    HtmlSelect = `<span>${escapar(Entrada.nombre ||
+                        (Opciones.find(O => O.id === Entrada.id)?.nombre || ""))}</span>`;
                 } else {
                     const IdsCogidos = Ficha[NombreGrupo]
                         .filter((Otra, OtroIndice) => OtroIndice !== Indice && Otra.id)
@@ -3408,9 +3423,9 @@
 
                 FilaTabla.innerHTML =
                     `<td style="text-align:left">${HtmlSelect}</td>` +
-                    `<td>${ValorBase}</td>` +
-                    `<td>${Bono >= 0 ? "+" + Bono : Bono}</td>` +
-                    `<td><strong>${Total}</strong></td>` +
+                    `<td>${escapar(ValorBase)}</td>` +
+                    `<td>${escapar(Bono >= 0 ? "+" + Bono : Bono)}</td>` +
+                    `<td><strong>${escapar(Total)}</strong></td>` +
                     `<td colspan="2">${HtmlBotones}</td>`;
                 TBody.appendChild(FilaTabla);
             });
@@ -3561,7 +3576,7 @@
         // ---------------------------------------------------
         // GUARDAR / BORRAR
         // ---------------------------------------------------
-        function guardar() {
+        async function guardar() {
             Ficha.nombre       = document.getElementById("nombre").value.trim();
             Ficha.apellidos    = document.getElementById("apellidos").value.trim();
             Ficha.titulo       = document.getElementById("titulo").value.trim();
@@ -3597,17 +3612,30 @@
             });
 
             if (!Ficha.nombre || !Ficha.raza || !Ficha.clase) {
-                document.getElementById("mensaje-guardado").innerHTML =
-                    '<span class="aviso-error">Faltan campos obligatorios: nombre, raza y clase.</span>';
+                const Mensaje = document.getElementById("mensaje-guardado");
+                Mensaje.className = "aviso-error";
+                Mensaje.textContent = "Faltan campos obligatorios: nombre, raza y clase.";
                 return;
             }
 
-            const IdGuardado = guardarFicha(Ficha);
-            document.getElementById("mensaje-guardado").innerHTML =
-                '✅ Ficha guardada. <a href="lista.html">Volver a la lista</a>';
-            if (!ModoEdicion) {
-                // tras crear, recargamos en modo edición
-                window.location.href = "ficha.html?id=" + IdGuardado;
+            const BotonGuardar = document.getElementById("btn-guardar");
+            const Mensaje = document.getElementById("mensaje-guardado");
+            BotonGuardar.disabled = true;
+            Mensaje.className = "aviso-info";
+            Mensaje.textContent = "Guardando ficha compartida…";
+            try {
+                const IdGuardado = await guardarFicha(Ficha);
+                Mensaje.className = "aviso-info";
+                Mensaje.innerHTML = '✅ Ficha guardada. <a href="lista.html">Volver a las fichas compartidas</a>';
+                if (!ModoEdicion) {
+                    window.location.href = "ficha.html?id=" + encodeURIComponent(IdGuardado);
+                }
+            } catch (Error) {
+                console.error("Error al guardar la ficha compartida:", Error);
+                Mensaje.className = "aviso-error";
+                Mensaje.textContent = "No se pudo guardar la ficha compartida: " + Error.message;
+            } finally {
+                BotonGuardar.disabled = false;
             }
         }
 
@@ -3667,10 +3695,22 @@
             document.getElementById("mensaje-guardado").innerHTML = "";
         }
 
-        function borrar() {
+        async function borrar() {
             if (!confirm("¿Seguro que quieres borrar esta ficha?")) return;
-            borrarFicha(Ficha.id);
-            window.location.href = "lista.html";
+            const BotonBorrar = document.getElementById("btn-borrar");
+            const Mensaje = document.getElementById("mensaje-guardado");
+            BotonBorrar.disabled = true;
+            Mensaje.className = "aviso-info";
+            Mensaje.textContent = "Borrando ficha compartida…";
+            try {
+                await borrarFicha(Ficha.id);
+                window.location.href = "lista.html";
+            } catch (Error) {
+                console.error("Error al borrar la ficha compartida:", Error);
+                Mensaje.className = "aviso-error";
+                Mensaje.textContent = "No se pudo borrar la ficha compartida: " + Error.message;
+                BotonBorrar.disabled = false;
+            }
         }
 
     });
