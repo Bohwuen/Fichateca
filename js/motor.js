@@ -127,7 +127,8 @@ function calcularBonos(Ficha) {
         percepcion: "Percepcion",
         carisma: "Carisma",
         aguante: "Aguante",
-        energia: "Energia"
+        energia: "Energia",
+        mana: "Mana"
     };
     (Array.isArray(Ficha.estadosActivos) ? Ficha.estadosActivos : []).forEach(Estado => {
         (Array.isArray(Estado.afijos) ? Estado.afijos : []).forEach(Afijo => {
@@ -136,6 +137,25 @@ function calcularBonos(Ficha) {
                 ? Afijo.variables
                 : {};
             const Nombre = String(Afijo.nombre || "");
+            if (IdAfijo === "fuente_poder") {
+                const CoincidenciaFuente = Nombre.match(
+                    /^(?:fuente de poder\s+)?(.+?)\s+([+-]?\d+)$/i
+                );
+                const Fuente = String(Variables.Fuente ||
+                    (CoincidenciaFuente && CoincidenciaFuente[1]) || "")
+                    .toLowerCase()
+                    .normalize("NFD")
+                    .replace(/[\u0300-\u036f]/g, "")
+                    .trim();
+                const ValorFuente = parseInt(
+                    Variables.X || (CoincidenciaFuente && CoincidenciaFuente[2]),
+                    10
+                );
+                if (Fuente === "mana" && !isNaN(ValorFuente)) {
+                    Acumulado.Mana = (Acumulado.Mana || 0) + ValorFuente;
+                }
+                return;
+            }
             const Coincidencia = Nombre.match(/^Amplificado\s+(.+?)\s+([+-]?\d+)$/i);
             if (IdAfijo !== "amplificado" && !Coincidencia) return;
 
@@ -367,7 +387,10 @@ function fichaEnBlanco() {
         actual: {
             saludExtra: 0,
             energiaExtra: 0,
+            manaExtra: 0,
+            velocidadExtra: 0,
             armadura: 0,
+            armaduraExtra: 0,
             tipoArmadura: "",
             escudo: false,
             yelmo: "", torso: "", manos: "", pies: "", capa: "", escudoNombre: ""
@@ -377,6 +400,8 @@ function fichaEnBlanco() {
         inventario: "",
         objetosInventario: [],
         equipamiento: {},
+        armasReserva: [],
+        seguidores: [],
         conjurosFacultades: [],
         estadosActivos: [],
         dinero: { oro: 0, plata: 0, cobre: 0 },

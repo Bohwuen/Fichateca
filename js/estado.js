@@ -111,7 +111,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 <select id="var-Cualidad">
                     <option>Vigor</option><option>Destreza</option><option>Inteligencia</option>
                     <option>Voluntad</option><option>Percepción</option><option>Carisma</option>
-                    <option>Aguante</option><option>Energía</option>
+                    <option>Aguante</option><option>Energía</option><option>Maná</option>
                 </select>`;
         }
         if (afijoBase.requiere_tipo === "true") {
@@ -126,7 +126,7 @@ document.addEventListener("DOMContentLoaded", function () {
             camposDinamicos.innerHTML += `<label>Escuela:</label><input type="text" id="var-Escuela" placeholder="Ej: Piromancia" style="width:8em;">`;
         }
         if (afijoBase.requiere_fuente === "true") {
-            camposDinamicos.innerHTML += `<label>Fuente:</label><input type="text" id="var-Fuente" value="Energía" style="width:8em;">`;
+            camposDinamicos.innerHTML += `<label>Fuente:</label><input type="text" id="var-Fuente" value="Energía" list="fuentes-poder" style="width:8em;"><datalist id="fuentes-poder"><option value="Energía"><option value="Maná"></datalist>`;
         }
     });
 

@@ -143,55 +143,72 @@ function generarTraitClase(Ficha) {
 // -----------------------------------------------------------
 // TRAIT: ESTADÍSTICAS
 // -----------------------------------------------------------
-function generarTraitEstadisticas(Ficha) {
+function generarTraitEstadisticas(Ficha, Resumen) {
+    if (!Resumen) return null;
+
     const NombreTrait = "Estadísticas";
     const Icono = "Interface/Icons/70_professions_scroll_03";
 
-// ----- Resistencias (con bonos) -----
-const Res = Ficha.resistencias || {};
-const Bonos = calcularBonos(Ficha);
+    const Res = Ficha.resistencias || {};
+    const Bonos = calcularBonos(Ficha);
+    const BonosEquipoResistencia = Resumen.bonosResistencia || {};
+    const TotalRes = (Id, NombreColumnaBono) =>
+        (Number(Res[Id]) || 0) +
+        (Number(Bonos[NombreColumnaBono]) || 0) +
+        (Number(BonosEquipoResistencia[Id]) || 0);
+    const Fila = (Nombre, Valor) =>
+        "       <*> " + Nombre.padEnd(22, " ") + " " + Valor;
+    const FilaRes = (Nombre, Valor) =>
+        "       <*> " + Nombre.padEnd(18, " ") + " " + Valor;
+    const ConSigno = Valor => (Valor > 0 ? "+" : "") + Valor;
 
-const TotalRes = (Id, NombreColumnaBono) =>
-    (Res[Id] || 0) + (Bonos[NombreColumnaBono] || 0);
-
-const FilaRes = (Nombre, Valor) =>
-    "       <*> " + Nombre.padEnd(18, " ") + " " + Valor;
-
-    // ----- Velocidad -----
-    const Velocidad = velocidadDe(Ficha);
-
-    // ----- Construir el texto -----
     const Lineas = [
-        "<color=ffffff>Daño  físico        0",
-        "",
-        "        <*> Desarmado       1d4",
-        "        <*> Arma 1",
-        "        <*> Arma 2",
-        "        <*> Arma 3",
-        "",
-        "Daño mágico     0",
-        "",
-        "        <*> Magia 1",
-        "        <*> Magia 2",
-        "        <*> Magia 3",
-        "",
-        "Resistencias",
-        "",
-        "",
-        FilaRes("Res. física", TotalRes("res_fisica", "Resistencia_fisica")),
-        FilaRes("Res. arcana", TotalRes("res_arcana", "Resistencia_arcana")),
-        FilaRes("Res. fuego", TotalRes("res_fuego", "Resistencia_al_fuego")),
-        FilaRes("Res. frío", TotalRes("res_frio", "Resistencia_al_frio")),
-        FilaRes("Res. vil", TotalRes("res_vil", "Resistencia_a_lo_vil")),
-        FilaRes("Res. sombra", TotalRes("res_sombra", "Resistencia_a_la_sombra")),
-        FilaRes("Res. naturaleza", TotalRes("res_naturaleza", "Resistencia_a_la_naturaleza")),
-        FilaRes("Res. luz", TotalRes("res_luz", "Resistencia_a_la_luz")),
-        "",
-        "Energía extra   0",
-        "",
-        "Velocidad            " + Velocidad,
-        "</color>"
+        "<color=ffffff>",
+        "Daño físico (Vigor " + Resumen.vigor + ")",
+        ""
     ];
+
+    if (Resumen.danoFisico.length) {
+        Resumen.danoFisico.forEach(function (Entrada) {
+            Lineas.push(Fila(Entrada.nombre, Entrada.valor));
+        });
+    } else {
+        Lineas.push("       <*> (ninguno)");
+    }
+
+    Lineas.push("");
+    Lineas.push("Daño mágico (Inteligencia +" + Resumen.inteligencia + ")");
+    const DanioMagico = Resumen.danoMagico;
+    let TieneBonoMagico = false;
+    if (DanioMagico.general) {
+        Lineas.push(Fila("Bonificación general", ConSigno(DanioMagico.general)));
+        TieneBonoMagico = true;
+    }
+    DanioMagico.porTipo.forEach(function (Entrada) {
+        Lineas.push(Fila(Entrada.nombre, Entrada.valor));
+        TieneBonoMagico = true;
+    });
+    if (!TieneBonoMagico) Lineas.push("       <*> Sin mejoras mágicas.");
+
+    Lineas.push("");
+    Lineas.push("Resistencias");
+    Lineas.push(FilaRes("Res. física", TotalRes("res_fisica", "Resistencia_fisica")));
+    Lineas.push(FilaRes("Res. arcana", TotalRes("res_arcana", "Resistencia_arcana")));
+    Lineas.push(FilaRes("Res. fuego", TotalRes("res_fuego", "Resistencia_al_fuego")));
+    Lineas.push(FilaRes("Res. frío", TotalRes("res_frio", "Resistencia_al_frio")));
+    Lineas.push(FilaRes("Res. vil", TotalRes("res_vil", "Resistencia_a_lo_vil")));
+    Lineas.push(FilaRes("Res. sombra", TotalRes("res_sombra", "Resistencia_a_la_sombra")));
+    Lineas.push(FilaRes("Res. naturaleza", TotalRes("res_naturaleza", "Resistencia_a_la_naturaleza")));
+    Lineas.push(FilaRes("Res. luz", TotalRes("res_luz", "Resistencia_a_la_luz")));
+
+    Lineas.push("");
+    Lineas.push("Velocidad");
+    Lineas.push(Fila("Base", Resumen.velocidad.base));
+    Resumen.velocidad.modificadores.forEach(function (Modificador) {
+        Lineas.push(Fila(Modificador.nombre, ConSigno(Modificador.valor)));
+    });
+    Lineas.push(Fila("Total", Resumen.velocidad.total));
+    Lineas.push("</color>");
 
     const Descripcion = Lineas.join("\n");
 

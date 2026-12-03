@@ -96,13 +96,25 @@
                         </div>
 
                         <div class="stat">
+                            <label>Maná:</label>
+                            <input type="number" id="mana" readonly>
+                            <input type="number" id="mana-extra" value="0" title="Ajuste temporal de Maná"
+                                   aria-label="Ajuste temporal de Maná">
+                        </div>
+
+                        <div class="stat">
                             <label>Velocidad:</label>
                             <input type="number" id="velocidad" readonly>
+                            <input type="number" id="velocidad-extra" value="0" title="Ajuste temporal de Velocidad"
+                                   aria-label="Ajuste temporal de Velocidad">
                         </div>
 
                         <div class="stat">
                             <label>Armadura:</label>
-                            <input type="number" id="armadura-act" value="0">
+                            <input type="number" id="armadura-act" value="0" title="Armadura actual"
+                                   aria-label="Armadura actual">
+                            <input type="number" id="armadura-extra" value="0" title="Ajuste temporal de Armadura"
+                                   aria-label="Ajuste temporal de Armadura">
                         </div>
                     </div>
 
@@ -306,6 +318,13 @@
                 <h2>Equipo</h2>
                 <p>Las armas de dos manos ocupan ambas manos. Las armas a distancia van en su propia casilla.</p>
                 <div id="casillas-equipo" class="equipo-grid"></div>
+                <h3>Armas en reserva</h3>
+                <p>Hasta cinco armas a mano para desenvainar. Se incluyen en el daño físico y la exportación, pero no aplican otros efectos pasivos ni ocupan una ranura.</p>
+                <div id="lista-armas-reserva" class="equipo-grid" aria-live="polite"></div>
+                <p>
+                    <button type="button" id="btn-add-arma-reserva">+ Añadir arma en reserva</button>
+                    <small id="contador-armas-reserva"></small>
+                </p>
                 <p>
                     <label>Tipo de armadura:</label>
                     <label><input type="radio" name="tipo-armadura" value="tela"> Tela</label>
@@ -368,6 +387,18 @@
                 <div id="lista-estados-activos" class="inventario-objetos"
                      aria-label="Estados activos" aria-live="polite"></div>
                 <p><button type="button" id="btn-agregar-estado-ficha">+ Añadir estado</button></p>
+            </section>
+
+            <!-- ================= SEGUIDORES ================= -->
+            <section class="bloque">
+                <h2>Seguidores</h2>
+                <p>Hasta cinco criaturas del bestiario. Sus estadísticas se guardan aparte y no modifican las del personaje.</p>
+                <div id="lista-seguidores" class="inventario-objetos"
+                     aria-label="Seguidores" aria-live="polite"></div>
+                <p>
+                    <button type="button" id="btn-agregar-seguidor">+ Añadir seguidor</button>
+                    <small id="contador-seguidores"></small>
+                </p>
             </section>
 
             <!-- ================= RACIALES ESPECIALES ================= -->
@@ -546,6 +577,23 @@
             </div>
         </dialog>
 
+        <dialog id="modal-agregar-seguidor" class="modal-objeto"
+                aria-labelledby="modal-agregar-seguidor-titulo">
+            <div class="modal-objeto-cabecera">
+                <h2 id="modal-agregar-seguidor-titulo">Añadir seguidor del bestiario</h2>
+                <button type="button" id="cerrar-modal-seguidor">Cerrar</button>
+            </div>
+            <div class="modal-objeto-contenido">
+                <label for="buscar-seguidor">Buscar por nombre, categoría o afiliación:</label>
+                <input type="search" id="buscar-seguidor" class="inventario-busqueda"
+                       placeholder="Escribe para buscar criaturas…">
+                <p id="mensaje-catalogo-seguidores" class="aviso-info" role="status" aria-live="polite">
+                    Cargando bestiario…
+                </p>
+                <ul id="resultados-seguidores" class="inventario-resultados"></ul>
+            </div>
+        </dialog>
+
         <dialog id="modal-detalle-estado-ficha" class="modal-objeto"
                 aria-labelledby="detalle-estado-ficha-titulo">
             <div class="modal-objeto-cabecera">
@@ -604,6 +652,7 @@
     <script src="../../js/motor.js"></script>
     <script src="../../js/lua.js"></script>
     <script src="../../js/traits.js"></script>
+    <script src="../../js/bestiario.js"></script>
     <script src="../../js/dicemaster.js"></script>
     <script>
     document.addEventListener("DOMContentLoaded", async function () {
@@ -692,6 +741,8 @@
         ];
 
         const MaxArmasHab = 15;
+        const MaxArmasReserva = 5;
+        const MaxSeguidores = 5;
         const MaxProfesiones = 6;
         const MaxMye = 8;
 
@@ -783,6 +834,10 @@
         const CampoBusquedaEstadosFicha = document.getElementById("buscar-estado-ficha");
         const ListaResultadosEstadosFicha = document.getElementById("resultados-estados-ficha");
         const MensajeCatalogoEstadosFicha = document.getElementById("mensaje-catalogo-estados-ficha");
+        const ModalAgregarSeguidor = document.getElementById("modal-agregar-seguidor");
+        const CampoBusquedaSeguidores = document.getElementById("buscar-seguidor");
+        const ListaResultadosSeguidores = document.getElementById("resultados-seguidores");
+        const MensajeCatalogoSeguidores = document.getElementById("mensaje-catalogo-seguidores");
         let CatalogoObjetos = [];
         let EstadoCargaObjetos = "cargando";
         let ErrorCargaObjetos = "";
@@ -792,6 +847,9 @@
         let CatalogoEstadosFicha = [];
         let EstadoCargaEstadosFicha = "cargando";
         let ErrorCargaEstadosFicha = "";
+        let CatalogoSeguidores = [];
+        let EstadoCargaSeguidores = "cargando";
+        let ErrorCargaSeguidores = "";
 
         Ficha.objetosInventario = Array.isArray(Ficha.objetosInventario)
             ? Ficha.objetosInventario.filter(Objeto => Objeto && typeof Objeto === "object")
@@ -804,6 +862,9 @@
             Array.isArray(Ficha.equipamiento)) {
             Ficha.equipamiento = {};
         }
+        Ficha.armasReserva = Array.isArray(Ficha.armasReserva)
+            ? Ficha.armasReserva.filter(Id => typeof Id === "string").slice(0, MaxArmasReserva)
+            : [];
         Ficha.conjurosFacultades = Array.isArray(Ficha.conjurosFacultades)
             ? Ficha.conjurosFacultades.filter(Entrada => Entrada && typeof Entrada === "object")
             : [];
@@ -816,10 +877,15 @@
         Ficha.estadosActivos.forEach(function (Estado) {
             if (!Estado.idFicha) Estado.idFicha = nuevoIdEntradaFicha("estado");
         });
+        Ficha.seguidores = Array.isArray(Ficha.seguidores)
+            ? Ficha.seguidores.map(normalizarSeguidorFicha).filter(Boolean).slice(0, MaxSeguidores)
+            : [];
         pintarEquipamiento();
+        pintarArmasReserva();
         pintarInventarioObjetos();
         pintarLibroConjurosFacultades();
         pintarEstadosActivos();
+        pintarSeguidores();
 
         document.getElementById("btn-agregar-objeto").addEventListener("click", function () {
             ModalObjetos.showModal();
@@ -861,6 +927,15 @@
         document.getElementById("cerrar-detalle-estado-ficha").addEventListener("click", function () {
             ModalDetalleEstadoFicha.close();
         });
+        document.getElementById("btn-agregar-seguidor").addEventListener("click", function () {
+            ModalAgregarSeguidor.showModal();
+            CampoBusquedaSeguidores.value = "";
+            pintarResultadosSeguidores();
+            CampoBusquedaSeguidores.focus();
+        });
+        document.getElementById("cerrar-modal-seguidor").addEventListener("click", function () {
+            ModalAgregarSeguidor.close();
+        });
 
         ModalObjetos.addEventListener("click", function (Evento) {
             if (Evento.target === ModalObjetos) ModalObjetos.close();
@@ -875,11 +950,15 @@
                 if (Evento.target === Modal) Modal.close();
             });
         });
+        ModalAgregarSeguidor.addEventListener("click", function (Evento) {
+            if (Evento.target === ModalAgregarSeguidor) ModalAgregarSeguidor.close();
+        });
 
         CampoBusquedaObjetos.addEventListener("input", pintarResultadosObjetos);
         CampoBusquedaConjuros.addEventListener("input", pintarResultadosConjurosFacultades);
         FiltroTipoConjuro.addEventListener("change", pintarResultadosConjurosFacultades);
         CampoBusquedaEstadosFicha.addEventListener("input", pintarResultadosEstadosFicha);
+        CampoBusquedaSeguidores.addEventListener("input", pintarResultadosSeguidores);
         cargarCatalogoObjetos().then(function (Objetos) {
             CatalogoObjetos = Objetos;
             EstadoCargaObjetos = "listo";
@@ -901,6 +980,25 @@
             MensajeCatalogoEstadosFicha.className = "aviso-error";
             MensajeCatalogoEstadosFicha.textContent = "No se pudo cargar el catálogo de estados: " + ErrorCargaEstadosFicha;
             console.error("Error al cargar estados para la ficha:", Error);
+        });
+        obtenerCriaturasBestiario().then(function (Criaturas) {
+            CatalogoSeguidores = Criaturas
+                .filter(function (Criatura) {
+                    return Criatura && typeof Criatura === "object" &&
+                        String(Criatura.nombre || "").trim();
+                })
+                .sort(function (A, B) {
+                    return String(A.nombre).localeCompare(String(B.nombre), "es");
+                });
+            EstadoCargaSeguidores = "listo";
+            pintarResultadosSeguidores();
+        }).catch(function (Error) {
+            EstadoCargaSeguidores = "error";
+            ErrorCargaSeguidores = Error.message;
+            MensajeCatalogoSeguidores.className = "aviso-error";
+            MensajeCatalogoSeguidores.textContent =
+                "No se pudo cargar el bestiario: " + ErrorCargaSeguidores;
+            console.error("Error al cargar el bestiario para los seguidores:", Error);
         });
 
         function cargarCatalogoObjetos() {
@@ -1021,21 +1119,32 @@
             }, 0);
         }
 
+        function cantidadEnReserva(IdObjeto, IndiceExcluir) {
+            return Ficha.armasReserva.reduce(function (Cantidad, IdReserva, Indice) {
+                return Cantidad + (Indice !== IndiceExcluir && IdReserva === IdObjeto ? 1 : 0);
+            }, 0);
+        }
+
         function objetoEquipadoEnOtraRanura(IdObjeto, IdRanura) {
             const Objeto = Ficha.objetosInventario.find(function (Elemento) {
                 return Elemento.idInventario === IdObjeto;
             });
             if (!Objeto) return false;
-            return cantidadEquipada(IdObjeto, IdRanura) >=
+            return cantidadEquipada(IdObjeto, IdRanura) + cantidadEnReserva(IdObjeto) >=
                 normalizarCantidadInventario(Objeto.cantidad);
         }
 
-        function cantidadDisponibleInventario(Objeto) {
+        function cantidadDisponibleInventario(Objeto, IdRanura, IndiceReserva) {
             return Math.max(
                 0,
                 normalizarCantidadInventario(Objeto.cantidad) -
-                    cantidadEquipada(Objeto.idInventario)
+                    cantidadEquipada(Objeto.idInventario, IdRanura) -
+                    cantidadEnReserva(Objeto.idInventario, IndiceReserva)
             );
+        }
+
+        function objetoEsArma(Objeto) {
+            return Objeto && normalizarBusquedaObjeto(Objeto.tipo) === "arma";
         }
 
         function pintarInventarioObjetos() {
@@ -1102,9 +1211,11 @@
                 Cantidad.addEventListener("change", function () {
                     const CantidadDisponible = normalizarCantidadInventario(Cantidad.value);
                     Objeto.cantidad = CantidadDisponible +
-                        cantidadEquipada(Objeto.idInventario);
+                        cantidadEquipada(Objeto.idInventario) +
+                        cantidadEnReserva(Objeto.idInventario);
                     Cantidad.value = String(CantidadDisponible);
                     pintarEquipamiento();
+                    pintarArmasReserva();
                 });
                 ControlCantidad.appendChild(Cantidad);
                 const EtiquetaCantidad = document.createElement("span");
@@ -1124,9 +1235,13 @@
                         if (Ranura.campoActual) Ficha.actual[Ranura.campoActual] = "";
                         if (Ranura.campoBooleano) Ficha.actual[Ranura.campoBooleano] = false;
                     });
+                    Ficha.armasReserva = Ficha.armasReserva.filter(function (IdReserva) {
+                        return IdReserva !== Objeto.idInventario;
+                    });
                     Ficha.objetosInventario.splice(Indice, 1);
                     pintarInventarioObjetos();
                     pintarEquipamiento();
+                    pintarArmasReserva();
                 });
                 Chip.appendChild(Quitar);
                 Contenedor.appendChild(Chip);
@@ -1273,6 +1388,7 @@
                     }
                     pintarInventarioObjetos();
                     pintarEquipamiento();
+                    pintarArmasReserva();
                 });
 
                 if (!Selector.options.length || Selector.options.length === 1) {
@@ -1297,7 +1413,119 @@
                 }
                 Contenedor.appendChild(Campo);
             });
-            actualizarResumenCombate();
+            if (Datos) {
+                pintarTablaGenerica("#tabla-resistencias tbody", Resistencias, Ficha.resistencias, "resistencia");
+                actualizarResumenCombate();
+                actualizarMana();
+            }
+        }
+
+        function pintarArmasReserva() {
+            const Contenedor = document.getElementById("lista-armas-reserva");
+            const BotonAgregar = document.getElementById("btn-add-arma-reserva");
+            const Contador = document.getElementById("contador-armas-reserva");
+            if (!Contenedor || !BotonAgregar || !Contador) return;
+
+            Contenedor.innerHTML = "";
+            Ficha.armasReserva.forEach(function (IdObjeto, Indice) {
+                const Campo = document.createElement("div");
+                Campo.className = "equipo-ranura";
+
+                const Etiqueta = document.createElement("label");
+                Etiqueta.htmlFor = "arma-reserva-" + Indice;
+                Etiqueta.textContent = "Arma en reserva " + (Indice + 1);
+                Campo.appendChild(Etiqueta);
+
+                const Selector = document.createElement("select");
+                Selector.id = "arma-reserva-" + Indice;
+                const SinArma = document.createElement("option");
+                SinArma.value = "";
+                SinArma.textContent = "— Seleccionar arma —";
+                Selector.appendChild(SinArma);
+
+                let ArmaSeleccionada = Ficha.objetosInventario.find(function (Objeto) {
+                    return Objeto.idInventario === IdObjeto && objetoEsArma(Objeto);
+                });
+                if (!ArmaSeleccionada) {
+                    Ficha.armasReserva[Indice] = "";
+                    IdObjeto = "";
+                }
+
+                Ficha.objetosInventario
+                    .filter(function (Objeto) {
+                        return objetoEsArma(Objeto) &&
+                            (Objeto.idInventario === IdObjeto ||
+                                cantidadDisponibleInventario(Objeto, null, Indice) > 0);
+                    })
+                    .forEach(function (Objeto) {
+                        const Opcion = document.createElement("option");
+                        Opcion.value = Objeto.idInventario;
+                        const Disponibles = cantidadDisponibleInventario(Objeto, null, Indice);
+                        Opcion.textContent = Objeto.nombre + (Disponibles > 1
+                            ? " (x" + Disponibles + ")"
+                            : "");
+                        Selector.appendChild(Opcion);
+                    });
+
+                Selector.value = IdObjeto;
+                Selector.addEventListener("change", function () {
+                    const IdElegido = Selector.value;
+                    if (IdElegido) {
+                        const Objeto = Ficha.objetosInventario.find(function (Elemento) {
+                            return Elemento.idInventario === IdElegido && objetoEsArma(Elemento);
+                        });
+                        if (!Objeto || cantidadDisponibleInventario(Objeto, null, Indice) < 1) return;
+                    }
+                    Ficha.armasReserva[Indice] = IdElegido;
+                    pintarInventarioObjetos();
+                    pintarEquipamiento();
+                    pintarArmasReserva();
+                });
+                Campo.appendChild(Selector);
+
+                if (ArmaSeleccionada) {
+                    const VerDetalles = document.createElement("button");
+                    VerDetalles.type = "button";
+                    VerDetalles.className = "equipo-ver-detalles";
+                    VerDetalles.textContent = "Ver detalles";
+                    VerDetalles.setAttribute(
+                        "aria-label",
+                        "Ver detalles de " + (ArmaSeleccionada.nombre || "arma")
+                    );
+                    VerDetalles.addEventListener("click", function () {
+                        abrirModalDetallesObjeto(ArmaSeleccionada);
+                    });
+                    Campo.appendChild(VerDetalles);
+                }
+
+                const Quitar = document.createElement("button");
+                Quitar.type = "button";
+                Quitar.textContent = "Quitar de reserva";
+                Quitar.addEventListener("click", function () {
+                    Ficha.armasReserva.splice(Indice, 1);
+                    pintarInventarioObjetos();
+                    pintarEquipamiento();
+                    pintarArmasReserva();
+                });
+                Campo.appendChild(Quitar);
+
+                if (Selector.options.length === 1) {
+                    const SinArmas = document.createElement("small");
+                    SinArmas.textContent = "No hay armas disponibles en el inventario.";
+                    Campo.appendChild(SinArmas);
+                }
+                Contenedor.appendChild(Campo);
+            });
+
+            if (!Ficha.armasReserva.length) {
+                const Vacio = document.createElement("p");
+                Vacio.className = "inventario-vacio";
+                Vacio.textContent = "No hay armas en reserva.";
+                Contenedor.appendChild(Vacio);
+            }
+
+            BotonAgregar.disabled = Ficha.armasReserva.length >= MaxArmasReserva;
+            Contador.textContent = Ficha.armasReserva.length + " / " + MaxArmasReserva;
         }
 
         function pintarResultadosObjetos() {
@@ -1360,6 +1588,7 @@
                     }));
                     pintarInventarioObjetos();
                     pintarEquipamiento();
+                    pintarArmasReserva();
                     MensajeBusquedaObjetos.textContent = Objeto.nombre + " añadido al inventario.";
                 });
 
@@ -1594,6 +1823,18 @@
             ].join("|"));
         }
 
+        function normalizarSeguidorFicha(Entrada) {
+            if (!Entrada || typeof Entrada !== "object") return null;
+            const Criatura = Entrada.criatura && typeof Entrada.criatura === "object"
+                ? Entrada.criatura
+                : Entrada;
+            if (!String(Criatura.nombre || "").trim()) return null;
+            return {
+                idFicha: String(Entrada.idFicha || nuevoIdEntradaFicha("seguidor")),
+                criatura: JSON.parse(JSON.stringify(Criatura))
+            };
+        }
+
         function textoDuracionEstado(Estado) {
             if (!Estado.duracion || Estado.duracion.tipo === "indefinido") return "Indefinido";
             const Valor = Estado.duracion.valor || 1;
@@ -1703,6 +1944,155 @@
                         pintarTodasTablas();
                     }
                 ));
+            });
+        }
+
+        function pintarSeguidores() {
+            const Contenedor = document.getElementById("lista-seguidores");
+            const Contador = document.getElementById("contador-seguidores");
+            const BotonAgregar = document.getElementById("btn-agregar-seguidor");
+            Contenedor.textContent = "";
+            Contador.textContent = Ficha.seguidores.length + " / " + MaxSeguidores;
+            BotonAgregar.disabled = Ficha.seguidores.length >= MaxSeguidores;
+
+            if (!Ficha.seguidores.length) {
+                agregarMensajeVacio(Contenedor, "No hay seguidores añadidos.");
+                return;
+            }
+
+            Ficha.seguidores.forEach(function (Entrada) {
+                const Criatura = Entrada.criatura;
+                const Estadisticas = Criatura.estadisticas || {};
+                const Salud = Estadisticas.salud || {};
+                const Recurso = Estadisticas.recurso || {};
+                const Chip = document.createElement("div");
+                Chip.className = "inventario-objeto-chip";
+
+                const Nombre = document.createElement("strong");
+                Nombre.className = "inventario-objeto-nombre";
+                Nombre.textContent = Criatura.nombre;
+                Chip.appendChild(Nombre);
+
+                const Meta = [
+                    Criatura.categoria,
+                    Criatura.nivel ? "Nivel " + Criatura.nivel : "",
+                    Criatura.tamano,
+                    Criatura.afiliacion ? "Afiliación: " + Criatura.afiliacion : "",
+                    Criatura.conducta ? "Conducta: " + Criatura.conducta : ""
+                ].filter(Boolean).join(" · ");
+                if (Meta) {
+                    const Detalle = document.createElement("small");
+                    Detalle.textContent = Meta;
+                    Chip.appendChild(Detalle);
+                }
+
+                const Resumen = [
+                    Salud.maximo != null
+                        ? "Salud: " + (Salud.actual || 0) + " / " + Salud.maximo
+                        : "",
+                    Recurso.nombre && Recurso.maximo != null
+                        ? Recurso.nombre + ": " + (Recurso.actual || 0) + " / " + Recurso.maximo
+                        : "",
+                    Estadisticas.velocidad != null
+                        ? "Velocidad: " + Estadisticas.velocidad
+                        : ""
+                ].filter(Boolean).join(" · ");
+                if (Resumen) {
+                    const DetalleEstadisticas = document.createElement("small");
+                    DetalleEstadisticas.textContent = Resumen;
+                    Chip.appendChild(DetalleEstadisticas);
+                }
+
+                const Quitar = document.createElement("button");
+                Quitar.type = "button";
+                Quitar.className = "inventario-objeto-quitar";
+                Quitar.textContent = "×";
+                Quitar.setAttribute("aria-label", "Quitar a " + Criatura.nombre + " de los seguidores");
+                Quitar.addEventListener("click", function () {
+                    Ficha.seguidores = Ficha.seguidores.filter(function (Elemento) {
+                        return Elemento.idFicha !== Entrada.idFicha;
+                    });
+                    pintarSeguidores();
+                    pintarResultadosSeguidores();
+                });
+                Chip.appendChild(Quitar);
+                Contenedor.appendChild(Chip);
+            });
+        }
+
+        function pintarResultadosSeguidores() {
+            ListaResultadosSeguidores.textContent = "";
+
+            if (EstadoCargaSeguidores === "cargando") {
+                MensajeCatalogoSeguidores.className = "aviso-info";
+                MensajeCatalogoSeguidores.textContent = "Cargando bestiario…";
+                return;
+            }
+            if (EstadoCargaSeguidores === "error") {
+                MensajeCatalogoSeguidores.className = "aviso-error";
+                MensajeCatalogoSeguidores.textContent =
+                    "No se pudo cargar el bestiario: " + ErrorCargaSeguidores;
+                return;
+            }
+
+            const Consulta = normalizarBusquedaObjeto(CampoBusquedaSeguidores.value);
+            const Resultados = CatalogoSeguidores.filter(function (Criatura) {
+                return normalizarBusquedaObjeto([
+                    Criatura.nombre, Criatura.categoria, Criatura.tamano,
+                    Criatura.afiliacion, Criatura.conducta, Criatura.descripcion
+                ].join(" ")).includes(Consulta);
+            });
+            MensajeCatalogoSeguidores.className = "aviso-info";
+            MensajeCatalogoSeguidores.textContent = Ficha.seguidores.length >= MaxSeguidores
+                ? "Límite de " + MaxSeguidores + " seguidores alcanzado."
+                : Resultados.length + " criatura(s) encontrada(s).";
+
+            if (!Resultados.length) {
+                const Vacio = document.createElement("li");
+                Vacio.textContent = "No se encontraron criaturas.";
+                ListaResultadosSeguidores.appendChild(Vacio);
+                return;
+            }
+
+            Resultados.forEach(function (Criatura) {
+                const Fila = document.createElement("li");
+                Fila.className = "inventario-resultado";
+                const DatosCriatura = document.createElement("div");
+                DatosCriatura.className = "inventario-resultado-datos";
+                const Nombre = document.createElement("strong");
+                Nombre.textContent = Criatura.nombre;
+                DatosCriatura.appendChild(Nombre);
+                const Meta = [
+                    Criatura.categoria,
+                    Criatura.nivel ? "Nivel " + Criatura.nivel : "",
+                    Criatura.tamano,
+                    Criatura.afiliacion ? "Afiliación: " + Criatura.afiliacion : ""
+                ].filter(Boolean).join(" · ");
+                if (Meta) {
+                    const Detalle = document.createElement("small");
+                    Detalle.textContent = Meta;
+                    DatosCriatura.appendChild(Detalle);
+                }
+                Fila.appendChild(DatosCriatura);
+
+                const Agregar = document.createElement("button");
+                Agregar.type = "button";
+                Agregar.textContent = "Añadir";
+                Agregar.disabled = Ficha.seguidores.length >= MaxSeguidores;
+                Agregar.addEventListener("click", function () {
+                    if (Ficha.seguidores.length >= MaxSeguidores) return;
+                    Ficha.seguidores.push({
+                        idFicha: nuevoIdEntradaFicha("seguidor"),
+                        criatura: JSON.parse(JSON.stringify(Criatura))
+                    });
+                    pintarSeguidores();
+                    pintarResultadosSeguidores();
+                    MensajeCatalogoSeguidores.textContent =
+                        Criatura.nombre + " añadido (" + Ficha.seguidores.length + " / " +
+                        MaxSeguidores + ").";
+                });
+                Fila.appendChild(Agregar);
+                ListaResultadosSeguidores.appendChild(Fila);
             });
         }
 
@@ -2003,8 +2393,12 @@
             // Actualmente
             document.getElementById("salud-extra").value   = Ficha.actual.saludExtra || 0;
             document.getElementById("energia-extra").value = Ficha.actual.energiaExtra || 0;
+            document.getElementById("mana-extra").value    = Ficha.actual.manaExtra || 0;
+            document.getElementById("velocidad-extra").value = Ficha.actual.velocidadExtra || 0;
             document.getElementById("armadura-act").value  = Ficha.actual.armadura || 0;
+            document.getElementById("armadura-extra").value = Ficha.actual.armaduraExtra || 0;
             pintarEquipamiento();
+            pintarArmasReserva();
 
             document.querySelectorAll('input[name="tipo-armadura"]').forEach(radio => {
                 radio.checked = (radio.value === Ficha.actual.tipoArmadura);
@@ -2057,10 +2451,14 @@
 
             const Bonos = calcularBonos(Ficha);
             const EsResistencia = (Tipo === "resistencia");
+            const BonosEquipo = EsResistencia
+                ? bonosResistenciaEquipados(objetosEquipadosParaResumen())
+                : {};
 
             Lista.forEach(Item => {
-                const ValorBase = Valores[Item.id] || 0;
-                const Bono = Bonos[nombreColumna(Item.id)] || 0;
+                const ValorBase = Number(Valores[Item.id]) || 0;
+                const Bono = (Number(Bonos[nombreColumna(Item.id)]) || 0) +
+                    (BonosEquipo[Item.id] || 0);
                 const Total = ValorBase + Bono;
 
                 const FilaTabla = document.createElement("tr");
@@ -2177,6 +2575,9 @@
 
             document.getElementById("salud-extra").addEventListener("input", refrescarStatsCabecera);
             document.getElementById("energia-extra").addEventListener("input", refrescarStatsCabecera);
+            document.getElementById("mana-extra").addEventListener("input", refrescarStatsCabecera);
+            document.getElementById("velocidad-extra").addEventListener("input", refrescarStatsCabecera);
+            document.getElementById("armadura-extra").addEventListener("input", refrescarStatsCabecera);
             document.querySelectorAll('input[name="tipo-armadura"]').forEach(radio => {
                 radio.addEventListener("change", function () {
                     Ficha.actual.tipoArmadura = radio.value;
@@ -2250,6 +2651,12 @@
             });
             document.getElementById("btn-del-arma-hab").addEventListener("click", () => {
                 quitarUltimaDeLista("armasHabilidades", Costes.habilidadArma, MaxArmasHab);
+            });
+
+            document.getElementById("btn-add-arma-reserva").addEventListener("click", () => {
+                if (Ficha.armasReserva.length >= MaxArmasReserva) return;
+                Ficha.armasReserva.push("");
+                pintarArmasReserva();
             });
 
             document.getElementById("btn-add-profesion").addEventListener("click", () => {
@@ -2404,7 +2811,8 @@
                 return T ? base64Encode(jsALua(T)) : null;
             }
             if (cual === "estadisticas") {
-                const T = generarTraitEstadisticas(Ficha);
+                const Resumen = calcularDatosResumenCombate();
+                const T = Resumen ? generarTraitEstadisticas(Ficha, Resumen) : null;
                 return T ? base64Encode(jsALua(T)) : null;
             }
             if (cual === "profesiones") {
@@ -2625,7 +3033,11 @@
             // Actualmente
             Ficha.actual.saludExtra   = parseInt(document.getElementById("salud-extra").value, 10) || 0;
             Ficha.actual.energiaExtra = parseInt(document.getElementById("energia-extra").value, 10) || 0;
+            Ficha.actual.manaExtra = parseInt(document.getElementById("mana-extra").value, 10) || 0;
+            Ficha.actual.velocidadExtra =
+                parseInt(document.getElementById("velocidad-extra").value, 10) || 0;
             Ficha.actual.armadura     = parseInt(document.getElementById("armadura-act").value, 10) || 0;
+            Ficha.actual.armaduraExtra = parseInt(document.getElementById("armadura-extra").value, 10) || 0;
 
             const RadioArmadura = document.querySelector('input[name="tipo-armadura"]:checked');
             Ficha.actual.tipoArmadura = RadioArmadura ? RadioArmadura.value : "";
@@ -2718,6 +3130,20 @@
             }).filter(Boolean);
         }
 
+        function armasEnReservaParaResumen() {
+            return Ficha.armasReserva.map(function (IdObjeto, Indice) {
+                const Objeto = Ficha.objetosInventario.find(function (Elemento) {
+                    return Elemento.idInventario === IdObjeto && objetoEsArma(Elemento);
+                });
+                if (!Objeto) return null;
+                return {
+                    ranura: { id: "reserva-" + Indice, nombre: "Arma en reserva" },
+                    objeto: Objeto,
+                    esReserva: true
+                };
+            }).filter(Boolean);
+        }
+
         function efectosDelObjeto(Objeto) {
             const Lineas = String(Objeto.efectos || "").split(/\r?\n/);
             const Efectos = [];
@@ -2742,11 +3168,26 @@
             return TieneEncabezado
                 ? Efectos
                 : Lineas.filter(function (Linea) {
-                    return parsearEfectoResumen(Linea.trim()) !== null;
+                    return parsearEfectoResumen(Linea.trim()) !== null ||
+                        parsearBonificacionMana(Linea.trim()) !== 0;
                 });
         }
 
         function parsearEfectoResumen(Texto) {
+            const Resistencia = Texto.match(
+                /^res(?:istencia)?\.?\s+(?:(?:al|a la|a los|a las|de)\s+)?(.+?)\s*(?:[x×]\s*)?([+-]?\d+)$/i
+            );
+            if (Resistencia) {
+                const IdResistencia = idResistenciaDeTipo(Resistencia[1]);
+                if (IdResistencia) {
+                    return {
+                        tipo: "resistencia",
+                        objetivo: IdResistencia,
+                        valor: parseInt(Resistencia[2], 10)
+                    };
+                }
+            }
+
             const DanoFijo = Texto.match(/^daño fijo(?:\s+(.+?))?\s+([+-]?\d+)$/i);
             if (DanoFijo) {
                 return {
@@ -2781,6 +3222,29 @@
             }
 
             return null;
+        }
+
+        function idResistenciaDeTipo(Texto) {
+            const Tipo = normalizarBusquedaObjeto(Texto)
+                .replace(/\[(?:tipo|x)\]/g, "")
+                .replace(/\b(?:tipo|x)\b/g, "")
+                .replace(/^(?:de|a|al|la|los|las)\s+/, "")
+                .replace(/^dano de\s+/, "")
+                .trim();
+            const Ids = {
+                fisico: "res_fisica",
+                fisica: "res_fisica",
+                arcano: "res_arcana",
+                arcana: "res_arcana",
+                frio: "res_frio",
+                fuego: "res_fuego",
+                vil: "res_vil",
+                sombra: "res_sombra",
+                naturaleza: "res_naturaleza",
+                luz: "res_luz",
+                sagrado: "res_luz"
+            };
+            return Ids[Tipo] || null;
         }
 
         function normalizarTipoDanio(Texto) {
@@ -2861,6 +3325,7 @@
                 efectosDelObjeto(Fuente.objeto).forEach(function (Texto) {
                     const Efecto = parsearEfectoResumen(Texto);
                     if (!Efecto) return;
+                    if (Fuente.esReserva && Efecto.tipo !== "dano-fijo") return;
 
                     if (Efecto.tipo === "dano-fijo") {
                         const EsEfectoDelArma = EsArma &&
@@ -2892,11 +3357,50 @@
             return Total;
         }
 
+        function bonosResistenciaEquipados(Equipados) {
+            const Resultado = {};
+            Equipados.forEach(function (Entrada) {
+                efectosDelObjeto(Entrada.objeto).forEach(function (Texto) {
+                    const Efecto = parsearEfectoResumen(Texto);
+                    if (!Efecto || Efecto.tipo !== "resistencia") return;
+                    Resultado[Efecto.objetivo] =
+                        (Resultado[Efecto.objetivo] || 0) + Efecto.valor;
+                });
+            });
+            return Resultado;
+        }
+
+        function parsearBonificacionMana(Texto) {
+            const Normalizado = normalizarBusquedaObjeto(Texto).replace(/\s+/g, " ").trim();
+            const Coincidencia =
+                Normalizado.match(/^(?:(?:fuente de poder|amplificado)\s+)?mana\s+([+-]?\d+)$/) ||
+                Normalizado.match(/^(?:aumenta|incrementa)\s+(?:el\s+)?(?:tope(?:\s+maximo)?\s+de\s+)?mana(?:\s+maximo)?\s+(?:en\s+)?([+-]?\d+)$/) ||
+                Normalizado.match(/^(?:aumenta|incrementa)\s+(?:en\s+)?([+-]?\d+)\s+(?:puntos?\s+de\s+)?mana$/);
+            return Coincidencia ? parseInt(Coincidencia[1], 10) : 0;
+        }
+
+        function manaExtraDeObjetosEquipados() {
+            return objetosEquipadosParaResumen().reduce(function (Total, Entrada) {
+                return Total + efectosDelObjeto(Entrada.objeto).reduce(function (Suma, Texto) {
+                    return Suma + parsearBonificacionMana(Texto);
+                }, 0);
+            }, 0);
+        }
+
+        function actualizarMana(Bonos) {
+            const Energia = parseInt(document.getElementById("energia").value, 10) || 0;
+            const BonosActuales = Bonos || calcularBonos(Ficha);
+            const ManaPorEstados = Number(BonosActuales.Mana) || 0;
+            const ManaTemporal = parseInt(document.getElementById("mana-extra").value, 10) || 0;
+            document.getElementById("mana").value =
+                Energia + ManaPorEstados + manaExtraDeObjetosEquipados() + ManaTemporal;
+        }
+
         function bonosMagicosEquipados(Equipados) {
             const Resultado = { general: 0, porTipo: {} };
 
             Equipados.forEach(function (Fuente) {
-                const EsArma = normalizarBusquedaObjeto(Fuente.objeto.tipo) === "arma";
+                const EsArma = objetoEsArma(Fuente.objeto);
                 const PerfilArma = EsArma ? perfilDanoArma(Fuente.objeto) : null;
                 const TipoArmaMagica = PerfilArma && PerfilArma.magico
                     ? tipoMagicoId(PerfilArma.tipo)
@@ -2905,6 +3409,7 @@
                 efectosDelObjeto(Fuente.objeto).forEach(function (Texto) {
                     const Efecto = parsearEfectoResumen(Texto);
                     if (!Efecto) return;
+                    if (Fuente.esReserva && Efecto.tipo !== "dano-fijo") return;
 
                     if (Efecto.tipo === "potenciar-magia") {
                         Resultado.general += Efecto.valor;
@@ -2983,6 +3488,15 @@
                 });
             });
 
+            const VelocidadTemporal = parseInt(
+                document.getElementById("velocidad-extra").value,
+                10
+            ) || 0;
+            if (VelocidadTemporal) {
+                Total += VelocidadTemporal;
+                Modificadores.push({ nombre: "Temporal", valor: VelocidadTemporal });
+            }
+
             return { base: Base, total: Total, modificadores: Modificadores };
         }
 
@@ -3009,7 +3523,7 @@
             });
         }
 
-        function actualizarResumenCombate() {
+        function calcularDatosResumenCombate() {
             if (!Datos) return;
 
             const BonosAtributos = calcularBonos(Ficha);
@@ -3018,12 +3532,10 @@
             const Inteligencia = (Number(Ficha.atributos.inteligencia) || 0) +
                 (BonosAtributos.Inteligencia || 0);
             const Equipados = objetosEquipadosParaResumen();
+            const Reserva = armasEnReservaParaResumen();
             const Armas = Equipados.filter(function (Entrada) {
-                return normalizarBusquedaObjeto(Entrada.objeto.tipo) === "arma";
-            });
-
-            document.getElementById("resumen-vigor").textContent = Vigor;
-            document.getElementById("resumen-inteligencia").textContent = Inteligencia;
+                return objetoEsArma(Entrada.objeto);
+            }).concat(Reserva);
 
             const FilasFisicas = [{
                 nombre: "Desarmado",
@@ -3032,32 +3544,56 @@
             Armas.forEach(function (Entrada) {
                 const Perfil = perfilDanoArma(Entrada.objeto);
                 if (!Perfil || Perfil.magico) return;
-                const Bono = calcularBonusArma(Entrada, Perfil, Equipados);
+                const FuentesBono = Entrada.esReserva
+                    ? Equipados.concat(Entrada)
+                    : Equipados;
+                const Bono = calcularBonusArma(Entrada, Perfil, FuentesBono);
                 FilasFisicas.push({
                     nombre: Entrada.objeto.nombre || Entrada.ranura.nombre,
                     valor: Perfil.dado + (Bono > 0 ? "+" + Bono : Bono < 0 ? Bono : "")
                 });
             });
+
+            const BonosMagicos = bonosMagicosEquipados(Equipados.concat(Reserva));
+            const FilasMagicas = filasBonosMagicos(BonosMagicos);
+            const Velocidad = calcularResumenVelocidad(Equipados);
+            return {
+                vigor: Vigor,
+                inteligencia: Inteligencia,
+                danoFisico: FilasFisicas,
+                danoMagico: {
+                    general: BonosMagicos.general,
+                    porTipo: FilasMagicas
+                },
+                bonosResistencia: bonosResistenciaEquipados(Equipados),
+                velocidad: Velocidad
+            };
+        }
+
+        function actualizarResumenCombate() {
+            const Resumen = calcularDatosResumenCombate();
+            if (!Resumen) return;
+
+            document.getElementById("resumen-vigor").textContent = Resumen.vigor;
+            document.getElementById("resumen-inteligencia").textContent = Resumen.inteligencia;
             pintarFilasResumen(
                 "resumen-dano-fisico",
-                FilasFisicas,
+                Resumen.danoFisico,
                 "Sin armas físicas equipadas."
             );
 
-            const BonosMagicos = bonosMagicosEquipados(Equipados);
-            const FilasMagicas = filasBonosMagicos(BonosMagicos);
             const BonoMagicoGeneral = document.getElementById("resumen-bono-magico-general");
-            BonoMagicoGeneral.textContent = BonosMagicos.general
-                ? (BonosMagicos.general > 0 ? "+" : "") + BonosMagicos.general
+            BonoMagicoGeneral.textContent = Resumen.danoMagico.general
+                ? (Resumen.danoMagico.general > 0 ? "+" : "") + Resumen.danoMagico.general
                 : "";
-            BonoMagicoGeneral.hidden = !BonosMagicos.general;
+            BonoMagicoGeneral.hidden = !Resumen.danoMagico.general;
             pintarFilasResumen(
                 "resumen-dano-magico",
-                FilasMagicas,
+                Resumen.danoMagico.porTipo,
                 "Sin mejoras mágicas."
             );
 
-            const Velocidad = calcularResumenVelocidad(Equipados);
+            const Velocidad = Resumen.velocidad;
             document.getElementById("velocidad").value = Velocidad.total;
             document.getElementById("resumen-velocidad-base").textContent = Velocidad.base;
             document.getElementById("resumen-velocidad-total").textContent = Velocidad.total;
@@ -3083,12 +3619,13 @@
             const SaludExtra = parseInt(document.getElementById("salud-extra").value, 10) || 0;
             document.getElementById("salud").value = SaludCalculada + SaludExtra;
 
-            // Energía = 5 × (Energía base + bono) + extra
+            // Energía = 10 × (Energía base + bono) + extra
             const EnergiaBase = Ficha.atributos.energia || 0;
             const BonoEnergia = Bonos["Energia"] || 0;
-            const EnergiaCalculada = (EnergiaBase + BonoEnergia) * 5;
+            const EnergiaCalculada = (EnergiaBase + BonoEnergia) * 10;
             const EnergiaExtra = parseInt(document.getElementById("energia-extra").value, 10) || 0;
             document.getElementById("energia").value = EnergiaCalculada + EnergiaExtra;
+            actualizarMana(Bonos);
 
             actualizarResumenCombate();
         }
@@ -3589,7 +4126,11 @@
             // Actualmente
             Ficha.actual.saludExtra   = parseInt(document.getElementById("salud-extra").value, 10) || 0;
             Ficha.actual.energiaExtra = parseInt(document.getElementById("energia-extra").value, 10) || 0;
+            Ficha.actual.manaExtra = parseInt(document.getElementById("mana-extra").value, 10) || 0;
+            Ficha.actual.velocidadExtra =
+                parseInt(document.getElementById("velocidad-extra").value, 10) || 0;
             Ficha.actual.armadura     = parseInt(document.getElementById("armadura-act").value, 10) || 0;
+            Ficha.actual.armaduraExtra = parseInt(document.getElementById("armadura-extra").value, 10) || 0;
 
             const RadioArmadura = document.querySelector('input[name="tipo-armadura"]:checked');
             Ficha.actual.tipoArmadura = RadioArmadura ? RadioArmadura.value : "";
@@ -3675,7 +4216,10 @@
             // 6. Resetear stats de cabecera
             document.getElementById("salud-extra").value = 0;
             document.getElementById("energia-extra").value = 0;
+            document.getElementById("mana-extra").value = 0;
+            document.getElementById("velocidad-extra").value = 0;
             document.getElementById("armadura-act").value = 0;
+            document.getElementById("armadura-extra").value = 0;
 
             // 7. Resetear raciales y subrazas
             actualizarSubrazas();
@@ -3688,8 +4232,10 @@
             refrescarStatsCabecera();
             pintarInventarioObjetos();
             pintarEquipamiento();
+            pintarArmasReserva();
             pintarLibroConjurosFacultades();
             pintarEstadosActivos();
+            pintarSeguidores();
 
             // 9. Limpiar mensaje de guardado
             document.getElementById("mensaje-guardado").innerHTML = "";

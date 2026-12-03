@@ -415,7 +415,10 @@ footer a {
 }
 
 .cabecera-stats .stat input#salud-extra,
-.cabecera-stats .stat input#energia-extra {
+.cabecera-stats .stat input#energia-extra,
+.cabecera-stats .stat input#mana-extra,
+.cabecera-stats .stat input#velocidad-extra,
+.cabecera-stats .stat input#armadura-extra {
     width: 2.7em;
 }
 

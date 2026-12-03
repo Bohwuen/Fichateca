@@ -172,8 +172,13 @@ function calcularRankSkill(NombreSkill, Ficha) {
     if (NombreSkill === "Energía")      return Ficha.atributos.energia;
 
     // ----- Especiales -----
-    if (NombreSkill === "Armadura")     return Ficha.actual.armadura || 0;
-    if (NombreSkill === "Velocidad")    return velocidadDe(Ficha);
+    if (NombreSkill === "Armadura") {
+        return (Number(Ficha.actual.armadura) || 0) +
+            (Number(Ficha.actual.armaduraExtra) || 0);
+    }
+    if (NombreSkill === "Velocidad") {
+        return velocidadDe(Ficha) + (Number(Ficha.actual.velocidadExtra) || 0);
+    }
 
     // ----- Habilidades -----
     if (NombreSkill === "Atletismo")           return Ficha.habilidades.atletismo;
