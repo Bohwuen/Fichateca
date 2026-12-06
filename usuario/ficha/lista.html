@@ -138,10 +138,11 @@
                     '<td>' + escapar(NombreRaza + NombreSub) + '</td>' +
                     '<td>' + escapar(NombreClase) + '</td>' +
                     '<td>' + escapar(NivelVisible) + '</td>' +
-                    '<td>' +
-                        '<a href="ficha.html?id=' + encodeURIComponent(IdFicha) + '">Editar</a> · ' +
-                        '<a href="#" data-borrar="' + escapar(IdFicha) + '">Borrar</a>' +
-                    '</td>' +
+                '<td>' +
+                    '<a href="ver.html?id=' + Ficha.id + '">Ver</a> · ' +
+                    '<a href="ficha.html?id=' + Ficha.id + '">Editar</a> · ' +
+                    '<a href="#" data-borrar="' + Ficha.id + '">Borrar</a>' +
+                '</td>' +
                 '</tr>';
             });
 

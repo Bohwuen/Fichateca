@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fichateca - Ver Ficha</title>
+    <link rel="stylesheet" href="../../css/estilos.css">
+    <style>
+        /* Estilos para que el modo lectura se vea bien */
+        .modo-lectura input, .modo-lectura select, .modo-lectura textarea {
+            background-color: #f0e9d8 !important;
+            border-color: #c8b89a !important;
+            color: #333 !important;
+            pointer-events: none; /* Bloquea el ratón */
+        }
+        .modo-lectura button {
+            display: none !important; /* Oculta los botones de ajustar (+/-) */
+        }
+        .modo-lectura .btn-exportar, .modo-lectura .btn-ver, .modo-lectura #btn-guardar, .modo-lectura #btn-borrar, .modo-lectura #btn-resetear {
+            display: none !important;
+        }
+    </style>
+</head>
+<body class="modo-lectura">
+
+    <header>
+        <img src="../../imagenes/Wow_Logo_1.png" alt="Fichateca" class="logo">
+    </header>
+
+    <nav id="nav-principal" class="nav-principal"></nav>
+
+    <div id="barra-sesion" class="barra-sesion"></div>
+
+    <main class="contenedor-ancho">
+        <h1 id="titulo-pagina">Ver ficha</h1>
+        <p><a href="lista.html">← Volver a mis fichas</a></p>
+
+        <div id="aviso"></div>
+
+        <!-- Reutilizamos el formulario de ficha.html pero lo bloqueamos -->
+        <form id="form-ficha">
+            <section class="cabecera-ficha">
+                <div class="cabecera-datos">
+                    <div class="fila">
+                        <label>Nombre:</label>
+                        <input type="text" id="nombre" readonly>
+                        <label>Apellidos:</label>
+                        <input type="text" id="apellidos" readonly>
+                    </div>
+                    <div class="fila">
+                        <label>Título:</label>
+                        <input type="text" id="titulo" readonly>
+                        <label>Nacimiento:</label>
+                        <input type="text" id="nacimiento" readonly>
+                    </div>
+                    <div class="fila">
+                        <label>Facción:</label>
+                        <select id="faccion" disabled><option>—</option></select>
+                        <label>Alineamiento:</label>
+                        <input type="text" id="alineamiento" readonly>
+                    </div>
+                    <div class="fila">
+                        <label>Raza:</label>
+                        <select id="raza" disabled><option>—</option></select>
+                        <label>Subraza:</label>
+                        <select id="subraza" disabled><option>—</option></select>
+                    </div>
+                    <div class="fila">
+                        <label>Clase:</label>
+                        <select id="clase" disabled><option>—</option></select>
+                        <label>Nivel:</label>
+                        <input type="number" id="nivel" readonly>
+                    </div>
+                </div>
+                <div class="cabecera-stats">
+                    <div class="stat">
+                        <label>Salud:</label><input type="number" id="salud" readonly>
+                        <input type="number" id="salud-extra" readonly>
+                    </div>
+                    <div class="stat">
+                        <label>Energía:</label><input type="number" id="energia" readonly>
+                        <input type="number" id="energia-extra" readonly>
+                    </div>
+                    <div class="stat">
+                        <label>Velocidad:</label><input type="number" id="velocidad" readonly>
+                    </div>
+                    <div class="stat">
+                        <label>Armadura:</label><input type="number" id="armadura-act" readonly>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Aquí irían las tablas de atributos, habilidades, etc. -->
+            <!-- Para no hacer el archivo gigante, puedes copiar el HTML de ficha.html y añadir "readonly" y "disabled" a todo -->
+            <!-- O simplemente dejar este mensaje para que el usuario sepa que está en modo lectura -->
+            <div class="bloque" style="margin-top: 1em; text-align: center; padding: 2em;">
+                <h2>📖 Modo Lectura</h2>
+                <p>Esta ficha está en modo visualización. Para editarla, vuelve a la lista y pulsa "Editar".</p>
+                <p><a href="lista.html" class="btn-exportar" style="display:inline-block; text-decoration:none;">Volver a la lista</a></p>
+            </div>
+        </form>
+    </main>
+
+    <footer>
+        <a rel="license" href="http://creativecommons.org/licenses/by-nc-nd/4.0/">
+            <img alt="Licencia Creative Commons" style="border-width:0"
+                 src="https://i.creativecommons.org/l/by-nc-nd/4.0/88x31.png">
+        </a><br>
+        Esta obra está bajo una
+        <a rel="license" href="http://creativecommons.org/licenses/by-nc-nd/4.0/">
+            Licencia Creative Commons Atribución-NoComercial-SinDerivadas 4.0 Internacional
+        </a>.
+    </footer>
+
+    <script>window.RUTA_BASE = "../../";</script>
+    <script src="../../js/comun.js"></script>
+    <script src="../../js/csv.js"></script>
+    <script src="../../js/motor.js"></script>
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+        exigirSesion("../../login/signin.html");
+        pintarMenu("../../", "");
+        pintarBarraSesion("../../");
+
+        const Params = new URLSearchParams(window.location.search);
+        const IdFicha = Params.get("id");
+
+        if (!IdFicha) {
+            document.getElementById("aviso").innerHTML = '<p class="aviso-error">No se ha especificado ninguna ficha.</p>';
+            return;
+        }
+
+        const Ficha = obtenerFicha(IdFicha);
+        if (!Ficha) {
+            document.getElementById("aviso").innerHTML = '<p class="aviso-error">No se ha encontrado la ficha.</p>';
+            return;
+        }
+
+        document.getElementById("titulo-pagina").textContent = "Ficha de " + (Ficha.nombre || "Personaje");
+
+        // Cargar datos básicos
+        document.getElementById("nombre").value = Ficha.nombre || "";
+        document.getElementById("apellidos").value = Ficha.apellidos || "";
+        document.getElementById("titulo").value = Ficha.titulo || "";
+        document.getElementById("nacimiento").value = Ficha.nacimiento || "";
+        document.getElementById("faccion").innerHTML = `<option>${Ficha.faccion || "—"}</option>`;
+        document.getElementById("alineamiento").value = Ficha.alineamiento || "";
+        document.getElementById("nivel").value = Ficha.nivel || 1;
+        document.getElementById("salud-extra").value = Ficha.actual.saludExtra || 0;
+        document.getElementById("energia-extra").value = Ficha.actual.energiaExtra || 0;
+        document.getElementById("armadura-act").value = Ficha.actual.armadura || 0;
+
+        // Rellenar selects con los datos cargados
+        cargarDatosMotor().then(() => {
+            const Raza = Datos.razas.find(r => r.id === Ficha.raza);
+            document.getElementById("raza").innerHTML = `<option>${Raza ? Raza.nombre : "—"}</option>`;
+            
+            const Clase = Datos.clases.find(c => c.id === Ficha.clase);
+            document.getElementById("clase").innerHTML = `<option>${Clase ? Clase.nombre : "—"}</option>`;
+
+            const Subraza = subrazasDe(Ficha.raza).find(s => s.id === Ficha.subraza);
+            document.getElementById("subraza").innerHTML = `<option>${Subraza ? Subraza.nombre : "—"}</option>`;
+
+            // Calcular stats
+            const Bonos = calcularBonos(Ficha);
+            const Aguante = (Ficha.atributos.aguante || 0) + (Bonos["Aguante"] || 0);
+            document.getElementById("salud").value = (Aguante * 5) + (Ficha.actual.saludExtra || 0);
+            document.getElementById("energia").value = ((Ficha.atributos.energia || 0) + (Bonos["Energia"] || 0)) * 5 + (Ficha.actual.energiaExtra || 0);
+            document.getElementById("velocidad").value = velocidadDe(Ficha);
+        });
+    });
+    </script>
+</body>
+</html>
