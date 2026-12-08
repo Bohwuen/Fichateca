@@ -73,7 +73,12 @@
                 <h2 id="modal-titulo">Hechizo</h2>
                 <span id="modal-tipo"></span>
             </div>
-            <button type="button" id="btn-cerrar-modal">✕ Cerrar</button>
+            <div style="display: flex; gap: 10px;">
+                <button type="button" id="btn-copiar-codigo" style="display:none; background-color: #4CAF50; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer;">
+                    📋 Copiar código para el juego
+                </button>
+                <button type="button" id="btn-cerrar-modal">✕ Cerrar</button>
+            </div>
         </div>
         <div class="modal-objeto-contenido">
             <div class="modal-objeto-datos">
@@ -107,6 +112,7 @@
 
     <script src="../js/comun.js"></script>
     <script src="../js/csv.js"></script>
+    <script src="../js/motor.js"></script>
     <script>
         document.addEventListener("DOMContentLoaded", function () {
             exigirSesion("../login/signin.html");
@@ -331,6 +337,7 @@
             }
 
             function abrirModal(hechizo) {
+                // 1. Rellenar los datos visuales del modal
                 document.getElementById("modal-titulo").textContent = hechizo.nombre;
                 document.getElementById("modal-tipo").textContent = hechizo.etiquetaTipo;
                 document.getElementById("modal-escuela").textContent = hechizo.escuela || "No especificada";
@@ -339,12 +346,139 @@
                 document.getElementById("modal-creador").textContent = hechizo.creador;
                 document.getElementById("modal-efectos").textContent = hechizo.efectos || "Sin efectos registrados.";
                 document.getElementById("modal-descripcion").textContent = hechizo.descripcion || "Sin descripción.";
+                
                 const tituloMacro = document.getElementById("modal-macro-titulo");
                 const macro = document.getElementById("modal-macro");
                 tituloMacro.hidden = !hechizo.macro;
                 macro.hidden = !hechizo.macro;
                 macro.textContent = hechizo.macro;
+
+                // 2. Generar el código Base64 para el juego
+                const botonCopiar = document.getElementById("btn-copiar-codigo");
+                
+                try {
+                    // EXTRAER COSTE DE MANÁ del texto (ej: "13 Maná" -> 13)
+                    let manaCost = 0;
+                    if (hechizo.coste) {
+                        const matchMana = hechizo.coste.match(/(\d+)/);
+                        if (matchMana) manaCost = parseInt(matchMana[1], 10);
+                    }
+
+                    // UNIFICAR DESCRIPCIÓN Y EFECTOS
+                    let descripcionFinal = hechizo.descripcion || "";
+                    if (hechizo.efectos && hechizo.efectos !== "Sin efectos registrados.") {
+                        descripcionFinal += "\n\n" + hechizo.efectos;
+                    }
+
+                    // DETECTAR DADO DE DAÑO (ej: "Daño D10" -> "1d10")
+                    let rollDice = "1d6"; // Por defecto
+                    const matchDado = (hechizo.efectos + " " + descripcionFinal).match(/[dD](\d+)/);
+                    if (matchDado) {
+                        rollDice = "1d" + matchDado[1];
+                    }
+
+                    // DETECTAR TIPO DE DAÑO (ej: "Daño de fuego" -> "Fuego")
+                    let damageType = "Físico"; // Por defecto
+                    const tipos = {
+                        "físico": "Físico", "fuego": "Fuego", "frío": "Frío",
+                        "naturaleza": "Naturaleza", "sombra": "Sombra", "arcano": "Arcano",
+                        "vil": "Vil", "luz": "Luz"
+                    };
+                    for (const [clave, valor] of Object.entries(tipos)) {
+                        if (descripcionFinal.toLowerCase().includes("daño de " + clave)) {
+                            damageType = valor;
+                            break;
+                        }
+                    }
+
+                    // Construimos el objeto hechizo para el juego
+                    const objetoHechizo = {
+                        name: hechizo.nombre,
+                        school: hechizo.escuela || "Ninguna",
+                        desc: descripcionFinal,
+                        icon: "Interface/Icons/inv_misc_questionmark",
+                        castTime: 0,
+                        range: 0,
+                        cooldown: 0,
+                        manaCost: manaCost,
+                        chargeType: "none",
+                        rollType: "spell_damage",
+                        rollDice: rollDice,
+                        rollMod: 0,
+                        hitRollStat: "Inteligencia",
+                        damageType: damageType
+                    };
+
+                    // Convertimos a Lua y luego a Base64
+                    const stringLua = jsALua(objetoHechizo); 
+                    const codigoBase64 = base64Encode(stringLua);
+
+                    // Guardamos el código en el botón y lo mostramos
+                    botonCopiar.dataset.codigo = codigoBase64;
+                    botonCopiar.style.display = "inline-block"; 
+                } catch (e) {
+                    console.error("Error al generar el código de importación:", e);
+                    botonCopiar.style.display = "none";
+                }
+
+                // 3. Mostrar el modal
                 document.getElementById("modal-hechizo").showModal();
+            }
+
+            // =========================================================
+            // FUNCIONES DE CONVERSIÓN LUA ↔ JS (COPIADAS DE MOTOR.JS)
+            // =========================================================
+
+            function jsALua(Valor, Indentacion = 0) {
+                const Sangria = "    ".repeat(Indentacion);
+                const SangriaInterna = "    ".repeat(Indentacion + 1);
+
+                if (typeof Valor === "string") {
+                    return '"' + escaparLuaString(Valor) + '"';
+                }
+                if (typeof Valor === "number" || typeof Valor === "boolean") {
+                    return String(Valor);
+                }
+                if (Valor === null || Valor === undefined) {
+                    return "nil";
+                }
+                if (Array.isArray(Valor)) {
+                    if (Valor.length === 0) return "{}";
+                    const Lineas = Valor.map(Elemento =>
+                        SangriaInterna + jsALua(Elemento, Indentacion + 1)
+                    );
+                    return "{\n" + Lineas.join(",\n") + "\n" + Sangria + "}";
+                }
+                if (typeof Valor === "object") {
+                    const Claves = Object.keys(Valor);
+                    if (Claves.length === 0) return "{}";
+                    const Lineas = Claves.map(Clave => {
+                        const ValorLua = jsALua(Valor[Clave], Indentacion + 1);
+                        const ClaveLua = /^\d+$/.test(Clave)
+                            ? "[" + Clave + "]"
+                            : '["' + escaparLuaString(Clave) + '"]';
+                        return SangriaInterna + ClaveLua + " = " + ValorLua;
+                    });
+                    return "{\n" + Lineas.join(",\n") + "\n" + Sangria + "}";
+                }
+                return "nil";
+            }
+
+            function escaparLuaString(Texto) {
+                return String(Texto)
+                    .replace(/\\/g, "\\\\")
+                    .replace(/"/g, '\\"')
+                    .replace(/\n/g, "\\n")
+                    .replace(/\r/g, "\\r");
+            }
+
+            function base64Encode(Texto) {
+                const BytesUtf8 = new TextEncoder().encode(Texto);
+                let Binario = "";
+                BytesUtf8.forEach(Byte => {
+                    Binario += String.fromCharCode(Byte);
+                });
+                return btoa(Binario);
             }
 
             document.getElementById("btn-cerrar-modal").addEventListener("click", () => {
@@ -353,6 +487,22 @@
             document.getElementById("modal-hechizo").addEventListener("click", evento => {
                 if (evento.target === evento.currentTarget) evento.currentTarget.close();
             });
+            document.getElementById("btn-copiar-codigo").addEventListener("click", function() {
+                const codigo = this.dataset.codigo;
+                if (!codigo) return;
+
+                navigator.clipboard.writeText(codigo).then(() => {
+                    const textoOriginal = this.textContent;
+                    this.textContent = "✅ ¡Copiado!";
+                    setTimeout(() => {
+                        this.textContent = textoOriginal;
+                    }, 2000);
+                }).catch(err => {
+                    console.error("Error al copiar:", err);
+                    alert("No se pudo copiar automáticamente. Inténtalo de nuevo.");
+                });
+            });
+
         });
     </script>
 </body>

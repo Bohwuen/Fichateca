@@ -2,6 +2,17 @@
    FICHATECA - Motor del sistema de hechizos y habilidades
    ========================================================= */
 
+   const TRADUCTOR_DANIO = {
+    "físico": "Físico",
+    "fuego": "Fuego",
+    "frío": "Frío",
+    "naturaleza": "Naturaleza",
+    "sombra": "Sombra",
+    "arcano": "Arcano",
+    "vil": "Vil",
+    "luz": "Luz"
+};
+
 document.addEventListener("DOMContentLoaded", function () {
     const BASE = window.RUTA_BASE || "";
     exigirSesion(BASE + "login/signin.html");
@@ -62,6 +73,9 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 
         document.querySelector(".btn-hw-enviar").addEventListener("click", enviarAGoogleSheets);
+
+        // NUEVO: Conectar el botón de copiar código
+        document.querySelector(".btn-hw-copiar").addEventListener("click", generarCodigoImportacion);
 
         document.querySelector(".btn-hw-resetear").addEventListener("click", () => {
             if (confirm("¿Seguro que quieres vaciar el formulario?")) {
@@ -313,4 +327,77 @@ document.addEventListener("DOMContentLoaded", function () {
             mensaje.className = "hw-mensaje aviso-error";
         }
     }
+
+function generarCodigoImportacion() {
+    // 1. Leer el Coste de Maná directamente del HTML
+    let manaCost = 0;
+    const costeTexto = document.querySelector(".hw-coste-total")?.textContent || "0";
+    const matchMana = costeTexto.match(/(\d+)/);
+    if (matchMana) manaCost = parseInt(matchMana[1], 10);
+
+    // 2. Unificar Descripción y Efectos
+    const efectosTexto = hechizo.efectos.map(e => resolverNombreEfecto(e, Datos.efectosHechizos)).join("\n");
+    let descripcionFinal = hechizo.descripcion || "";
+    if (efectosTexto) {
+        descripcionFinal += "\n\n" + efectosTexto;
+    }
+
+    // 3. Detectar el Dado de Daño (ej: "Daño D4" -> "1d4")
+    let rollDice = "1d6"; // Por defecto
+    // Buscamos "D10", "D4", etc. en el texto de los efectos o descripción
+    const matchDado = (efectosTexto + " " + descripcionFinal).match(/[dD](\d+)/);
+    if (matchDado) {
+        rollDice = "1d" + matchDado[1];
+    }
+
+    // 4. Detectar el Tipo de Daño (ej: "Daño de fuego" -> "Fuego")
+    let damageType = "Físico"; // Por defecto
+    const tipos = {
+        "físico": "Físico", "fuego": "Fuego", "frío": "Frío",
+        "naturaleza": "Naturaleza", "sombra": "Sombra", "arcano": "Arcano",
+        "vil": "Vil", "luz": "Luz"
+    };
+    for (const [clave, valor] of Object.entries(tipos)) {
+        if (descripcionFinal.toLowerCase().includes("daño de " + clave)) {
+            damageType = valor;
+            break;
+        }
+    }
+
+    // 5. Construir el objeto final
+    const objetoHechizo = {
+        name: hechizo.nombre || "Hechizo sin nombre",
+        school: hechizo.escuela || "Ninguna",
+        desc: descripcionFinal,
+        icon: "Interface/Icons/inv_misc_questionmark",
+        castTime: 0,
+        range: 0,
+        cooldown: 0,
+        manaCost: manaCost,       // ¡Ahora sí!
+        chargeType: "none",
+        rollType: "spell_damage",
+        rollDice: rollDice,       // ¡Ahora sí!
+        rollMod: 0,
+        hitRollStat: "Inteligencia", // O "none"
+        damageType: damageType    // ¡Ahora sí!
+    };
+
+    // 6. Convertir a Lua y Base64
+    const stringLua = jsALua(objetoHechizo);
+    const codigoBase64 = base64Encode(stringLua);
+
+    // 7. Mostrar y copiar
+    const preview = document.querySelector(".hw-preview");
+    if (preview) {
+        preview.textContent += "\n\n=== CÓDIGO DE IMPORTACIÓN ===\n" + codigoBase64;
+    }
+
+    navigator.clipboard.writeText(codigoBase64).then(() => {
+        alert("✅ Código copiado.\nPégalo en el juego con /dmspell importdialog");
+    }).catch(err => {
+        console.error("Error al copiar:", err);
+        alert("No se pudo copiar automáticamente.");
+    });
+}
+
 });
