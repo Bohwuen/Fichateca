@@ -139,9 +139,13 @@
                     '<td>' + escapar(NombreClase) + '</td>' +
                     '<td>' + escapar(NivelVisible) + '</td>' +
                 '<td>' +
-                    '<a href="ver.html?id=' + Ficha.id + '">Ver</a> · ' +
-                    '<a href="ficha.html?id=' + Ficha.id + '">Editar</a> · ' +
-                    '<a href="#" data-borrar="' + Ficha.id + '">Borrar</a>' +
+                    '<a href="ficha.html?id=' + encodeURIComponent(IdFicha) + '">Ver</a>' +
+                    (
+                        puedeGestionarFicha(Ficha)
+                            ? ' · <a href="ficha.html?id=' + encodeURIComponent(IdFicha) + '">Editar</a>' +
+                            ' · <a href="#" data-borrar="' + escapar(IdFicha) + '">Borrar</a>'
+                            : ''
+                    ) +
                 '</td>' +
                 '</tr>';
             });
@@ -172,6 +176,18 @@
                     }
                 });
             });
+        }
+
+        function puedeGestionarFicha(Ficha) {
+            const Sesion = obtenerSesion();
+
+            if (!Sesion) return false;
+
+            const EsAdmin = String(Sesion.rol || "").toLowerCase() === "admin";
+            const EsPropietario =
+                String(Ficha.propietarioId || "") === String(Sesion.id || "");
+
+            return EsAdmin || EsPropietario;
         }
 
         function nombreDe(Csv, Id) {

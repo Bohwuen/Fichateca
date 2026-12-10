@@ -669,12 +669,14 @@
         const ModoEdicion = !!IdFicha;
 
         let Ficha;
+        let ModoSoloLectura = false;
         if (ModoEdicion) {
             const FormularioFicha = document.getElementById("form-ficha");
             const AvisoFicha = document.getElementById("aviso");
             FormularioFicha.hidden = true;
             AvisoFicha.className = "aviso-info";
             AvisoFicha.textContent = "Cargando ficha compartida…";
+
             try {
                 Ficha = await obtenerFicha(IdFicha);
             } catch (Error) {
@@ -683,19 +685,50 @@
                 console.error("Error al cargar la ficha compartida:", Error);
                 return;
             }
+
             if (!Ficha) {
                 AvisoFicha.className = "aviso-error";
                 AvisoFicha.textContent = "No se ha encontrado la ficha compartida.";
                 return;
             }
+
+            // Comprobar permisos de edición.
+            const Sesion = obtenerSesion();
+            const EsAdmin = Sesion &&
+                String(Sesion.rol || "").toLowerCase() === "admin";
+            const EsPropietario = !!(
+                Sesion &&
+                Sesion.id &&
+                Ficha.propietarioId &&
+                String(Ficha.propietarioId) === String(Sesion.id)
+            );
+
+            ModoSoloLectura = !EsAdmin && !EsPropietario;
+            console.log("DIAGNÓSTICO DE PERMISOS", {
+                sesion: Sesion,
+                propietarioId: Ficha.propietarioId,
+                esAdmin: EsAdmin,
+                esPropietario: EsPropietario,
+                modoSoloLectura: ModoSoloLectura
+            });
+
             FormularioFicha.hidden = false;
             AvisoFicha.textContent = "";
-            document.getElementById("titulo-pagina").textContent = "Editar ficha";
-            document.getElementById("btn-borrar").style.display = "inline-block";
+
+            if (ModoSoloLectura) {
+                AvisoFicha.className = "aviso-info";
+                AvisoFicha.textContent =
+                    "Estás consultando una ficha de otro usuario. No tienes permisos para modificarla.";
+                document.getElementById("titulo-pagina").textContent = "Consultar ficha";
+                document.getElementById("btn-borrar").style.display = "none";
+            } else {
+                document.getElementById("titulo-pagina").textContent = "Editar ficha";
+                document.getElementById("btn-borrar").style.display = "inline-block";
+            }
+
         } else {
             Ficha = fichaEnBlanco();
         }
-            window.Ficha = Ficha; // TEMPORAL para depurar
         // ---------------------------------------------------
         // CONSTANTES
         // ---------------------------------------------------
@@ -907,6 +940,7 @@
             CampoBusquedaConjuros.value = "";
             FiltroTipoConjuro.value = "todos";
             pintarResultadosConjurosFacultades();
+            aplicarModoSoloLectura();
             CampoBusquedaConjuros.focus();
         });
         document.getElementById("cerrar-modal-conjuros").addEventListener("click", function () {
@@ -2320,6 +2354,7 @@
             pintarTodasTablas();
             refrescarPT();
             enlazarEventos();
+            aplicarModoSoloLectura();
             cargarListaJSONP(URL_HECHIZOS, "hechizos", "recibirHechizosFicha").then(function (Hechizos) {
                 CatalogoConjurosFacultades = Hechizos
                     .map(normalizarConjuroFacultadFicha)
@@ -2347,6 +2382,7 @@
                 EstadoCargaConjurosFacultades = "listo";
                 pintarLibroConjurosFacultades();
                 pintarResultadosConjurosFacultades();
+                aplicarModoSoloLectura();
             }).catch(function (Error) {
                 EstadoCargaConjurosFacultades = "error";
                 ErrorCargaConjurosFacultades = Error.message;
@@ -2535,6 +2571,8 @@
         // EVENTOS
         // ---------------------------------------------------
         function enlazarEventos() {
+            aplicarModoSoloLectura();
+
 
             document.getElementById("raza").addEventListener("change", Evento => {
                 Ficha.raza = Evento.target.value;
@@ -4113,7 +4151,49 @@
         // ---------------------------------------------------
         // GUARDAR / BORRAR
         // ---------------------------------------------------
+
+       
+        function aplicarModoSoloLectura() {
+            if (!ModoSoloLectura) return;
+
+            const Formulario = document.getElementById("form-ficha");
+            if (!Formulario) return;
+
+            // Deshabilitar todos los campos editables.
+            Formulario.querySelectorAll("input, select, textarea").forEach(Control => {
+                Control.disabled = true;
+            });
+
+            // Deshabilitar botones que modifican la ficha.
+            Formulario.querySelectorAll("button").forEach(Boton => {
+                const Id = Boton.id || "";
+
+            // Mantener disponibles los botones de exportación y consulta.
+            if (
+                Boton.textContent.trim() === "Ver detalles" ||
+                Id === "btn-cerrar-emergencia"
+            ) {
+                return;
+            }
+
+                Boton.disabled = true;
+            });
+
+            // Ocultar los botones principales de modificación.
+            ["btn-guardar", "btn-borrar", "btn-resetear"].forEach(Id => {
+                const Boton = document.getElementById(Id);
+                if (Boton) Boton.style.display = "none";
+            });
+        }
+
+
         async function guardar() {
+            if (ModoSoloLectura) {
+                const Mensaje = document.getElementById("mensaje-guardado");
+                Mensaje.className = "aviso-error";
+                Mensaje.textContent = "No tienes permiso para modificar esta ficha.";
+                return;
+            }
             Ficha.nombre       = document.getElementById("nombre").value.trim();
             Ficha.apellidos    = document.getElementById("apellidos").value.trim();
             Ficha.titulo       = document.getElementById("titulo").value.trim();
@@ -4242,6 +4322,12 @@
         }
 
         async function borrar() {
+            if (ModoSoloLectura) {
+                const Mensaje = document.getElementById("mensaje-guardado");
+                Mensaje.className = "aviso-error";
+                Mensaje.textContent = "No tienes permiso para modificar esta ficha.";
+                return;
+            }
             if (!confirm("¿Seguro que quieres borrar esta ficha?")) return;
             const BotonBorrar = document.getElementById("btn-borrar");
             const Mensaje = document.getElementById("mensaje-guardado");

@@ -18,16 +18,12 @@
 
     <main class="contenedor">
         <h1>Crear cuenta</h1>
-        <p><em>(Registro ficticio: no se guarda en ningún servidor, solo en tu navegador.)</em></p>
+        <p>Crea tu cuenta para acceder a Fichateca.</p>
 
         <form id="form-signup">
             <p>
                 <label for="usuario">Nombre de usuario:</label><br>
                 <input type="text" id="usuario" name="usuario" required autofocus>
-            </p>
-            <p>
-                <label for="mail">Correo:</label><br>
-                <input type="email" id="mail" name="mail">
             </p>
             <p>
                 <label for="pass">Contraseña:</label><br>
@@ -54,16 +50,35 @@
 
     <script src="../js/comun.js"></script>
     <script>
-        pintarMenu("../", "");
-        pintarBarraSesion("../");
+    pintarMenu("../", "");
+    pintarBarraSesion("../");
 
-        document.getElementById("form-signup").addEventListener("submit", function (Evento) {
-            Evento.preventDefault();
-            const Nombre = document.getElementById("usuario").value.trim();
-            if (!Nombre) return;
-            iniciarSesion(Nombre);
-            window.location.href = "../usuario/perfil.html";
-        });
-    </script>
+    document.getElementById("form-signup").addEventListener("submit", async function (Evento) {
+        Evento.preventDefault();
+
+        const Nombre = document.getElementById("usuario").value.trim();
+        const Password = document.getElementById("pass").value;
+
+        if (!Nombre || !Password) return;
+
+        const Boton = this.querySelector("button");
+        Boton.disabled = true;
+        Boton.textContent = "Creando cuenta...";
+
+        try {
+            await registrarCuenta(Nombre, Password);
+
+            alert("Cuenta creada correctamente. Ya puedes iniciar sesión.");
+
+            window.location.href = "signin.html";
+
+        } catch (Error) {
+            alert(Error.message);
+
+            Boton.disabled = false;
+            Boton.textContent = "Crear cuenta";
+        }
+    });
+</script>
 </body>
 </html>

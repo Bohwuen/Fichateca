@@ -18,7 +18,7 @@
 
     <main class="contenedor">
         <h1>Iniciar sesión</h1>
-        <p><em>(Login ficticio: cualquier nombre sirve. Se guarda en tu navegador.)</em></p>
+        <p>Accede a tu cuenta de Fichateca.</p>
 
         <form id="form-signin">
             <p>
@@ -53,12 +53,26 @@
         pintarMenu("../", "");
         pintarBarraSesion("../");
 
-        document.getElementById("form-signin").addEventListener("submit", function (Evento) {
+        document.getElementById("form-signin").addEventListener("submit", async function (Evento) {
             Evento.preventDefault();
+
             const Nombre = document.getElementById("usuario").value.trim();
-            if (!Nombre) return;
-            iniciarSesion(Nombre);
-            window.location.href = "../usuario/perfil.html";
+            const Password = document.getElementById("pass").value;
+
+            if (!Nombre || !Password) return;
+
+            const Boton = this.querySelector("button");
+            Boton.disabled = true;
+            Boton.textContent = "Accediendo...";
+
+            try {
+                await iniciarSesion(Nombre, Password);
+                window.location.href = "../usuario/perfil.html";
+            } catch (Error) {
+                alert(Error.message);
+                Boton.disabled = false;
+                Boton.textContent = "Entrar";
+            }
         });
     </script>
 </body>

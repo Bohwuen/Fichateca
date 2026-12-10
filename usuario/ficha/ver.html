@@ -117,7 +117,7 @@
     <script src="../../js/csv.js"></script>
     <script src="../../js/motor.js"></script>
     <script>
-    document.addEventListener("DOMContentLoaded", function () {
+    document.addEventListener("DOMContentLoaded", async function () {
         exigirSesion("../../login/signin.html");
         pintarMenu("../../", "");
         pintarBarraSesion("../../");
@@ -130,13 +130,23 @@
             return;
         }
 
-        const Ficha = obtenerFicha(IdFicha);
+        const Ficha = await obtenerFicha(IdFicha);
+
+        console.log("Resultado de obtenerFicha:", Ficha);
+        console.log("Tipo de resultado:", typeof Ficha);
+
         if (!Ficha) {
-            document.getElementById("aviso").innerHTML = '<p class="aviso-error">No se ha encontrado la ficha.</p>';
+            document.getElementById("aviso").innerHTML =
+                '<p class="aviso-error">No se ha encontrado la ficha.</p>';
             return;
         }
 
+        console.log("Datos de la ficha:", JSON.stringify(Ficha, null, 2));
+        console.log("Ficha.actual:", Ficha.actual);
+        console.log("Propiedades de la ficha:", Object.keys(Ficha));
+
         document.getElementById("titulo-pagina").textContent = "Ficha de " + (Ficha.nombre || "Personaje");
+        document.getElementById("aviso").textContent = "Ficha cargada correctamente: " + Ficha.nombre;
 
         // Cargar datos básicos
         document.getElementById("nombre").value = Ficha.nombre || "";

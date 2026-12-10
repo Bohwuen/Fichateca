@@ -280,12 +280,23 @@ function obtenerFichasRemotas() {
     });
 }
 
+
 async function enviarOperacionFichas(Operacion) {
+    const Sesion = obtenerSesion();
+
+    if (!Sesion || !Sesion.token) {
+        throw new Error("Debes iniciar sesión para realizar esta acción.");
+    }
+
     const Respuesta = await fetch(URL_API_FICHAS, {
         method: "POST",
-        body: JSON.stringify(Operacion),
+        body: JSON.stringify({
+            ...Operacion,
+            token: Sesion.token
+        }),
         headers: { "Content-Type": "text/plain;charset=utf-8" }
     });
+
     if (!Respuesta.ok) {
         throw new Error("Google Sheets respondió con el estado " + Respuesta.status + ".");
     }
@@ -296,13 +307,16 @@ async function enviarOperacionFichas(Operacion) {
     } catch (Error) {
         throw new Error("Google Sheets devolvió una respuesta de guardado no válida.");
     }
+
     if (!Resultado || Resultado.ok !== true) {
         throw new Error(Resultado && Resultado.error
             ? Resultado.error
             : "Google Sheets no pudo completar la operación.");
     }
+
     return Resultado;
 }
+
 
 /**
  * Guarda o actualiza una ficha compartida y devuelve su id.

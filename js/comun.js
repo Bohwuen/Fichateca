@@ -2,31 +2,167 @@
    FICHATECA - Utilidades comunes
    ========================================================= */
 
+
 // -----------------------------------------------------------
-// LOGIN FICTICIO (localStorage)
+// AUTENTICACIÓN REAL (Google Apps Script)
 // -----------------------------------------------------------
 
-const ClaveSesion = "fichateca_usuario";
+const URL_API_AUTENTICACION = "https://script.google.com/macros/s/AKfycbxoSVZeRW_MrbNUZ0DOm6SoWfDuoCKQx4bMbF4B5sgZsIDmrPjLuauSAU7a1-pH-gsNzw/exec";
 
-/**
- * Devuelve el nombre del usuario logueado, o null si no hay sesión.
- */
+const ClaveSesion = "fichateca_sesion";
+
+// -----------------------------------------------------------
+// OBTENER SESIÓN
+// -----------------------------------------------------------
+
+function obtenerSesion() {
+    try {
+        return JSON.parse(localStorage.getItem(ClaveSesion));
+    } catch (Error) {
+        return null;
+    }
+}
+
 function obtenerUsuario() {
-    return localStorage.getItem(ClaveSesion);
+    const Sesion = obtenerSesion();
+    return Sesion ? Sesion.usuario : null;
 }
 
-/**
- * Guarda el usuario en sesión.
- */
-function iniciarSesion(Nombre) {
-    localStorage.setItem(ClaveSesion, Nombre);
+function obtenerRol() {
+    const Sesion = obtenerSesion();
+    return Sesion ? Sesion.rol : null;
 }
 
-/**
- * Cierra la sesión.
- */
-function cerrarSesion() {
-    localStorage.removeItem(ClaveSesion);
+// -----------------------------------------------------------
+// COMUNICACIÓN CON GOOGLE APPS SCRIPT
+// -----------------------------------------------------------
+
+async function enviarSolicitudAPI(Accion, Datos = {}) {
+
+    const Respuesta = await fetch(URL_API_AUTENTICACION, {
+        method: "POST",
+        headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+        },
+        body: JSON.stringify({
+            accion: Accion,
+            ...Datos
+        })
+    });
+
+    const Resultado = await Respuesta.json();
+
+    if (!Resultado.ok) {
+        throw new Error(Resultado.error || "Error de autenticación.");
+    }
+
+    return Resultado;
+}
+
+// -----------------------------------------------------------
+// REGISTRAR CUENTA
+// -----------------------------------------------------------
+
+async function registrarCuenta(Nombre, Password) {
+
+    return await enviarSolicitudAPI("registro", {
+        usuario: Nombre,
+        password: Password
+    });
+}
+
+// -----------------------------------------------------------
+// INICIAR SESIÓN
+// -----------------------------------------------------------
+
+async function iniciarSesion(Nombre, Password) {
+
+    const Resultado = await enviarSolicitudAPI("login", {
+        usuario: Nombre,
+        password: Password
+    });
+
+    const Sesion = {
+        token: Resultado.token,
+        usuario: Resultado.usuario,
+        rol: Resultado.rol,
+        caducidad: Resultado.caducidad
+    };
+
+    localStorage.setItem(
+        ClaveSesion,
+        JSON.stringify(Sesion)
+    );
+
+    return Resultado;
+}
+
+// -----------------------------------------------------------
+// VALIDAR SESIÓN CON EL SERVIDOR
+// -----------------------------------------------------------
+
+async function validarSesion() {
+
+    const Sesion = obtenerSesion();
+
+    if (!Sesion || !Sesion.token) {
+        return false;
+    }
+
+    try {
+        const Resultado = await enviarSolicitudAPI("validar", {
+            token: Sesion.token
+        });
+
+        Sesion.usuario = Resultado.usuario;
+        Sesion.rol = Resultado.rol;
+
+        localStorage.setItem(
+            ClaveSesion,
+            JSON.stringify(Sesion)
+        );
+
+        return true;
+
+    } catch (Error) {
+        localStorage.removeItem(ClaveSesion);
+        return false;
+    }
+}
+
+// -----------------------------------------------------------
+// CERRAR SESIÓN
+// -----------------------------------------------------------
+
+async function cerrarSesion() {
+
+    const Sesion = obtenerSesion();
+
+    try {
+        if (Sesion && Sesion.token) {
+            await enviarSolicitudAPI("logout", {
+                token: Sesion.token
+            });
+        }
+    } finally {
+        localStorage.removeItem(ClaveSesion);
+    }
+}
+
+// -----------------------------------------------------------
+// EXIGIR SESIÓN
+// -----------------------------------------------------------
+
+async function exigirSesion(RutaLogin = "login/signin.html") {
+
+    const Valida = await validarSesion();
+
+    if (!Valida) {
+        window.location.href = RutaLogin;
+        return false;
+    }
+
+    return true;
 }
 
 /**
@@ -69,25 +205,39 @@ function exigirSesion(RutaLogin = "login/signin.html") {
  *  - Nombre + botón cerrar sesión si lo hay
  * @param {string} rutaBase - prefijo relativo a la raíz del proyecto ("" en raíz, "../" en subcarpetas)
  */
+
 function pintarBarraSesion(RutaBase = obtenerRutaBase()) {
+
     const Cont = document.getElementById("barra-sesion");
     if (!Cont) return;
 
     const Usuario = obtenerUsuario();
 
     if (Usuario) {
+
         Cont.innerHTML =
-            `<span>Hola, <a href="${RutaBase}usuario/perfil.html">${Usuario}</a></span>` +
+            `<span>Hola, <a href="${RutaBase}usuario/perfil.html">${escapar(Usuario)}</a></span>` +
             `<a href="#" id="btn-cerrar-sesion">Cerrar sesión</a>`;
-        document.getElementById("btn-cerrar-sesion").addEventListener("click", (Evento) => {
-            Evento.preventDefault();
-            cerrarSesion();
-            window.location.href = RutaBase + "index.html";
-        });
+
+        document.getElementById("btn-cerrar-sesion")
+            .addEventListener("click", async (Evento) => {
+
+                Evento.preventDefault();
+
+                try {
+                    await cerrarSesion();
+                } finally {
+                    window.location.href = RutaBase + "index.html";
+                }
+            });
+
     } else {
-        Cont.innerHTML = `<a href="${RutaBase}login/signin.html">Inicia sesión</a>`;
+
+        Cont.innerHTML =
+            `<a href="${RutaBase}login/signin.html">Inicia sesión</a>`;
     }
 }
+
 
 // -----------------------------------------------------------
 // NAVEGACIÓN
