@@ -1,0 +1,50 @@
+
+/* =========================================================
+   FICHATECA - Administración
+   ========================================================= */
+
+.tabla-administracion {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    background: var(--color-fondo-panel, #ffffff);
+}
+
+.tabla-administracion th,
+.tabla-administracion td {
+    padding: 12px;
+    border: 1px solid #ccc;
+    text-align: left;
+}
+
+.tabla-administracion th {
+    background: #e9e9e9;
+    font-weight: bold;
+}
+
+.tabla-administracion select {
+    width: 100%;
+    padding: 7px;
+    box-sizing: border-box;
+}
+
+.tabla-administracion button {
+    padding: 8px 14px;
+    cursor: pointer;
+}
+
+.tabla-administracion button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+#mensaje {
+    margin: 15px 0;
+    color: #b00020;
+    font-weight: bold;
+}
+
+#contenedorFichas {
+    width: 100%;
+    overflow-x: auto;
+}

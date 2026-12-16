@@ -170,6 +170,22 @@ function calcularBonos(Ficha) {
         });
     });
 
+    // Bonos de elección (profesiones, etc.)
+    if (Ficha.bonosEleccion && typeof Ficha.bonosEleccion === "object") {
+        Object.keys(Ficha.bonosEleccion).forEach(Clave => {
+            const Valor = Ficha.bonosEleccion[Clave];
+            if (Array.isArray(Valor)) {
+                // Si es una lista de IDs (profesiones), no es una columna de atributo.
+                // Se gestiona en la tabla de profesiones, no aquí.
+                return;
+            }
+            const Numero = parseInt(Valor, 10);
+            if (!isNaN(Numero)) {
+                Acumulado[Clave] = (Acumulado[Clave] || 0) + Numero;
+            }
+        });
+    }
+
     return Acumulado;
 }
 
@@ -449,4 +465,33 @@ function velocidadDe(Ficha) {
     }
 
     return 0;
+}
+
+
+// -----------------------------------------------------------
+// ADMINISTRACIÓN DE FICHAS
+// -----------------------------------------------------------
+
+async function obtenerFichasAdministracion() {
+    const Resultado = await enviarOperacionFichas({
+        action: "admin_list"
+    });
+
+    return Resultado.fichas || [];
+}
+
+async function obtenerUsuariosAdministracion() {
+    const Resultado = await enviarOperacionFichas({
+        action: "admin_users"
+    });
+
+    return Resultado.usuarios || [];
+}
+
+async function asignarPropietarioFicha(Id, PropietarioId) {
+    return await enviarOperacionFichas({
+        action: "admin_assign",
+        id: Id,
+        propietarioId: PropietarioId || ""
+    });
 }

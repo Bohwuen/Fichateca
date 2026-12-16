@@ -2797,8 +2797,8 @@
                     if (Sel.value) Elegidas.push(Sel.value);
                 });
 
-                    console.log("🔵 Click Aceptar. Elegidas:", Elegidas);
-                    console.log("🔵 EleccionPendiente:", EleccionPendiente);
+                console.log("🔵 Click Aceptar. Elegidas:", Elegidas);
+                console.log("🔵 EleccionPendiente:", EleccionPendiente);
 
                 if (Elegidas.length !== EleccionPendiente.cantidad) {
                     alert("Debes elegir exactamente " + EleccionPendiente.cantidad + " profesión(es).");
@@ -2807,6 +2807,19 @@
 
                 if (!Ficha.bonosEleccion) Ficha.bonosEleccion = {};
                 Ficha.bonosEleccion.profesiones = Elegidas;
+
+                // ✅ NUEVO: materializar las profesiones elegidas en Ficha.profesiones
+                if (!Ficha.profesiones) Ficha.profesiones = [];
+                Elegidas.forEach(IdProfesion => {
+                    const YaExiste = Ficha.profesiones.some(P => P.id === IdProfesion);
+                    if (!YaExiste) {
+                        Ficha.profesiones.push({
+                            id: IdProfesion,
+                            valor: 0,
+                            auto: true
+                        });
+                    }
+                });
 
                 cerrarModalProfesiones();
                 pintarListaDinamica("profesiones");
@@ -4028,6 +4041,7 @@
                 });
             });
         }
+
         function sumarListaDinamica(Grupo, Indice) {
             const Configuracion = ListasDinamicas[Grupo];
             const Entrada = Ficha[Grupo][Indice];
