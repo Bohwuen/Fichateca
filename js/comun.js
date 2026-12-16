@@ -75,6 +75,8 @@ async function registrarCuenta(Nombre, Password) {
 // INICIAR SESIÓN
 // -----------------------------------------------------------
 
+
+
 async function iniciarSesion(Nombre, Password) {
 
     const Resultado = await enviarSolicitudAPI("login", {
@@ -84,6 +86,7 @@ async function iniciarSesion(Nombre, Password) {
 
     const Sesion = {
         token: Resultado.token,
+        id: Resultado.id,
         usuario: Resultado.usuario,
         rol: Resultado.rol,
         caducidad: Resultado.caducidad
