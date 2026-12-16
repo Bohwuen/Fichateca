@@ -171,20 +171,20 @@ function calcularBonos(Ficha) {
     });
 
     // Bonos de elección (profesiones, etc.)
-    if (Ficha.bonosEleccion && typeof Ficha.bonosEleccion === "object") {
-        Object.keys(Ficha.bonosEleccion).forEach(Clave => {
-            const Valor = Ficha.bonosEleccion[Clave];
-            if (Array.isArray(Valor)) {
-                // Si es una lista de IDs (profesiones), no es una columna de atributo.
-                // Se gestiona en la tabla de profesiones, no aquí.
-                return;
-            }
-            const Numero = parseInt(Valor, 10);
-            if (!isNaN(Numero)) {
-                Acumulado[Clave] = (Acumulado[Clave] || 0) + Numero;
-            }
-        });
-    }
+        if (Ficha.bonosEleccion && typeof Ficha.bonosEleccion === "object") {
+            Object.keys(Ficha.bonosEleccion).forEach(Clave => {
+                const Valor = Ficha.bonosEleccion[Clave];
+                if (Array.isArray(Valor)) {
+                    // Si es una lista de IDs (profesiones), no es una columna de atributo.
+                    // Se gestiona en la tabla de profesiones, no aquí.
+                    return;
+                }
+                const Numero = parseInt(Valor, 10);
+                if (!isNaN(Numero)) {
+                    Acumulado[Clave] = (Acumulado[Clave] || 0) + Numero;
+                }
+            });
+        }
 
     return Acumulado;
 }

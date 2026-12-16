@@ -2784,9 +2784,15 @@
                         document.getElementById("raza").value = "";
                     }
                 }
-                cerrarModalProfesiones();
                 actualizarRacialesEspeciales();
                 pintarTodasTablas();
+                console.log("🔵 Voy a cerrar modal");
+                cerrarModalProfesiones();
+                    console.log("🔵 Tras cerrarModalProfesiones, EleccionPendiente:", EleccionPendiente);
+                    pintarListaDinamica("profesiones");
+                    console.log("🔵 Tras pintarListaDinamica, EleccionPendiente:", EleccionPendiente);
+                    pintarTodasTablas();
+                    console.log("🔵 Tras pintarTodasTablas, EleccionPendiente:", EleccionPendiente);
             });
 
             document.getElementById("modal-profesiones-aceptar").addEventListener("click", () => {
@@ -3006,8 +3012,14 @@
         }
 
         function cerrarModalProfesiones() {
-            document.getElementById("modal-profesiones").style.display = "none";
-            EleccionPendiente = null;
+            console.log("🔵 cerrarModalProfesiones. EleccionPendiente antes:", EleccionPendiente);
+            try {
+                document.getElementById("modal-profesiones").style.display = "none";
+                EleccionPendiente = null;
+                console.log("🔵 cerrarModalProfesiones. EleccionPendiente después:", EleccionPendiente);
+            } catch (Error) {
+                console.error("🔴 Error en cerrarModalProfesiones:", Error);
+            }
         }
 
 
@@ -3884,12 +3896,19 @@
 
         // Devuelve la columna de bonos que corresponde a una opción (id).
         // Busca el campo `columna_bono` en el CSV correspondiente.
-        function columnaBonoDe(IdOpcion, OpcionesCsv) {
+        function columnaBonoDe(IdOpcion, OpcionesCsv, BonosActuales) {
             if (!IdOpcion || !OpcionesCsv) return null;
             const Opcion = OpcionesCsv.find(Elemento => Elemento.id === IdOpcion);
             if (!Opcion) return null;
-            // Devolvemos el nombre "humanizado" para que coincida con las claves de bonos
-            return (Opcion.columna_bono || Opcion.nombre || "").replace(/_/g, "_");
+            const Nombre = Opcion.columna_bono || Opcion.nombre || "";
+            if (BonosActuales) {
+                for (const Columna in BonosActuales) {
+                    if (normalizarNombre(Columna) === normalizarNombre(Nombre)) {
+                        return Columna;
+                    }
+                }
+            }
+            return Nombre;
         }
 
         // ---------------------------------------------------
@@ -3901,41 +3920,50 @@
             conocimientos:    { contenedor: "lista-conocimientos", campoCsv: "conocimientos",    idPool: "pco", coste: Costes.conocimiento, maximo: 5, etiqueta: "Conocimiento" }
         };
 
-        function bonosParaLista(Grupo) {
-            const Configuracion = ListasDinamicas[Grupo];
-            if (!Configuracion || !Datos) return [];
+    function bonosParaLista(Grupo) {
+        const Configuracion = ListasDinamicas[Grupo];
+        if (!Configuracion || !Datos) return [];
 
-            const Opciones = Datos[Configuracion.campoCsv] || [];
-            const Bonos = calcularBonos(Ficha);
-            const Resultado = [];
+        const Opciones = Datos[Configuracion.campoCsv] || [];
+        const Bonos = calcularBonos(Ficha);
+        const Mapa = new Map();
 
-            Opciones.forEach(Opcion => {
-                let Valor = 0;
-                for (const Columna in Bonos) {
-                    if (normalizarNombre(Columna) === normalizarNombre(Opcion.columna_bono || Opcion.nombre)) {
-                        Valor += Bonos[Columna];
-                        break;
-                    }
-                }
-                if (Valor !== 0) {
-                    Resultado.push({ id: Opcion.id, nombre: Opcion.nombre, valor: Valor });
-                }
-            });
-
-            // ⚠️ ESTE BLOQUE ES EL QUE FALTA PROBABLEMENTE
-            if (Grupo === "profesiones" && Ficha.bonosEleccion && Ficha.bonosEleccion.profesiones) {
-                Ficha.bonosEleccion.profesiones.forEach(IdProf => {
-                    const Opcion = Opciones.find(O => O.id === IdProf);
-                    if (Opcion) {
-                        Resultado.push({ id: Opcion.id, nombre: Opcion.nombre, valor: 1 });
-                    }
-                });
+        function acumular(Id, Nombre, Valor) {
+            if (!Id || !Valor) return;
+            const Previa = Mapa.get(Id);
+            if (Previa) {
+                Previa.valor += Valor;
+            } else {
+                Mapa.set(Id, { id: Id, nombre: Nombre, valor: Valor });
             }
-
-            return Resultado;
         }
 
-        function pintarListaDinamica(NombreGrupo) {
+        Opciones.forEach(Opcion => {
+            let Valor = 0;
+            for (const Columna in Bonos) {
+                if (normalizarNombre(Columna) === normalizarNombre(Opcion.columna_bono || Opcion.nombre)) {
+                    Valor += Bonos[Columna];
+                    break;
+                }
+            }
+            if (Valor !== 0) {
+                acumular(Opcion.id, Opcion.nombre, Valor);
+            }
+        });
+
+        if (Grupo === "profesiones" && Ficha.bonosEleccion && Ficha.bonosEleccion.profesiones) {
+            Ficha.bonosEleccion.profesiones.forEach(IdProf => {
+                const Opcion = Opciones.find(O => O.id === IdProf);
+                if (Opcion) {
+                    acumular(Opcion.id, Opcion.nombre, 1);
+                }
+            });
+        }
+
+        return Array.from(Mapa.values());
+    }   
+
+    function pintarListaDinamica(NombreGrupo) {
             const Configuracion = ListasDinamicas[NombreGrupo];
             const Contenedor = document.getElementById(Configuracion.contenedor);
             if (!Contenedor) return;
