@@ -388,7 +388,8 @@ function fichaEnBlanco() {
         pt: PtInicial,
         pools: {
             pa: 5, pd: 2, ph: 10, phm: 1,
-            pmye: 3, pha: 5, ppo: 2, pco: 5
+            pmye: 3, pha: 5, ppo: 2, pco: 5,
+            magiaPrestada: false
         },
         atributos: {
             vigor: 1, destreza: 1, inteligencia: 1, voluntad: 1,

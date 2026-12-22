@@ -2407,6 +2407,9 @@
             if (!Ficha.conocimientos || Ficha.conocimientos.length === 0) {
                 Ficha.conocimientos = [];
             }
+            if (Ficha.pools.magiaPrestada === undefined) {
+                Ficha.pools.magiaPrestada = (Ficha.pools.phm === 0 && Ficha.pools.pha > 5);
+            }
 
             document.getElementById("nombre").value       = Ficha.nombre || "";
             document.getElementById("apellidos").value    = Ficha.apellidos || "";
@@ -2715,20 +2718,26 @@
                     return;
                 }
 
+                if (Ficha.pools.magiaPrestada) return; // ya está prestado, no prestar dos veces
+
                 document.getElementById("phm").value = PhmActual - 1;
                 const PhaActual = parseInt(document.getElementById("pha").value, 10);
                 document.getElementById("pha").value = PhaActual + 1;
+                Ficha.pools.magiaPrestada = true;
                 sincronizarPools();
                 pintarTodasTablas();
             });
 
             document.getElementById("btn-con-magia").addEventListener("click", () => {
+                if (!Ficha.pools.magiaPrestada) return; // no hay nada que devolver
+
                 const PhaActual = parseInt(document.getElementById("pha").value, 10);
-                if (PhaActual <= 5) return;
+                if (PhaActual <= 0) return; // seguridad: no dejar pha en negativo
 
                 document.getElementById("pha").value = PhaActual - 1;
                 const PhmActual = parseInt(document.getElementById("phm").value, 10);
                 document.getElementById("phm").value = PhmActual + 1;
+                Ficha.pools.magiaPrestada = false;
                 sincronizarPools();
                 pintarTodasTablas();
             });
