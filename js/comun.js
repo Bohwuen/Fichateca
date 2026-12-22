@@ -338,3 +338,39 @@ function enlazarModalPdf() {
 
 // Llamar automáticamente cuando el DOM esté listo
 document.addEventListener("DOMContentLoaded", enlazarModalPdf);
+
+// ---------------------------------------------------
+// NORMALIZACIÓN DE NOMBRES
+// ---------------------------------------------------
+function normalizarNombre(Texto) {
+    return Texto
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/\s+/g, "_")
+        .replace(/[^a-z0-9_]/g, "");
+}
+
+function bonoDeColumna(NombreColumna, Bonos) {
+    if (!NombreColumna || !Bonos) return 0;
+    const Buscado = normalizarNombre(NombreColumna);
+    for (const Clave in Bonos) {
+        if (normalizarNombre(Clave) === Buscado) {
+            return Number(Bonos[Clave]) || 0;
+        }
+    }
+    return 0;
+}
+
+function humanizarColumna(Texto) {
+    if (!Texto) return "";
+    const Correcciones = {
+        "subterfugio": "Engañar"
+    };
+    const Base = String(Texto)
+        .replace(/_/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .replace(/\b\w/g, Letra => Letra.toUpperCase());
+    return Correcciones[Base.toLowerCase()] || Base;
+}

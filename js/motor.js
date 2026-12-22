@@ -96,10 +96,11 @@ function calcularBonos(Ficha) {
 
     function sumar(Filas) {
         Filas.forEach(Fila => {
-            const Columna = Fila.columna;
+            const Columna = normalizarNombre(Fila.columna);
             const Valor = parseInt(Fila.valor, 10);
             if (!Columna || isNaN(Valor)) return;
-            Acumulado[Columna] = (Acumulado[Columna] || 0) + Valor;
+            const Clave = normalizarNombre(Columna);
+                Acumulado[Clave] = (Acumulado[Clave] || 0) + Valor;
         });
     }
 
@@ -152,7 +153,7 @@ function calcularBonos(Ficha) {
                     10
                 );
                 if (Fuente === "mana" && !isNaN(ValorFuente)) {
-                    Acumulado.Mana = (Acumulado.Mana || 0) + ValorFuente;
+                    Acumulado[normalizarNombre("Mana")] = (Acumulado[normalizarNombre("Mana")] || 0) + ValorFuente;
                 }
                 return;
             }
@@ -166,7 +167,8 @@ function calcularBonos(Ficha) {
             const Valor = parseInt(Variables.X || (Coincidencia && Coincidencia[2]), 10);
             const Columna = ColumnasAtributo[Cualidad];
             if (!Columna || isNaN(Valor)) return;
-            Acumulado[Columna] = (Acumulado[Columna] || 0) + Valor;
+            const Clave = normalizarNombre(Columna);
+                Acumulado[Clave] = (Acumulado[Clave] || 0) + Valor;
         });
     });
 
@@ -181,7 +183,8 @@ function calcularBonos(Ficha) {
                 }
                 const Numero = parseInt(Valor, 10);
                 if (!isNaN(Numero)) {
-                    Acumulado[Clave] = (Acumulado[Clave] || 0) + Numero;
+                    const ClaveNorm = normalizarNombre(Clave);
+                        Acumulado[ClaveNorm] = (Acumulado[ClaveNorm] || 0) + Numero;
                 }
             });
         }
@@ -402,7 +405,8 @@ function fichaEnBlanco() {
             atletismo: 0, sigilo: 0, juego_de_manos: 0,
             subsistencia: 0, acrobacias: 0, buscar: 0, alerta: 0,
             aprendizaje: 0, interpretacion: 0, subterfugio: 0,
-            trato_con_animales: 0, intimidacion: 0, diplomacia: 0
+            trato_con_animales: 0, intimidacion: 0, diplomacia: 0,
+            perspicacia: 0
         },
         magia: {
             taumaturgia: 0, fe: 0, espiritualidad: 0, naturaleza: 0, caos: 0
@@ -495,4 +499,40 @@ async function asignarPropietarioFicha(Id, PropietarioId) {
         id: Id,
         propietarioId: PropietarioId || ""
     });
+}
+
+/**
+ * Devuelve el cupo máximo de seguidores según la clase de la ficha.
+ */
+function maxSeguidoresDe(Ficha) {
+    const Base = 5;
+    if (!Ficha || !Ficha.clase) return Base;
+
+    const Extras = {
+        brujo: 5,
+        cazador: 3,
+    };
+
+    return Base + (Extras[Ficha.clase] || 0);
+}
+
+/**
+ * Devuelve el máximo de puntos base para una habilidad según el nivel.
+ * Nivel 1: 3. Cada nivel extra sube el tope en 1, hasta un máximo de 5 (o el que quieras).
+ */
+function maxBaseHabilidad(Ficha) {
+    const Nivel = (Ficha && Ficha.nivel) ? parseInt(Ficha.nivel, 10) || 1 : 1;
+    const Tope = Math.min(3 + (Nivel - 1), 5);
+    // Si es ficha nueva (sin id) y nivel 1, tope 3
+    if (!Ficha.id && Nivel === 1) return 3;
+    return Tope;
+}
+
+function maxBaseHabilidad(Ficha) {
+    const Nivel = (Ficha && Ficha.nivel) ? parseInt(Ficha.nivel, 10) || 1 : 1;
+    return Math.min(3 + (Nivel - 1), 5);
+}
+
+function esTopePorNivel(Ficha, ValorActual) {
+    return ValorActual >= maxBaseHabilidad(Ficha) && ValorActual < 5;
 }

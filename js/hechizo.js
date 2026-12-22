@@ -36,14 +36,25 @@ document.addEventListener("DOMContentLoaded", function () {
     let enviando = false;
 
     // 1. Cargar los datos de los CSVs
+    window.EstadosDisponibles = null;
     cargarDatosMotor().then(() => {
         datosListos = true;
 
         // Rellenar los desplegables
         rellenarSelect(".hw-escuela", Datos.escuelas, "id", "nombre");
         rellenarSelect(".hw-rango", Datos.rangosHechizo, "id", "nombre");
-
+        
         enlazar();
+
+        cargarCatalogoEstados().then(estados => {
+            window.EstadosDisponibles = estados;
+            refrescar();
+        }).catch(error => {
+            window.EstadosDisponibles = [];
+            console.error("Error al cargar estados:", error);
+            refrescar();
+        });
+        
         refrescar();
     }).catch(err => {
         console.error("Error al cargar los datos:", err);
@@ -311,7 +322,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 setTimeout(() => {
                     enviando = false;
-                    btn.textContent = "Enviar a Google Sheets";
+                    btn.textContent = "Guardar";
                     btn.disabled = false;
                 }, 2000);
             } else {
@@ -322,7 +333,7 @@ document.addEventListener("DOMContentLoaded", function () {
             alert("No se pudo guardar: " + err.message);
             enviando = false;
             btn.disabled = false;
-            btn.textContent = "Enviar a Google Sheets";
+            btn.textContent = "Guardar";
             mensaje.textContent = "Error al guardar.";
             mensaje.className = "hw-mensaje aviso-error";
         }

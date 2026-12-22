@@ -161,7 +161,7 @@
                     <pre class="ob-preview"></pre>
 
                     <p>
-                        <button type="button" class="btn-enviar" disabled>Enviar a Google Sheets</button>
+                        <button type="button" class="btn-enviar" disabled>Guardar</button>
                         <button type="button" class="btn-resetear">🔄 Resetear</button>
                     </p>
                     <p class="ob-envio-estado" role="status"></p>
@@ -308,7 +308,7 @@
                 <pre class="ar-preview"></pre>
 
                 <p>
-                    <button type="button" class="btn-ar-enviar" disabled>Enviar a Google Sheets</button>
+                    <button type="button" class="btn-ar-enviar" disabled>Guardar</button>
                     <button type="button" class="btn-ar-resetear">🔄 Resetear</button>
                 </p>
                 <p class="ar-envio-estado" role="status"></p>
@@ -458,7 +458,7 @@
             <pre class="aw-preview"></pre>
 
             <p>
-                <button type="button" class="btn-aw-enviar" disabled>Enviar a Google Sheets</button>
+                <button type="button" class="btn-aw-enviar" disabled>Guardar</button>
                 <button type="button" class="btn-aw-resetear">🔄 Resetear</button>
             </p>
             <p class="aw-envio-estado" role="status"></p>
@@ -627,7 +627,7 @@
                 objeto.sonidoSoltar = e.target.value;
             });
 
-            // Botón enviar a Google Sheets
+            // Botón Guardar
             document.querySelector(".btn-enviar").addEventListener("click", () => {
                 enviarAGoogleSheets(objeto, Datos.efectosObjetos, ".btn-enviar", ".ob-envio-estado");
             });
@@ -982,7 +982,7 @@
                 estado.textContent = "Guardado correctamente en Google Sheets.";
                 setTimeout(() => {
                     delete btn.dataset.enviado;
-                    btn.textContent = "Enviar a Google Sheets";
+                    btn.textContent = "Guardar";
                     actualizarEstadoEnvio(selectorBoton, selectorEstado, modelo, calcularBalance(modelo, csvEfectos));
                 }, 2000);
             } catch (error) {
@@ -992,7 +992,7 @@
                 btn.textContent = "❌ Error";
                 estado.textContent = "No se pudo enviar: " + error.message;
                 setTimeout(() => {
-                    btn.textContent = "Enviar a Google Sheets";
+                    btn.textContent = "Guardar";
                 }, 2000);
             }
         }

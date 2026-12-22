@@ -759,10 +759,11 @@
             { id: "alerta",              nombre: "Alerta" },
             { id: "aprendizaje",         nombre: "Aprendizaje" },
             { id: "interpretacion",      nombre: "Interpretación" },
-            { id: "subterfugio",         nombre: "Subterfugio" },
+            { id: "subterfugio",         nombre: "Engañar" },
             { id: "trato_con_animales",  nombre: "Trato con animales" },
             { id: "intimidacion",        nombre: "Intimidación" },
-            { id: "diplomacia",          nombre: "Diplomacia" }
+            { id: "diplomacia",          nombre: "Diplomacia" },
+            { id: "perspicacia",         nombre: "Perspicacia" }
         ];  
 
         const Magia = [
@@ -775,7 +776,6 @@
 
         const MaxArmasHab = 15;
         const MaxArmasReserva = 5;
-        const MaxSeguidores = 5;
         const MaxProfesiones = 6;
         const MaxMye = 8;
 
@@ -911,7 +911,7 @@
             if (!Estado.idFicha) Estado.idFicha = nuevoIdEntradaFicha("estado");
         });
         Ficha.seguidores = Array.isArray(Ficha.seguidores)
-            ? Ficha.seguidores.map(normalizarSeguidorFicha).filter(Boolean).slice(0, MaxSeguidores)
+            ? Ficha.seguidores.map(normalizarSeguidorFicha).filter(Boolean).slice(0, maxSeguidoresDe(Ficha))
             : [];
         pintarEquipamiento();
         pintarArmasReserva();
@@ -1985,9 +1985,12 @@
             const Contenedor = document.getElementById("lista-seguidores");
             const Contador = document.getElementById("contador-seguidores");
             const BotonAgregar = document.getElementById("btn-agregar-seguidor");
+            if (!Contenedor || !Contador || !BotonAgregar) return;
+
+            const Max = maxSeguidoresDe(Ficha);
             Contenedor.textContent = "";
-            Contador.textContent = Ficha.seguidores.length + " / " + MaxSeguidores;
-            BotonAgregar.disabled = Ficha.seguidores.length >= MaxSeguidores;
+            Contador.textContent = Ficha.seguidores.length + " / " + Max;
+            BotonAgregar.disabled = Ficha.seguidores.length >= Max;
 
             if (!Ficha.seguidores.length) {
                 agregarMensajeVacio(Contenedor, "No hay seguidores añadidos.");
@@ -2077,9 +2080,10 @@
                 ].join(" ")).includes(Consulta);
             });
             MensajeCatalogoSeguidores.className = "aviso-info";
-            MensajeCatalogoSeguidores.textContent = Ficha.seguidores.length >= MaxSeguidores
-                ? "Límite de " + MaxSeguidores + " seguidores alcanzado."
-                : Resultados.length + " criatura(s) encontrada(s).";
+                const Max = maxSeguidoresDe(Ficha);
+                    MensajeCatalogoSeguidores.textContent = Ficha.seguidores.length >= Max
+                        ? "Límite de " + Max + " seguidores alcanzado."
+                        : Resultados.length + " criatura(s) encontrada(s).";
 
             if (!Resultados.length) {
                 const Vacio = document.createElement("li");
@@ -2112,9 +2116,9 @@
                 const Agregar = document.createElement("button");
                 Agregar.type = "button";
                 Agregar.textContent = "Añadir";
-                Agregar.disabled = Ficha.seguidores.length >= MaxSeguidores;
+                Agregar.disabled = Ficha.seguidores.length >= Max;
                 Agregar.addEventListener("click", function () {
-                    if (Ficha.seguidores.length >= MaxSeguidores) return;
+                    if (Ficha.seguidores.length >= Max) return;
                     Ficha.seguidores.push({
                         idFicha: nuevoIdEntradaFicha("seguidor"),
                         criatura: JSON.parse(JSON.stringify(Criatura))
@@ -2123,7 +2127,7 @@
                     pintarResultadosSeguidores();
                     MensajeCatalogoSeguidores.textContent =
                         Criatura.nombre + " añadido (" + Ficha.seguidores.length + " / " +
-                        MaxSeguidores + ").";
+                        Max + ").";
                 });
                 Fila.appendChild(Agregar);
                 ListaResultadosSeguidores.appendChild(Fila);
@@ -2410,6 +2414,26 @@
             if (Ficha.pools.magiaPrestada === undefined) {
                 Ficha.pools.magiaPrestada = (Ficha.pools.phm === 0 && Ficha.pools.pha > 5);
             }
+            if (!Ficha.habilidades) Ficha.habilidades = {};
+            Habilidades.forEach(H => {
+                if (Ficha.habilidades[H.id] === undefined) Ficha.habilidades[H.id] = 0;
+            });
+            if (!Ficha.atributos) Ficha.atributos = {};
+            Atributos.forEach(A => {
+                if (Ficha.atributos[A.id] === undefined) Ficha.atributos[A.id] = 1;
+            });
+            if (!Ficha.defensas) Ficha.defensas = {};
+            Defensas.forEach(D => {
+                if (Ficha.defensas[D.id] === undefined) Ficha.defensas[D.id] = 0;
+            });
+            if (!Ficha.magia) Ficha.magia = {};
+            Magia.forEach(M => {
+                if (Ficha.magia[M.id] === undefined) Ficha.magia[M.id] = 0;
+            });
+            if (!Ficha.resistencias) Ficha.resistencias = {};
+            Resistencias.forEach(R => {
+                if (Ficha.resistencias[R.id] === undefined) Ficha.resistencias[R.id] = 0;
+            });
 
             document.getElementById("nombre").value       = Ficha.nombre || "";
             document.getElementById("apellidos").value    = Ficha.apellidos || "";
@@ -2496,7 +2520,7 @@
 
             Lista.forEach(Item => {
                 const ValorBase = Number(Valores[Item.id]) || 0;
-                const Bono = (Number(Bonos[nombreColumna(Item.id)]) || 0) +
+                const Bono = bonoDeColumna(nombreColumna(Item.id), Bonos) + (BonosEquipo[Item.id] || 0);
                     (BonosEquipo[Item.id] || 0);
                 const Total = ValorBase + Bono;
 
@@ -2550,6 +2574,7 @@
                 trato_con_animales: "Trato_con_animales",
                 intimidacion: "Intimidacion",
                 diplomacia: "Diplomacia",
+                perspicacia: "Perspicacia",   // ← añadir
 
                 // Magia
                 taumaturgia: "Taumaturgia",
@@ -2568,7 +2593,7 @@
                 res_naturaleza: "Resistencia_a_la_naturaleza",
                 res_luz: "Resistencia_a_la_luz"
             };
-            return Mapa[Id] || Id;
+            return normalizarNombre(Mapa[Id] || Id || "");
         }
         // ---------------------------------------------------
         // EVENTOS
@@ -2634,19 +2659,32 @@
                     const Id = Boton.dataset.id;
                     const Accion = Boton.dataset.accion;
 
+                    const Tope = maxBaseHabilidad(Ficha);
+
+                    function intentarSubir(Grupo, IdPool, CosteObj) {
+                        const Valor = Ficha[Grupo][Id] || 0;
+                        if (Valor >= Tope) {
+                            if (Valor < 5) {
+                                alert("Has alcanzado el máximo de puntos base para tu nivel (" + Tope + "). Sube de nivel para poder aumentar más.");
+                            }
+                            return;
+                        }
+                        sumarItem(Grupo, IdPool, CosteObj, Tope, Id);
+                    }
+
                     if (Tipo === "atributo") {
-                        if (Accion === "mas") sumarItem("atributos", "pa", Costes.atributo, 5, Id);
+                        if (Accion === "mas") intentarSubir("atributos", "pa", Costes.atributo);
                         else restarItem("atributos", "pa", Costes.atributo, Id);
                     } else if (Tipo === "defensa") {
-                        if (Accion === "mas") sumarItem("defensas", "pd", Costes.defensa, 5, Id);
+                        if (Accion === "mas") intentarSubir("defensas", "pd", Costes.defensa);
                         else restarItem("defensas", "pd", Costes.defensa, Id);
                     } else if (Tipo === "habilidad") {
-                        if (Accion === "mas") sumarItem("habilidades", "ph", Costes.habilidad, 5, Id);
+                        if (Accion === "mas") intentarSubir("habilidades", "ph", Costes.habilidad);
                         else restarItem("habilidades", "ph", Costes.habilidad, Id);
                     } else if (Tipo === "magia") {
-                        if (Accion === "mas") sumarItem("magia", "phm", Costes.magia, 5, Id);
+                        if (Accion === "mas") intentarSubir("magia", "phm", Costes.magia);
                         else restarItem("magia", "phm", Costes.magia, Id);
-                    } 
+                    }
 
                     pintarTodasTablas();
                 });
@@ -3781,14 +3819,14 @@
             const TBody = Tabla.querySelector("tbody");
 
             // 3. Pintar cada fila
-            const OpcionesMye = Datos ? Datos.magias : [];
-            const BonosActuales = calcularBonos(Ficha);
+                const OpcionesMye = Datos ? Datos.magias : [];
+                const BonosActuales = calcularBonos(Ficha);
 
-            Ficha.mye.forEach((Entrada, Indice) => {
-                const ValorBase = Entrada.valor || 0;
-                const NombreBono = columnaBonoDe(Entrada.id, OpcionesMye);
-                const Bono = NombreBono ? (BonosActuales[NombreBono] || 0) : 0;
-                const Total = ValorBase + Bono;
+                Ficha.mye.forEach((Entrada, Indice) => {
+                    const ValorBase = Entrada.valor || 0;
+                    const NombreBono = columnaBonoDe(Entrada.id, OpcionesMye);
+                    let Bono = bonoDeColumna(NombreBono, BonosActuales);
+                    const Total = ValorBase + Bono;
 
                 const FilaTabla = document.createElement("tr");
 
@@ -3840,9 +3878,17 @@
                 });
             });
         }    
+        
         function sumarMye(Indice) {
             const Entrada = Ficha.mye[Indice];
-            if (Entrada.valor >= 5) return;
+            const Tope = maxBaseHabilidad(Ficha);
+
+            if (Entrada.valor >= Tope) {
+                if (Entrada.valor < 5) {
+                    alert("Has alcanzado el máximo de puntos base para tu nivel (" + Tope + "). Sube de nivel para poder aumentar más.");
+                }
+                return;
+            }
 
             const Pool = parseInt(document.getElementById("pmye").value, 10);
             if (Pool > 0) {
@@ -3889,18 +3935,6 @@
 
             Entrada.valor--;
             pintarMye();
-        }
-    
-        // ---------------------------------------------------
-        // NORMALIZACIÓN DE NOMBRES
-        // ---------------------------------------------------
-        function normalizarNombre(Texto) {
-            return Texto
-                .toLowerCase()
-                .normalize("NFD")
-                .replace(/[\u0300-\u036f]/g, "")
-                .replace(/\s+/g, "_")
-                .replace(/[^a-z0-9_]/g, "");
         }
 
         // Devuelve la columna de bonos que corresponde a una opción (id).
@@ -4004,7 +4038,7 @@
             Ficha[NombreGrupo].forEach((Entrada, Indice) => {
                 const ValorBase = Entrada.valor || 0;
                 const NombreBono = columnaBonoDe(Entrada.id, Opciones);
-                let Bono = NombreBono ? (BonosActuales[NombreBono] || 0) : 0;
+                    let Bono = bonoDeColumna(NombreBono, BonosActuales);
 
                 // Bono extra por elección racial (profesiones)
                 if (NombreGrupo === "profesiones" && Ficha.bonosEleccion && Ficha.bonosEleccion.profesiones) {
@@ -4082,7 +4116,14 @@
         function sumarListaDinamica(Grupo, Indice) {
             const Configuracion = ListasDinamicas[Grupo];
             const Entrada = Ficha[Grupo][Indice];
-            if (Entrada.valor >= Configuracion.maximo) return;
+            const Tope = Math.min(Configuracion.maximo, maxBaseHabilidad(Ficha));
+
+            if (Entrada.valor >= Tope) {
+                if (Entrada.valor < Configuracion.maximo) {
+                    alert("Has alcanzado el máximo de puntos base para tu nivel (" + Tope + "). Sube de nivel para poder aumentar más.");
+                }
+                return;
+            }
 
             const Pool = parseInt(document.getElementById(Configuracion.idPool).value, 10);
             if (Pool > 0) {

@@ -28,10 +28,11 @@ const GUIDS_REALES = {
     "Alerta":              "05F1C282_16E7985A",
     "Aprendizaje":         "05F1C282_16E799A1",
     "Interpretación":      "05F1C282_16E79909",
-    "Subterfugio":         "05F1C282_18352E9D",
+    "Engañar":             "05F1C282_18352E9D",
     "Trato con animales":  "05F1C282_18352B87",
     "Intimidación":        "05F1C282_16E7A0F9",
     "Diplomacia":          "05F1C282_18370027",
+    "Perspicacia":         "05F1C282_1CC99FCC",
     "Taumaturgia":         "05F1C282_16E792FD",
     "Fe":                  "05F1C282_16F4F0B2",
     "Espiritualidad":      "05F1C282_16F4F14E",
@@ -161,15 +162,18 @@ function generarSkillSheet(Ficha) {
 // Relaciona el nombre del skill (Dicemaster) con su valor en la ficha.
 // -----------------------------------------------------------
 function calcularRankSkill(NombreSkill, Ficha) {
-    // ----- Atributos -----
-    if (NombreSkill === "Vigor")        return Ficha.atributos.vigor;
-    if (NombreSkill === "Destreza")     return Ficha.atributos.destreza;
-    if (NombreSkill === "Inteligencia") return Ficha.atributos.inteligencia;
-    if (NombreSkill === "Voluntad")     return Ficha.atributos.voluntad;
-    if (NombreSkill === "Percepción")   return Ficha.atributos.percepcion;
-    if (NombreSkill === "Carisma")      return Ficha.atributos.carisma;
-    if (NombreSkill === "Aguante")      return Ficha.atributos.aguante;
-    if (NombreSkill === "Energía")      return Ficha.atributos.energia;
+    const Bonos = calcularBonos(Ficha);
+
+        // ----- Atributos -----
+
+        if (NombreSkill === "Vigor")        return (Ficha.atributos.vigor || 0) + bonoDeColumna("Vigor", Bonos);
+        if (NombreSkill === "Destreza")     return (Ficha.atributos.destreza || 0) + bonoDeColumna("Destreza", Bonos);
+        if (NombreSkill === "Inteligencia") return (Ficha.atributos.inteligencia || 0) + bonoDeColumna("Inteligencia", Bonos);
+        if (NombreSkill === "Voluntad")     return (Ficha.atributos.voluntad || 0) + bonoDeColumna("Voluntad", Bonos);
+        if (NombreSkill === "Percepción")   return (Ficha.atributos.percepcion || 0) + bonoDeColumna("Percepcion", Bonos);
+        if (NombreSkill === "Carisma")      return (Ficha.atributos.carisma || 0) + bonoDeColumna("Carisma", Bonos);
+        if (NombreSkill === "Aguante")      return (Ficha.atributos.aguante || 0) + bonoDeColumna("Aguante", Bonos);
+        if (NombreSkill === "Energía")      return (Ficha.atributos.energia || 0) + bonoDeColumna("Energia", Bonos);
 
     // ----- Especiales -----
     if (NombreSkill === "Armadura") {
@@ -181,31 +185,32 @@ function calcularRankSkill(NombreSkill, Ficha) {
     }
 
     // ----- Habilidades -----
-    if (NombreSkill === "Atletismo")           return Ficha.habilidades.atletismo;
-    if (NombreSkill === "Sigilo")              return Ficha.habilidades.sigilo;
-    if (NombreSkill === "Juego de Manos")      return Ficha.habilidades.juego_de_manos;
-    if (NombreSkill === "Subsistencia")        return Ficha.habilidades.subsistencia;
-    if (NombreSkill === "Acrobacias")          return Ficha.habilidades.acrobacias;
-    if (NombreSkill === "Buscar")              return Ficha.habilidades.buscar;
-    if (NombreSkill === "Alerta")              return Ficha.habilidades.alerta;
-    if (NombreSkill === "Aprendizaje")         return Ficha.habilidades.aprendizaje;
-    if (NombreSkill === "Interpretación")      return Ficha.habilidades.interpretacion;
-    if (NombreSkill === "Subterfugio")         return Ficha.habilidades.subterfugio;
-    if (NombreSkill === "Trato con animales")  return Ficha.habilidades.trato_con_animales;
-    if (NombreSkill === "Intimidación")        return Ficha.habilidades.intimidacion;
-    if (NombreSkill === "Diplomacia")          return Ficha.habilidades.diplomacia;
+    if (NombreSkill === "Atletismo")           return (Ficha.habilidades.atletismo || 0) + bonoDeColumna("Atletismo", Bonos);
+    if (NombreSkill === "Sigilo")              return (Ficha.habilidades.sigilo || 0) + bonoDeColumna("Sigilo", Bonos);
+    if (NombreSkill === "Juego de Manos")      return (Ficha.habilidades.juego_de_manos || 0) + bonoDeColumna("Juego_de_Manos", Bonos);
+    if (NombreSkill === "Subsistencia")        return (Ficha.habilidades.subsistencia || 0) + bonoDeColumna("Subsistencia", Bonos);
+    if (NombreSkill === "Acrobacias")          return (Ficha.habilidades.acrobacias || 0) + bonoDeColumna("Acrobacias", Bonos);
+    if (NombreSkill === "Buscar")              return (Ficha.habilidades.buscar || 0) + bonoDeColumna("Buscar", Bonos);
+    if (NombreSkill === "Alerta")              return (Ficha.habilidades.alerta || 0) + bonoDeColumna("Alerta", Bonos);
+    if (NombreSkill === "Aprendizaje")         return (Ficha.habilidades.aprendizaje || 0) + bonoDeColumna("Aprendizaje", Bonos);
+    if (NombreSkill === "Interpretación")      return (Ficha.habilidades.interpretacion || 0) + bonoDeColumna("Interpretacion", Bonos);
+    if (NombreSkill === "Engañar")             return (Ficha.habilidades.subterfugio || 0) + bonoDeColumna("Subterfugio", Bonos);
+    if (NombreSkill === "Trato con animales")  return (Ficha.habilidades.trato_con_animales || 0) + bonoDeColumna("Trato_con_animales", Bonos);
+    if (NombreSkill === "Intimidación")        return (Ficha.habilidades.intimidacion || 0) + bonoDeColumna("Intimidacion", Bonos);
+    if (NombreSkill === "Diplomacia")          return (Ficha.habilidades.diplomacia || 0) + bonoDeColumna("Diplomacia", Bonos);
+    if (NombreSkill === "Perspicacia")         return (Ficha.habilidades.perspicacia || 0) + bonoDeColumna("Perspicacia", Bonos);
 
     // ----- Magia -----
-    if (NombreSkill === "Taumaturgia")    return Ficha.magia.taumaturgia;
-    if (NombreSkill === "Fe")             return Ficha.magia.fe;
-    if (NombreSkill === "Espiritualidad") return Ficha.magia.espiritualidad;
-    if (NombreSkill === "Naturaleza")     return Ficha.magia.naturaleza;
-    if (NombreSkill === "Caos")           return Ficha.magia.caos;
+    if (NombreSkill === "Taumaturgia")    return (Ficha.magia.taumaturgia || 0) + bonoDeColumna("Taumaturgia", Bonos);
+    if (NombreSkill === "Fe")             return (Ficha.magia.fe || 0) + bonoDeColumna("Fe", Bonos);
+    if (NombreSkill === "Espiritualidad") return (Ficha.magia.espiritualidad || 0) + bonoDeColumna("Espiritualidad", Bonos);
+    if (NombreSkill === "Naturaleza")     return (Ficha.magia.naturaleza || 0) + bonoDeColumna("Naturaleza", Bonos);
+    if (NombreSkill === "Caos")           return (Ficha.magia.caos || 0) + bonoDeColumna("Caos", Bonos);
 
     // ----- Defensas -----
-    if (NombreSkill === "Parada y Bloqueo")      return Ficha.defensas.parada_bloqueo;
-    if (NombreSkill === "Esquivar")              return Ficha.defensas.esquivar;
-    if (NombreSkill === "Abjuración/Metamagia")  return Ficha.defensas.metamagia;
+    if (NombreSkill === "Parada y Bloqueo")      return (Ficha.defensas.parada_bloqueo || 0) + bonoDeColumna("Parada_y_bloqueo", Bonos);
+    if (NombreSkill === "Esquivar")              return (Ficha.defensas.esquivar || 0) + bonoDeColumna("Esquivar", Bonos);
+    if (NombreSkill === "Abjuración/Metamagia")  return (Ficha.defensas.metamagia || 0) + bonoDeColumna("Metamagia", Bonos);
 
     // ----- Armas -----
     const MapaArmas = {
@@ -232,7 +237,10 @@ function calcularRankSkill(NombreSkill, Ficha) {
     if (MapaArmas[NombreSkill]) {
         const IdArma = MapaArmas[NombreSkill];
         const Entrada = (Ficha.armasHabilidades || []).find(E => E.id === IdArma);
-        return Entrada ? (Entrada.valor || 0) : 0;
+        const ValorBase = Entrada ? (Entrada.valor || 0) : 0;
+        const Opcion = (Datos.armasHabilidades || []).find(O => O.id === IdArma);
+        const NombreBono = Opcion ? (Opcion.columna_bono || Opcion.nombre) : NombreSkill;
+        return ValorBase + bonoDeColumna(NombreBono, Bonos);
     }
 
     // Si no hay mapa, devolvemos 0

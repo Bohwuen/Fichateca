@@ -127,15 +127,39 @@ function formatearDescripcionTrait(Titulo, Texto) {
 // TRAIT: RASGOS DE CLASE
 // -----------------------------------------------------------
 function generarTraitClase(Ficha) {
-    if (!Ficha.clase) return null;
+    if (!Ficha.clase || !Datos) return null;
 
     const NombreClase = nombreVisibleDeClase(Ficha.clase);
     const NombreTrait = "Rasgos de Clase: " + NombreClase;
-
-    // Descripción ficticia por ahora
-    const Descripcion = "<color=ffffff>Características de Clase:\n\n<*> Habilidad característica de " + NombreClase + "\n</color>";
-
     const Icono = iconoDeClase(Ficha.clase);
+
+    const BonosClase = (Datos.bonosClase || [])
+        .filter(Bono => Bono.clase_id === Ficha.clase);
+
+    if (!BonosClase.length) {
+        return generarTraitBase(
+            NombreTrait,
+            Icono,
+            "<color=ffffff>Sin rasgos definidos para esta clase.</color>"
+        );
+    }
+
+    const Correcciones = {
+        "Subterfugio": "Engañar"
+    };
+
+    // Agrupar por tipo para que quede más legible (opcional)
+    const Lineas = BonosClase.map(Bono => {
+        const Nombre = humanizarColumna(Bono.columna);
+        const Valor = parseInt(Bono.valor, 10) || 0;
+        const Signo = Valor >= 0 ? "+" : "";
+        return "<*> " + Signo + Valor + " " + Nombre;
+    });
+
+    const Descripcion =
+        "<color=ffffff><b>Bonos de clase (" + NombreClase + "):</b>\n" +
+        Lineas.join("\n") +
+        "</color>";
 
     return generarTraitBase(NombreTrait, Icono, Descripcion);
 }
