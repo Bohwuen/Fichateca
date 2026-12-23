@@ -171,6 +171,7 @@ document.addEventListener("DOMContentLoaded", function () {
             X: document.getElementById("var-X")?.value || null,
             Z: document.getElementById("var-Z")?.value || null,
             Cualidad: document.getElementById("var-Cualidad")?.value || null,
+                Habilidad: document.getElementById("var-Habilidad")?.value || null,
             Tipo: document.getElementById("var-Tipo")?.value || null,
             Escuela: document.getElementById("var-Escuela")?.value || null,
             Fuente: document.getElementById("var-Fuente")?.value || null
@@ -183,6 +184,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if (variables.Fuente)   nombreResuelto = nombreResuelto.replace(/\[Fuente de poder\]/gi, variables.Fuente);
         if (variables.X)        nombreResuelto = nombreResuelto.replace(/\bX\b/g, variables.X);
         if (variables.Z)        nombreResuelto = nombreResuelto.replace(/\bZ\b/g, variables.Z);
+        if (variables.Habilidad) nombreResuelto = nombreResuelto.replace(/\[Habilidad\]/gi, variables.Habilidad);
 
         const afijoInstancia = {
             id_base: id,
