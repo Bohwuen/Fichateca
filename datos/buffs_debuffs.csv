@@ -1,7 +1,7 @@
 id,nombre,notas,requiere_cantidad,requiere_duracion,requiere_cualidad,requiere_tipo,requiere_escuela,requiere_fuente,requiere_habilidad
 acelerado,Acelerado X,Duplica velocidad y reduce a la mitad los turnos de canalizado durante X turnos,true,false,false,false,false,false,false
 amplificado,Amplificado [Cualidad] X,Aumenta en X puntos la cualidad especificada durante el efecto,true,false,true,false,false,false,false
-amplihab,Amplificas [Habilidad] X,Aumenta en X puntos la Habilidad especificada durante el efecto,true,true,false,false,False,false
+amplihab,Amplificar [Habilidad] X,Aumenta en X puntos la Habilidad especificada durante el efecto,true,true,false,false,False,false,true
 armadura,Armadura X,Agrega X puntos de armadura al apartado de armadura,true,false,false,false,false,false,false
 aumentado,Aumentado X,Aumenta el tamaño del objetivo a una escala 1:X,true,false,false,false,false,false,false
 disminuido,Disminuido X,Disminuye el tamaño del objetivo a una escala X:1,true,false,false,false,false,false,false
