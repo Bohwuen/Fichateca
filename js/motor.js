@@ -159,6 +159,7 @@ function calcularBonos(Ficha) {
             }
             const Coincidencia = Nombre.match(/^Amplificado\s+(.+?)\s+([+-]?\d+)$/i);
             if (IdAfijo !== "amplificado" && !Coincidencia) return;
+            if (IdAfijo !== "amplihab" && !Coincidencia) return;
 
             const Cualidad = String(Variables.Cualidad || (Coincidencia && Coincidencia[1]) || "")
                 .toLowerCase()
