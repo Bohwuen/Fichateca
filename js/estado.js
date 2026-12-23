@@ -109,17 +109,47 @@ document.addEventListener("DOMContentLoaded", function () {
         if (afijoBase.requiere_cualidad === "true") {
             camposDinamicos.innerHTML += `<label>Cualidad:</label> 
                 <select id="var-Cualidad">
-                    <option>Vigor</option><option>Destreza</option><option>Inteligencia</option>
-                    <option>Voluntad</option><option>Percepción</option><option>Carisma</option>
-                    <option>Aguante</option><option>Energía</option><option>Maná</option>
+                    <option>Vigor</option>
+                    <option>Destreza</option>
+                    <option>Inteligencia</option>
+                    <option>Voluntad</option>
+                    <option>Percepción</option>
+                    <option>Carisma</option>
+                    <option>Aguante</option>
+                    <option>Energía</option>
+                    <option>Maná</option>
                 </select>`;
+        }
+        if (afijoBase.requiere_habilidad === "true") {
+        camposDinamicos.innerHTML += `<label>Habilidad:</label> 
+            <select id="var-Habilidad">
+                <option>Atletismo</option>
+                <option>Sigilo</option>
+                <option>Juego de Manos</option>
+                <option>Subsistencia</option>
+                <option>Acrobacias</option>
+                <option>Buscar</option>
+                <option>Alerta</option>
+                <option>Aprendizaje</option>
+                <option>Interpretación</option>
+                <option>Engañar</option>
+                <option>Trato con animales</option>
+                <option>Intimidación</option>
+                <option>Diplomacia</option>
+                <option>Perspicacia</option>
+            </select>`;
         }
         if (afijoBase.requiere_tipo === "true") {
             camposDinamicos.innerHTML += `<label>Tipo:</label> 
                 <select id="var-Tipo">
-                    <option>Físico</option><option>Arcano</option><option>de Frío</option>
-                    <option>de Fuego</option><option>de Naturaleza</option><option>de Sombra</option>
-                    <option>Sagrado</option><option>Vil</option>
+                    <option>Físico</option>
+                    <option>Arcano</option>
+                    <option>de Frío</option>
+                    <option>de Fuego</option>
+                    <option>de Naturaleza</option>
+                    <option>de Sombra</option>
+                    <option>Sagrado</option>
+                    <option>Vil</option>
                 </select>`;
         }
         if (afijoBase.requiere_escuela === "true") {
